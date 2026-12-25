@@ -40,7 +40,7 @@
 .part li{display:grid;grid-template-columns:2em minmax(0,1fr);gap:0 8px;padding:12px 0 13px;border-bottom:1px solid var(--rule);line-height:1.75}
 .part li:target{background:var(--soft);box-shadow:0 0 0 8px var(--soft)}
 .part li .n{font-family:var(--mincho);font-weight:700;font-size:18px;color:var(--p)}
-.part li .n.ex{font-size:14px;padding-top:4px}
+.part li .n.ex{font-size:13px;padding-top:4px;white-space:nowrap}
 .part li b{font-family:var(--mincho);font-size:18px}
 .part li .q{display:block;font-size:15.5px}
 .part li .k,.part li .m{display:block;font-size:13.5px;color:var(--ink2)}
@@ -124,7 +124,7 @@
       <tr><td><b>計量の符号</b></td><td>\((+,-,-,-)\)。一般相対論で広く使われる逆符号との対応表をつける</td></tr>
       <tr><td><b>フーリエ変換</b></td><td>\(\tilde f(k)=\int f(x)\,\ee^{-\ii kx}\,\dd x\)、逆変換に \(1/(2\pi)\) をつける</td></tr>
       <tr><td><b>量の色</b></td><td><b class="q-x">位置は青</b>、<b class="q-v">速度は橙</b>、<b class="q-a">加速度と力は青緑</b>。数式、本文、図で共通</td></tr>
-      <tr><td><b>式の番号</b></td><td>「章.番号」とする。例：力学 第6章の11番目の式は (6.11)。エクストラの章では (EX1.3) のように書く。問題集と解説集では、問題ごとに (1) から始める</td></tr>
+      <tr><td><b>式の番号</b></td><td>「章.番号」とする。例：力学 第6章の11番目の式は (6.11)。補章では (EX1.3) のように書く。問題集と解説集では、問題ごとに (1) から始める</td></tr>
       <tr><td><b>歴史の話</b></td><td>「〜といわれる」と書いてある話は、有名でも、史実かどうかはっきりしない</td></tr>
     </tbody></table></div>
 </div>
@@ -137,10 +137,10 @@
 TB.page = () => {
   const { $, $$, el } = TB, P = (v) => TB.parts.filter((p) => p.vol === v), phys = P('physics'), math = P('math'), by = (id) => TB.parts.find((p) => p.id === id);
   const cnt = TB.count, exs = (p) => p.ch.filter((c) => c.ex).length;
-  $('#sum').textContent = `物理編${phys.length}部${cnt(phys)}章と、それを支える数学編${math.length}部${cnt(math)}章。左から右へ進むと、力学から場の量子論、素粒子まで届きます。「発展」の三つの部は、興味に合わせて選べます。部の最後の「エクストラ」（EX）は、学び終えた人のための寄り道で、飛ばしてもかまいません。`;
+  $('#sum').textContent = `物理編${phys.length}部${cnt(phys)}章と、それを支える数学編${math.length}部${cnt(math)}章。左から右へ進むと、力学から場の量子論、素粒子まで届きます。「発展」の三つの部は、興味に合わせて選べます。部の最後の「補章」は、学び終えた人のための寄り道で、飛ばしてもかまいません。`;
   // 全体図
   const map = $('#map'), svg = $('svg', map);
-  phys.forEach((p, i) => { const a = el(`<a href="#${p.id}" data-p="${p.id}" style="grid-column:${p.at};grid-row:${p.row}"><b></b><small>第${i + 1}部 ・ ${cnt([p])}章${exs(p) ? `＋エクストラ${exs(p)}` : ''}${p.adv ? ' ・ 発展' : ''}</small></a>`); $('b', a).textContent = p.t; map.append(a); });
+  phys.forEach((p, i) => { const a = el(`<a href="#${p.id}" data-p="${p.id}" style="grid-column:${p.at};grid-row:${p.row}"><b></b><small>第${i + 1}部 ・ ${cnt([p])}章${exs(p) ? `＋補章${exs(p)}` : ''}${p.adv ? ' ・ 発展' : ''}</small></a>`); $('b', a).textContent = p.t; map.append(a); });
   $('#mrow').append(...math.map((p) => { const a = el(`<a href="#${p.id}" data-p="${p.id}"></a>`); a.textContent = p.t; return a; }));
   const hide = new Set(['am-gr', 'sm-qf']);          // 図が読みにくくなる線は省き、触れたときの光で示す
   const draw = () => {
@@ -166,7 +166,7 @@ TB.page = () => {
   const ref = (id) => { const c = TB.ch(id); return `<a href="#${id}">${c.part.t}${c.ex ? ' ' + TB.chNo(c) : TB.no(c.part, id).n}「${c.t}」</a>`; };
   for (const [v, ps] of [['physics', phys], ['math', math]]) $('#p-' + v).innerHTML = ps.map((p, i) => `
     <section class="part ${v[0]}" id="${p.id}"><header><h3>${v === 'physics' ? `第${i + 1}部 ` : ''}${p.t}</h3><p>${p.adv ? '【発展】' : ''}${p.lead}</p>${p.pre ? `<p class="pre">先に読む部：${p.pre.length ? p.pre.map((q) => by(q).t).join('、') : 'なし（ここから始める）'}</p>` : ''}</header>
-    <ol>${p.ch.map((c) => `<li id="${c.id}"><span class="n${c.ex ? ' ex' : ''}">${TB.no(p, c.id).n}</span><div><b>${c.t}</b>${c.ready ? `<a class="tag" href="${v}/${c.id}.html">読む</a>` : ''}
+    <ol>${p.ch.map((c) => `<li id="${c.id}"><span class="n${c.ex ? ' ex' : ''}">${c.ex ? TB.no(p, c.id).t : TB.no(p, c.id).n}</span><div><b>${c.t}</b>${c.ready ? `<a class="tag" href="${v}/${c.id}.html">読む</a>` : ''}
       ${c.q ? `<span class="q">${c.q}</span>` : ''}<span class="k">${c.k}</span>
       ${c.m ? `<span class="m">使う数学：${c.m.map(ref).join('、')}</span>` : usedBy[c.id] ? `<span class="m">使う物理：${usedBy[c.id].slice(0, 5).map(ref).join('、')}${usedBy[c.id].length > 5 ? ` ほか${usedBy[c.id].length - 5}章` : ''}</span>` : ''}</div></li>`).join('')}</ol></section>`).join('');
 };

@@ -1,4 +1,4 @@
-# 力学 エクストラ1：本文と解答の数値を、解説とは独立な方法で確かめる   python tools/verify/cm-ex1-answers.py
+# 力学 補章1：本文と解答の数値を、解説とは独立な方法で確かめる   python tools/verify/cm-ex1-answers.py
 import math as M,re
 G=9.8; ng=0
 def show(n,a,b,tol=2e-2):

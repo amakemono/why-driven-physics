@@ -1,4 +1,4 @@
-# 力学 エクストラ1：次元の計算を、指数の連立方程式を解いて確かめる   python tools/verify/cm-ex1-steps.py
+# 力学 補章1：次元の計算を、指数の連立方程式を解いて確かめる   python tools/verify/cm-ex1-steps.py
 from fractions import Fraction as F
 import math, random
 D=dict(L=(1,0,0),M=(0,1,0),T=(0,0,1),g=(1,0,-2),v=(1,0,-1),E=(2,1,-2),rho=(-3,1,0),eta=(-1,1,-1),F=(1,1,-2),k=(0,1,-2),G=(3,-1,-2),c=(1,0,-1),hbar=(2,1,-1),ke2=(3,1,-2),mu=(-1,1,0),gamma=(0,1,-2),kappa=(2,0,-1),Q=(3,0,-1),dp=(-2,1,-2),ang=(0,0,0))

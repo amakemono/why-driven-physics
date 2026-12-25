@@ -100,7 +100,7 @@ b.q-x,b.q-v,b.q-a{font-weight:700}
 .vlast{margin:1.6em 0 0}
 .vlist{list-style:none;margin:0;padding:0;max-width:860px;border-top:1px solid var(--rule)}
 .vlist li{margin:0;border-bottom:1px solid var(--rule)}
-.vlist a{display:grid;grid-template-columns:5.6em minmax(0,1fr);padding:16px 10px;color:var(--ink);text-decoration:none}
+.vlist a{display:grid;grid-template-columns:4.2em minmax(0,1fr);padding:16px 10px;color:var(--ink);text-decoration:none}
 .vlist a:hover{background:var(--soft)}
 .vlist .n{color:var(--volt);font-weight:700;font-size:15px;white-space:nowrap;padding-top:5px}
 .vlist b{display:block;font-family:var(--mincho);font-size:21px;color:var(--volt)}

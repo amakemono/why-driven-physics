@@ -83,7 +83,7 @@
 <script>
 {
   const n = (v) => TB.parts.filter((p) => p.vol === v), c = (v) => TB.count(n(v));
-  document.getElementById('sum').textContent = `物理編は${n('physics').length}部${c('physics')}章、数学編は${n('math').length}部${c('math')}章の計画です。問題集と解説集は各章に対応し、1章あたり8〜12題を目安にしています。いま読めるのは、力学の全11章とエクストラ1（物理編・問題集・解説集）と、数学編の「定数係数の2階線形微分方程式」です。`;
+  document.getElementById('sum').textContent = `物理編は${n('physics').length}部${c('physics')}章、数学編は${n('math').length}部${c('math')}章の計画です。問題集と解説集は各章に対応し、1章あたり8〜12題を目安にしています。いま読めるのは、力学の全11章と補章1（物理編・問題集・解説集）と、数学編の「定数係数の2階線形微分方程式」です。`;
   const last = TB.store.get('last');
   if (last && /^(physics|math)\/[a-z]{2}-(\d\d|ex\d+)\.html#[\w-]+$/.test(last.u)) { const r = document.getElementById('resume'), a = r.querySelector('a'); r.hidden = false; a.href = last.u; a.textContent = `${last.t} ・ ${last.s}`; }
 }

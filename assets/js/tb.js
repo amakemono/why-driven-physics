@@ -68,9 +68,9 @@
 
   /* ---------- 章の台帳 ---------- */
   TB.ch = (id) => { for (const p of TB.parts) { const c = p.ch.find((c) => c.id === id); if (c) return { ...c, part: p }; } return null; };
-  /* 章の番号。エクストラ（台帳の ex）は、ふつうの章とは別に数える。n は番号だけ（式の番号の頭にもなる）、t は読む形 */
-  TB.no = (p, id) => { const c = p.ch.find((d) => d.id === id), n = p.ch.filter((d) => !d.ex === !c.ex).indexOf(c) + 1; return c.ex ? { n: `EX${n}`, t: `エクストラ${n}` } : { n: `${n}`, t: `第${n}章` }; };
-  TB.count = (ps) => ps.reduce((s, p) => s + p.ch.filter((c) => !c.ex).length, 0);   // エクストラを除いた章の数
+  /* 章の番号。補章（台帳の ex）は、ふつうの章とは別に数える。n は番号だけ（式の番号の頭にもなる）、t は読む形 */
+  TB.no = (p, id) => { const c = p.ch.find((d) => d.id === id), n = p.ch.filter((d) => !d.ex === !c.ex).indexOf(c) + 1; return c.ex ? { n: `EX${n}`, t: `補章${n}` } : { n: `${n}`, t: `第${n}章` }; };
+  TB.count = (ps) => ps.reduce((s, p) => s + p.ch.filter((c) => !c.ex).length, 0);   // 補章を除いた章の数
   TB.chNo = (c) => TB.no(c.part, c.id).t;
   TB.chUrl = (id) => { const c = TB.ch(id); return TB.base + (c && c.ready ? `${c.part.vol}/${id}.html` : `outline.html#${id}`); };
 
