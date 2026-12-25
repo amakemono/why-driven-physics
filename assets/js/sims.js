@@ -1007,6 +1007,80 @@
     }).draw();
   };
 
+  /* ===== 力学 第5章「運動量と角運動量」 ===== */
+  /* 台の穴に通したひもを引き、回る円盤の半径を縮める。横向きの力がないので、rの変化に応じて角速度が決まる（r²ω が一定） */
+  S.pullin = (fig) => {
+    const { cvs, P, ctls, read } = build(fig, 2), R0 = .6, V0 = 1; for (const q of cvs) q.style.height = '350px'; let r = R0, aim = R0, th = 0, tried = false, inv = false; const rec = new Map([[R0, V0]]);
+    const s = slider(ctls, '円の半径', .15, .7, .05, R0, (q) => fx(q) + ' m', () => { aim = s.v; tried = true; L.set(true); }), v = () => V0 * R0 / r;
+    const [ax, , pb] = buttons(ctls, [['横軸を「1÷半径」にする', (b) => { inv = !inv; b.setAttribute('aria-pressed', inv); L.draw(); }], ['記録を消す', () => { rec.clear(); L.draw(); }], ['', (b) => L.toggle(b)]]); ax.setAttribute('aria-pressed', 'false');
+    const info = () => { const m = abs(aim - r) > 1e-6; read.innerHTML = `半径 <b>${fx(r)} m</b>　速さ <b>${fx(v())} m/s</b>　1周の時間 <b>${m ? '—' : fx(2 * PI * r / v()) + ' 秒'}</b>　半径×速さ <b>${fx(r * v(), 3)} m²/s</b>${m ? aim < r ? '　ひもを引いている' : '　ひもを緩めている' : ''}`; };
+    const org = (a) => ({ cx: a.w / 2, cy: a.h / 2 + 6, k: max(1, min(a.w, a.h - 16) / 2 - 14) / .7 });
+    const frame = (dt) => {
+      const n = 10; for (let i = 0; i < n; i++) { const d = aim - r, st = .5 * dt / n; r = abs(d) <= st ? aim : r + Math.sign(d) * st; th += v() / r * dt / n; } if (dt && r === aim) rec.set(+r.toFixed(2), v()); info();
+      const a = P[0].begin(), g = a.g, { cx, cy, k } = org(a), x = cx + r * k * cos(th), y = cy - r * k * sin(th); g.fillStyle = C.soft; g.beginPath(); g.arc(cx, cy, .74 * k, 0, 7); g.fill();
+      g.save(); g.setLineDash([4, 5]); for (const q of [.2, .4, .6]) { g.strokeStyle = C.rule; g.lineWidth = 1.2; g.beginPath(); g.arc(cx, cy, q * k, 0, 7); g.stroke(); a.text(fx(q, 1), cx + 3, cy + q * k - 3, C.ink2, 'left', 'bottom'); } g.restore();
+      g.strokeStyle = C.x; g.lineWidth = 2; g.globalAlpha = .5; g.beginPath(); g.arc(cx, cy, r * k, -th, -th + min(6.2, v() / r * .5)); g.stroke(); g.globalAlpha = 1;
+      a.seg(cx, cy, x, y, C.ink2, 2); const f = 14 + v() * v() / r * .9; if (r * k > 26) a.arrow(x, y, x - min(f, r * k - 8) * cos(th), y + min(f, r * k - 8) * sin(th), C.a, 3.5); a.arrow(x, y, x - v() * 24 * sin(th), y - v() * 24 * cos(th), C.v, 3); a.dot(cx, cy, 5, C.ink); a.dot(x, y, 11, C.x);
+      a.text('速度', 8, 6, C.v, 'left', 'top', '700'); a.text('ひもが引く力', 44, 6, C.a, 'left', 'top', '700'); if (!tried) a.text('円盤をつまんで、中心に近づける', a.w / 2, a.h - 6, C.ink, 'center', 'bottom', '700');
+      const b = P[1].begin(); b.view(34, 28, b.w - 50, b.h - 76, [0, inv ? 7 : .75], [0, 4.4]); b.axes({ xt: inv ? [0, 2, 4, 6] : [0, .2, .4, .6], yt: [0, 1, 2, 3, 4], xl: inv ? '1÷半径（1/m）' : '半径（m）', xf: (q) => inv ? q : fx(q, 1) }); b.text('速さ（m/s）', b.vx - 24, 4, C.v, 'left', 'top', '700');
+      for (const [q, w] of rec) b.dot(b.X(inv ? 1 / q : q), b.Y(w), 5.5, C.v); if (inv && rec.size > 2) b.path([[0, 0], [7, 7 * V0 * R0]], C.volt, 1.5, [6, 5]);
+    };
+    drag(cvs[0], (px, py) => { const { cx, cy, k } = org(P[0]); tried = true; aim = max(.15, min(.7, Math.round(Math.hypot(px - cx, py - cy) / k * 20) / 20)); s.v = aim; L.set(true); pb.textContent = L.label(); });
+    const L = loop(cvs[0], frame); pb.textContent = L.label(); info(); L.draw();
+  };
+
+  /* レンチに加える力の、場所と向きと大きさ */
+  S.wrench = (fig) => {
+    const { cvs, P, ctls, read } = build(fig, 2), RAD = PI / 180, NM = 20; for (const q of cvs) q.style.height = '340px'; let turn = 0, tried = false, grab = '';
+    const r = slider(ctls, '押す場所（軸からの距離）', .05, .4, .01, .1, (q) => fx(q) + ' m', () => up()), F = slider(ctls, '力の大きさ', 10, 120, 5, 80, (q) => q + ' N', () => up()), f = slider(ctls, '柄と力の間の角度', 0, 180, 5, 60, (q) => q + '°', () => up());
+    buttons(ctls, [['レンチを戻す', () => { turn = 0; up(); }]]);
+    const N = () => r.v * F.v * sin(f.v * RAD), up = () => { tried = true; info(); L.set(N() > NM); };
+    const info = () => { read.innerHTML = `距離 <b>${fx(r.v)} m</b> × 力 <b>${F.v} N</b> × sin${f.v}° ＝ 効き目 <b>${fx(N(), 1)} N·m</b>　腕の長さ <b>${fx(r.v * sin(f.v * RAD))} m</b>　${N() > NM ? '<b>回っている</b>' : 'ボルトは回らない'}`; };
+    const org = (a) => { const k = min(a.w * .62, a.h * .95) / .4; return { x: max(46, a.w * .16), y: a.h * .7, k }; };
+    const at = (a) => { const o = org(a), q = turn, px = o.x + r.v * o.k * cos(q), py = o.y - r.v * o.k * sin(q), t = q + f.v * RAD, l = 20 + F.v * .75; return { ...o, q, px, py, t, ex: px + l * cos(t), ey: py - l * sin(t) }; };
+    const frame = (dt) => {
+      if (dt && N() > NM) { turn = min(.55, turn + dt * .5); if (turn >= .55) { L.set(false); return; } }
+      const a = P[0].begin(), g = a.g, o = at(a), hx = o.x + .43 * o.k * cos(o.q), hy = o.y - .43 * o.k * sin(o.q);
+      g.lineCap = 'round'; a.seg(o.x, o.y, hx, hy, C.rule, 18); g.lineCap = 'butt'; g.fillStyle = C.rule; g.beginPath(); g.arc(o.x, o.y, 27, 0, 7); g.fill(); g.fillStyle = C.ink2; g.beginPath(); for (let i = 0; i < 6; i++) { const w = o.q + i * PI / 3; g[i ? 'lineTo' : 'moveTo'](o.x + 16 * cos(w), o.y - 16 * sin(w)); } g.fill();
+      g.save(); g.setLineDash([5, 5]); const e = [cos(o.t), -sin(o.t)]; a.seg(o.px - e[0] * 400, o.py - e[1] * 400, o.px + e[0] * 400, o.py + e[1] * 400, C.rule, 1.3); const z = (o.x - o.px) * e[0] + (o.y - o.py) * e[1], fx0 = o.px + e[0] * z, fy0 = o.py + e[1] * z; g.setLineDash([]); if (r.v * sin(f.v * RAD) > .012) a.seg(o.x, o.y, fx0, fy0, C.volt, 3); g.restore();
+      a.dot(o.x, o.y, 4, C.raise, C.ink); a.arrow(o.px, o.py, o.ex, o.ey, C.a, 4); a.dot(o.px, o.py, 9, C.x); a.ringdot(o.ex + e[0] * 7, o.ey + e[1] * 7, 7, C.a);
+      a.text('力', 8, 6, C.a, 'left', 'top', '700'); a.text('腕の長さ', 30, 6, C.volt, 'left', 'top', '700'); a.text('点線は、力の矢印を延ばした線', 96, 6, C.ink2, 'left', 'top'); if (!tried) a.text('丸をつまんで動かす', o.px + 14, o.py + 30, C.ink, 'left', 'top', '700');
+      const b = P[1].begin(); b.view(36, 28, b.w - 50, b.h - 76, [0, 180], [0, 50]); b.axes({ xt: [0, 45, 90, 135, 180], yt: [0, 10, 20, 30, 40, 50], xl: '柄と力の間の角度（度）' }); b.text('効き目（N·m）', b.vx - 26, 4, C.ink, 'left', 'top', '700');
+      b.path([[0, NM], [180, NM]], C.shu, 1.5, [6, 5]); b.text('回り始める', b.vx + b.vw - 2, b.Y(NM) - 4, C.shu, 'right', 'bottom'); b.fn((q) => r.v * F.v * sin(q * RAD), 0, 180, C.a, 2.5); b.dot(b.X(f.v), b.Y(N()), 6, C.a);
+    };
+    drag(cvs[0], (px, py, ty) => { const o = at(P[0]); if (ty === 'pointerdown') grab = Math.hypot(px - o.px, py - o.py) < Math.hypot(px - o.ex, py - o.ey) ? 'r' : 'F';
+      if (grab === 'r') r.v = max(.05, min(.4, ((px - o.x) * cos(o.q) - (py - o.y) * sin(o.q)) / o.k)); else { const dx = px - o.px, dy = o.py - py; let q = (atan2(dy, dx) - o.q) / RAD; if (q < 0) q = q < -90 ? 180 : 0; f.v = Math.round(min(180, q) / 5) * 5; F.v = max(10, min(120, (Math.hypot(dx, dy) - 27) / .75)); } up(); });
+    const L = loop(cvs[0], frame, false); info(); L.draw();
+  };
+
+  /* 同じ時間に掃く面積（面積は、軌道の点から数えて求める） */
+  TB.sweep = (kind, v0, n = 6, DT = .55) => { const h = .0025, m = Math.round(DT / h), f = (s) => { const [x, y, u, w] = s, r = Math.hypot(x, y), k = kind === 'spring' ? 1 : 1 / max(.02, r ** 3), c = kind === 'side' ? .09 / r : 0; return [u, w, -k * x - c * y, -k * y + c * x]; }, add = (s, k, q) => s.map((z, i) => z + k[i] * q); let s = [1, 0, 0, v0]; const secs = [];
+    for (let j = 0; j < n; j++) { const p = [[s[0], s[1]]]; let A = 0; for (let i = 0; i < m; i++) { const a = f(s), b = f(add(s, a, h / 2)), c = f(add(s, b, h / 2)), d = f(add(s, c, h)), q = s; s = s.map((z, l) => z + h / 6 * (a[l] + 2 * b[l] + 2 * c[l] + d[l])); A += (q[0] * s[1] - q[1] * s[0]) / 2; if (i % 4 === 3) p.push([s[0], s[1]]); } secs.push({ p, A }); } return secs; };
+  S.sweep = (fig) => {
+    const { cvs, P, ctls, read } = build(fig, 2), KS = [['引力（遠いほど弱い）', 'grav'], ['ばね（遠いほど強い）', 'spring'], ['引力＋横向きの力', 'side']]; for (const q of cvs) q.style.height = '350px'; let k = 'grav', t = 1e9, dat;
+    const v = slider(ctls, '最初の速さ', .55, 1.2, .05, .75, (q) => fx(q), () => go());
+    const bs = buttons(ctls, KS.map(([n, q]) => [n, () => { k = q; mark(); go(); }])), mark = () => bs.forEach((b, i) => b.setAttribute('aria-pressed', KS[i][1] === k)); buttons(ctls, [['もう一度動かす', () => { t = 0; L.set(true); }, 'main']]);
+    const go = () => { dat = TB.sweep(k, v.v); t = 0; const A = dat.map((q) => q.A); read.innerHTML = `掃いた面積：最小 <b>${fx(min(...A), 3)}</b>、最大 <b>${fx(max(...A), 3)}</b>（距離の単位は、出発点までの距離）`; L?.set(true); };
+    const frame = (dt) => {
+      if (dt) { t += dt * 1.6; if (t > dat.length) { t = dat.length; L.set(false); return; } }
+      const a = P[0].begin(), g = a.g, all = dat.flatMap((q) => q.p), X0 = min(...all.map((q) => q[0]), -.15), X1 = max(...all.map((q) => q[0]), .15), Y0 = min(...all.map((q) => q[1]), -.15), Y1 = max(...all.map((q) => q[1]), .15), s = min((a.w - 40) / (X1 - X0), (a.h - 40) / (Y1 - Y0)), cx = a.w / 2 - (X0 + X1) / 2 * s, cy = a.h / 2 + (Y0 + Y1) / 2 * s, X = (q) => cx + q[0] * s, Y = (q) => cy - q[1] * s;
+      dat.forEach(({ p }, i) => { const f = min(1, t - i); if (f <= 0) return; const n = max(1, Math.round((p.length - 1) * f)); g.beginPath(); g.moveTo(cx, cy); for (let j = 0; j <= n; j++) g.lineTo(X(p[j]), Y(p[j])); g.closePath(); g.fillStyle = i % 2 ? C.volt : C.x; g.globalAlpha = i % 2 ? .3 : .22; g.fill(); g.globalAlpha = 1; g.strokeStyle = C.x; g.lineWidth = 2; g.beginPath(); for (let j = 0; j <= n; j++) g[j ? 'lineTo' : 'moveTo'](X(p[j]), Y(p[j])); g.stroke(); a.dot(X(p[0]), Y(p[0]), 4, C.x); if (f < 1) a.dot(X(p[n]), Y(p[n]), 8, C.x); });
+      a.dot(cx, cy, 8, C.shu);
+      const b = P[1].begin(), M = max(.6, ...dat.map((q) => q.A)) * 1.15, w = (b.w - 56) / dat.length; b.view(40, 28, b.w - 56, b.h - 76, [0, dat.length], [0, M]); b.axes({ yt: [0, .2, .4, .6].filter((q) => q < M), yf: (q) => fx(q, 1) }); b.text('区切りごとの面積', b.vx - 30, 4, C.ink, 'left', 'top', '700'); b.text('出発してからの順番', b.vx + b.vw, b.vy + b.vh + 21, C.ink2, 'right', 'top');
+      dat.forEach(({ A }, i) => { b.text(String(i + 1), b.X(i + .5), b.vy + b.vh + 5, C.ink2, 'center', 'top'); if (t < i + 1) return; b.g.fillStyle = i % 2 ? C.volt : C.x; b.g.globalAlpha = .75; b.g.fillRect(b.X(i) + 3, b.Y(A), w - 6, b.vy + b.vh - b.Y(A)); b.g.globalAlpha = 1; });
+    };
+    let L; mark(); go(); t = calm ? dat.length : 0; L = loop(cvs[0], frame);
+  };
+  S.heroSkater = (cv) => {          // 腕を伸び縮みさせながら回るスケーター（真上から）。角運動量は一定
+    const p = new Plot(cv); let t = 0, th = 0;
+    loop(cv, (dt) => {
+      t += dt; const u = .5 + .5 * cos(t * .8), s = u * u * (3 - 2 * u), r = .28 + .72 * s, I = .35 + r * r * 1.1; th += dt * 2.6 / I; p.begin(); const { w: W, h: H, g } = p, cx = W * .5, cy = H * .5, R = H * .4;
+      for (const q of [.4, .7, 1]) { g.strokeStyle = '#ffffff22'; g.lineWidth = 1.5; g.beginPath(); g.arc(cx, cy, R * q, 0, 7); g.stroke(); }
+      const w = 2.6 / I; g.strokeStyle = '#ffffff66'; g.lineWidth = 3; for (const d of [0, PI]) { g.beginPath(); g.arc(cx, cy, R * r, th + d - min(2.6, w * .45), th + d); g.stroke(); }
+      const c = cos(th), n = sin(th); g.lineCap = 'round'; p.seg(cx - R * r * c, cy - R * r * n, cx + R * r * c, cy + R * r * n, '#ffffffd0', 11); g.lineCap = 'butt'; g.save(); g.translate(cx, cy); g.rotate(th); g.fillStyle = '#e8502f'; g.beginPath(); g.ellipse(0, 0, H * .15, H * .085, 0, 0, 7); g.fill(); g.restore(); p.dot(cx, cy, H * .065, '#ffffff', '#ffffff'); p.dot(cx + R * r * c, cy + R * r * n, 9, '#ffb27a', '#ffffff'); p.dot(cx - R * r * c, cy - R * r * n, 9, '#ffb27a', '#ffffff');
+    }).draw();
+  };
+
   /* ===== 扉絵 ===== */
   S.heroSpring = (cv) => {          // 記録紙に描かれる、おもりの揺れ
     const p = new Plot(cv); let t = 0; const w = '#ffffff';

@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>運動量と角運動量（力学 第5章）</title>
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+</head>
+<body data-vol="physics" data-ch="cm-05">
+<div class="hero"><div class="in">
+  <div>
+    <p class="where"><a href="../outline.html#cm">物理編 ・ 第1部 力学</a> ・ 第5章</p>
+    <h1>運動量と角運動量</h1>
+    <p class="ask">スケーターは腕を縮めるだけで、なぜ速く回るのか</p>
+    <p class="lead">スケーターが、回りながら腕を縮める。誰も押していないのに、回転は目に見えて速くなる。押してくれるもののない宇宙空間でも、同じことが起こる。何かが増えたとき、裏で変わらずにいるものは何か。この章では、押し合っても変わらない「運動量」と、回っても変わらない「角運動量」を見つけ出し、衝突からスケート、惑星の運行までを、同じ考えで読み解く。</p>
+  </div>
+  <canvas data-sim="heroSkater" role="img" aria-label="腕を伸ばすとゆっくり、縮めると速く回るスケーターを、真上から見た図"></canvas>
+</div></div>
+
+<div class="page">
+<nav class="toc"></nav>
+<main class="text">
+
+<section class="goals">
+  <div><h2>この章でできるようになること</h2>
+    <ul>
+      <li>運動量と力積の関係を使って、衝撃を弱める方法を説明できる</li>
+      <li>二つのものの運動量の合計が変わらない理由を、作用と反作用から導ける</li>
+      <li>力のモーメント（トルク）を、力の大きさ、向き、はたらく場所から求められる</li>
+      <li>角運動量が変わらない条件を示し、回る速さの変化を計算できる</li>
+      <li>惑星が太陽の近くで速く動く理由を、角運動量から説明できる</li>
+      <li>エネルギー、運動量、角運動量のうち、どれが保存するかを場面ごとに判断できる</li>
+    </ul></div>
+  <div><h2>先に知っておくこと</h2>
+    <ul>
+      <li>物理：<a data-ch="cm-02">運動の法則</a>（特に作用と反作用）、<a data-ch="cm-04">仕事とエネルギー</a></li>
+      <li>数学：<a data-ch="la-01">ベクトルの外積</a>。読みながら必要な所だけ参照してもよい</li>
+    </ul></div>
+</section>
+
+<h2 id="s1" data-s="1 押していないのに、速くなる"><span class="n">1</span>押していないのに、速くなる</h2>
+
+<p>スケートの選手が、両腕を広げてゆっくり回り始める。腕を胸に引き寄せると、回転はみるみる速くなり、顔が見分けられないほどになる。最後に腕を広げると、また遅くなる。氷を蹴って勢いをつけているわけではない。</p>
+
+<p>回る椅子に座れば、誰でも試せる。両手に重い本を持ち、腕を広げて回してもらい、胸に引き寄せる。すると、椅子は急に速く回り出す。</p>
+
+<p>前の章の考え方では、ここに困ったことがある。速くなったのだから、運動エネルギーは増えている。エネルギーは、変わらない量ではなかった。それなら、<strong>何か別のもの</strong>が変わらずにいて、回る速さを決めているのだろうか。</p>
+
+<p>このふしぎは、スケートだけの話ではない。彗星は、太陽に近づくと何倍も速くなる。つぶれた星は、1秒間に何十回も回るようになる。渦を巻く台風も、中心ほど風が強い。どれも、「中心に近づくと、速くなる」という同じ形をしている。</p>
+
+<h3>いちばん単純な形で試す</h3>
+
+<p>腕や体は形が複雑なので、余分なものをはぎ取ろう。空気を吹き出す台の上で、小さな円盤を回す。円盤につけたひもは、台の中央の穴を通って、下へ抜けている。下からひもを引けば、円の半径を縮められる。</p>
+
+<fieldset class="quiz guess"><legend>予想してみよう　円盤が、半径0.60 mの円を、1.0 m/sで回っている。ひもを下へ引いて、半径を半分にする。円盤の速さは、どうなるだろうか。</legend>
+  <div class="opts">
+    <button>変わらない<span class="fb">ひもは中心に向かって引くだけで、進む向きには押していない、という予想である。引きこんでいる間も、ひもの力は、動く向きとずっと垂直だろうか。</span></button>
+    <button>2倍になる<span class="fb">半径と速さをかけた値が変わらない、という予想である。1周の時間は、どうなるだろうか。</span></button>
+    <button>4倍になる<span class="fb">回る速さが急に上がる印象に合った予想である。「速さ」と「1秒間に回る角度」は、同じものだろうか。</span></button>
+  </div>
+</fieldset>
+
+<figure class="sim wide" data-sim="pullin">
+  <figcaption><b>ひもを引いて、円の半径を縮める</b>台を真上から見た図。円盤をつまんで中心に近づけたり遠ざけたりすると、下でひもを引いたり緩めたりする。半径が落ち着くと、右のグラフに点がつく。</figcaption>
+  <ol class="try">
+    <li>半径を0.60、0.40、0.30、0.20 mと変えて、点を集めよう。</li>
+    <li>下の数値で、半径と速さをかけた値を比べよう。</li>
+    <li>引いて縮めた後、もとの半径に戻すと、速さはどうなるか。</li>
+  </ol>
+</figure>
+
+<p>速さは、半径に反比例して増える。半径を半分にすると2倍、3分の1にすると3倍になる。そして、<strong>「半径×速さ」は、どの半径でも同じ値</strong>だった。戻せば、速さももとに戻る。</p>
+
+<p>変わらない量が見つかった。なぜこれが変わらないのだろうか。直接この量に向かう前に、まず、まっすぐな動きで変わらない量を見つけておこう。そのほうが、ずっと見通しがよい。この章では、次の問いを順に解いていく。</p>
+
+<ul class="asks">
+  <li><b>生卵を割らずに受け止めるには、どうすればよいか</b><a href="#s2">第2節</a></li>
+  <li><b>足場のない宇宙で、どうやって船に戻るか</b><a href="#s3">第3節</a></li>
+  <li><b>ドアの取っ手は、なぜちょうつがいから遠くにあるのか</b><a href="#s4">第4節</a></li>
+  <li><b>腕を縮めると、なぜ速く回るのか</b><a href="#s6">第5節で道具を作り、第6節で答える</a></li>
+  <li><b>惑星は、なぜ太陽の近くで急ぐのか</b><a href="#s7">第7節</a></li>
+</ul>
+
+<h2 id="s2" data-s="2 力を、時間で足し合わせる"><span class="n">2</span>力を、時間で足し合わせる</h2>
+
+<p>生卵を1 mの高さから床に落とせば割れる。厚いクッションの上なら、割れない。卵が落ちてくる速さは同じで、どちらでも、最後は止まる。何が違うのだろうか。</p>
+
+<p><a data-ch="cm-04">仕事とエネルギー</a>の章では、力を距離で足し合わせた。今度は、時間で足し合わせてみる。</p>
+
+<div class="deriv" data-title="運動方程式を、時間で積分する">
+  <ol>
+    <li>\[m\dv{\V{\boldsymbol v}}{t}&=\A{\boldsymbol F}\]<p>運動方程式</p></li>
+    <li>\[\dv{}{t}\left(m\V{\boldsymbol v}\right)&=\A{\boldsymbol F}\]<p>質量は変わらないので、微分の中に入れてよい</p></li>
+  </ol>
+  <p>時刻 \(t_1\) から \(t_2\) まで積分する。</p>
+  <ol>
+    <li>\[m\V{\boldsymbol v_2}-m\V{\boldsymbol v_1}&=\int_{t_1}^{t_2}\A{\boldsymbol F}\,\dd t\]</li>
+  </ol>
+</div>
+
+<p>質量と速度をかけた \(m\V{\boldsymbol v}\) を<a data-w="momentum">運動量</a>といい、\(\boldsymbol p\) と書く。右辺の、力を時間で足し合わせたものを<a data-w="impulse">力積</a>という。どちらもベクトルで、単位は kg·m/s（N·s と同じ）である。</p>
+
+<div class="key" data-eq="momentum-impulse"><b>運動量と力積</b>
+\[\boldsymbol p=m\V{\boldsymbol v},\qquad\boldsymbol p_2-\boldsymbol p_1=\int_{t_1}^{t_2}\A{\boldsymbol F}\,\dd t\]
+<p>運動量は、受けた力積の分だけ変わる。</p></div>
+
+<h3>止まるまでの時間を延ばす</h3>
+
+<p>質量60 gの卵が1 m落ちると、速さは4.4 m/s、運動量は0.27 kg·m/sになる。止まるまでに受ける力積は、床でもクッションでも、この0.27 N·sで変わらない。違うのは、かかる時間である。</p>
+
+<div class="scroll"><table style="min-width:480px">
+  <thead><tr><th>受け止め方</th><th>止まるまでの時間</th><th>力の平均（＝0.27÷時間）</th></tr></thead>
+  <tbody>
+    <tr><td>固い床</td><td>約0.001秒</td><td>約270 N</td></tr>
+    <tr><td>厚いクッション</td><td>約0.05秒</td><td>約5 N</td></tr>
+  </tbody></table></div>
+
+<p>同じ力積を、50倍の時間に引き延ばせば、力は50分の1になる。5 Nなら、卵の殻は耐えられる。<strong>衝撃を弱めるとは、止まるまでの時間を延ばすこと</strong>である。車のエアバッグも、体操のマットも、飛び降りたときに膝を曲げるのも、すべて同じ工夫をしている。</p>
+
+<fieldset class="quiz"><legend>確認　同じ速さで壁にぶつかる二つのボールがある。粘土のボールは壁にくっついて止まり、ゴムのボールは、同じ速さではね返る。壁がボールに与える力積は、どちらが大きいか。</legend>
+  <div class="opts">
+    <button>粘土のボール。勢いをすべて受け止めるから<span class="fb">止めるだけなら、運動量の変化は \(m\V{v}\) である。はね返すには、止めた後に何をしなければならないか。</span></button>
+    <button data-ok>ゴムのボール。粘土の2倍になる<span class="fb">\(m\V{v}\) から \(-m\V{v}\) まで変わるので、変化の大きさは \(2m\V{v}\) になる。向きがあることを忘れなければ、間違えない。</span></button>
+    <button>どちらも同じ。速さが同じだから<span class="fb">運動量はベクトルである。ぶつかる前と後で、向きまで含めて比べよう。</span></button>
+  </div>
+</fieldset>
+
+<h2 id="s3" data-s="3 押し合っても、合計は変わらない"><span class="n">3</span>押し合っても、合計は変わらない</h2>
+
+<p>宇宙船の外で作業中の飛行士が、命綱を切ってしまった。船までは10 m。まわりには、押すものも、蹴るものもない。手には工具がある。どうすれば戻れるだろうか。</p>
+
+<p><a data-ch="cm-02#s5">作用と反作用</a>を思い出そう。工具を、船と反対の向きへ投げればよい。投げる力の反作用が、自分を船のほうへ押してくれる。どのくらいの速さで戻れるかは、次の計算でわかる。</p>
+
+<div class="deriv" data-title="二つのものの運動量の合計">
+  <p>飛行士を1、工具を2とする。互いに及ぼし合う力のほかには、外から力がはたらかないとする。</p>
+  <ol>
+    <li>\[\dv{\boldsymbol p_1}{t}&=\A{\boldsymbol F_{1\leftarrow2}}\]</li>
+    <li>\[\dv{\boldsymbol p_2}{t}&=\A{\boldsymbol F_{2\leftarrow1}}\]</li>
+  </ol>
+  <p>二つを足す。</p>
+  <ol>
+    <li>\[\dv{}{t}\left(\boldsymbol p_1+\boldsymbol p_2\right)&=\A{\boldsymbol F_{1\leftarrow2}}+\A{\boldsymbol F_{2\leftarrow1}}\]</li>
+    <li>\[&=\boldsymbol 0\]<p>作用と反作用は、大きさが同じで逆向きである</p></li>
+  </ol>
+</div>
+
+<div class="key" data-eq="momentum-conservation"><b>運動量の保存</b>
+\[\boldsymbol p_1+\boldsymbol p_2=\text{一定}\qquad(\text{外からの力の合計が0のとき})\]
+<p>互いに及ぼし合う力がどんなに複雑でも、合計は変わらない。</p></div>
+
+<p>力の大きさも、かかった時間も、計算に出てこない。どんな投げ方をしても、結論は同じである。<a data-ch="cm-02">運動の法則</a>の章の二つの台車で、もう一度確かめよう。</p>
+
+<figure class="sim wide" data-sim="recoil" data-view="p">
+  <figcaption><b>ばねで押し合う台車の、運動量を足す</b>縮めたばねをはさんで放す。右のグラフは、それぞれの台車の「質量×速度」。太い線は、二つの合計。動きは20倍にゆっくり見せている。</figcaption>
+  <ol class="try">
+    <li>押し合っている間も、離れた後も、合計はどうなっているか。</li>
+    <li>質量を変えると、速さの比と、「質量×速度」の比は、それぞれどうなるか。</li>
+  </ol>
+</figure>
+
+<p>一方が受けとった運動量は、もう一方が失った運動量に、いつもぴったり等しい。運動量は、作られも消えもせず、受け渡されるだけなのである。</p>
+
+<p>飛行士に戻ろう。宇宙服を含めて120 kgの飛行士が、2.0 kgの工具を6.0 m/sで投げる。最初はどちらも止まっているので、合計は0である。</p>
+
+<div class="deriv" data-title="飛行士が戻る速さ">
+  <ol>
+    <li>\[0&=120\,\V{v_1}+2.0\times6.0\]</li>
+    <li>\[\V{v_1}&=-0.10\ \mathrm{m/s}\]<p>負なので、工具と逆の向きへ動く</p></li>
+  </ol>
+</div>
+
+<p>毎秒10 cmなので、10 mの距離を100秒で戻れる。</p>
+
+<h3>エネルギーが失われても、成り立つ</h3>
+
+<p>この法則の強みは、ぶつかって壊れたり、くっついたりするときにも使えることである。1000 kgの車が、止まっている1500 kgの車に10 m/sで追突し、くっついて動いたとする。</p>
+
+<div class="deriv" data-title="くっついた二台の速さ">
+  <ol>
+    <li>\[1000\times10&=(1000+1500)\V{v}\]<p>ぶつかる前後で、運動量の合計が等しい</p></li>
+    <li>\[\V{v}&=4.0\ \mathrm{m/s}\]</li>
+  </ol>
+</div>
+
+<p>運動エネルギーは、\(5.0\times10^4\) Jから \(2.0\times10^4\) Jに減っている。残りは、車体を曲げ、音と熱になった。どれだけがどう失われたのかを知らなくても、速さは計算できた。力がどう複雑にはたらいても、作用と反作用が成り立つ限り、合計は変わらないからである。衝突のくわしい分類は、<a data-ch="cm-09">多体系と衝突</a>で扱う。</p>
+
+<div class="box warn"><span class="kind">よくある誤解</span>
+<h3>「外から力がはたらくと、運動量保存は使えない」</h3>
+<p>地上の衝突では、重力も、地面の力もはたらいている。それでも使える場面は多い。一つは、外からの力が、互いに打ち消し合うとき。もう一つは、衝突が一瞬で終わるときである。押し合う力が数万Nに達する間、路面の摩擦力は数千Nしかない。0.1秒の間に受ける力積はわずかなので、ぶつかる<strong>直前と直後</strong>なら、合計は変わらないとみなせる。</p></div>
+
+<h2 id="s4" data-s="4 回す力"><span class="n">4</span>回す力</h2>
+
+<p>まっすぐな動きでは、力が運動量を変える。では、回る動きを変えるのは何だろうか。重いドアを押して開けるとき、取っ手の側を押せば楽に開くが、ちょうつがいの近くを押すと、同じ力ではびくともしない。回す効き目は、力の大きさだけでは決まらない。</p>
+
+<figure class="sim wide" data-sim="wrench">
+  <figcaption><b>レンチで、固いボルトを回す</b>丸をつまむと、押す場所を変えられる。矢印の先をつまむと、力の向きと大きさを変えられる。ボルトは、効き目が20 N·mを超えると回り始める。右は、いまの場所と大きさのまま、力の向きだけを変えたときの効き目。</figcaption>
+  <ol class="try">
+    <li>力の大きさを変えずに、押す場所だけを変えよう。回り始めるのは、どこからか。</li>
+    <li>柄の先で、力の向きを変えよう。最もよく効くのは、柄に対して何度のときか。</li>
+    <li>柄に沿って引くと、どうなるか。</li>
+  </ol>
+</figure>
+
+<p>効き目を決めているのは、三つである。力の大きさ \(\A{F}\)、軸からの距離 \(\X{r}\)、そして、柄と力の間の角度 \(\phi\)。柄に沿った向きの力は、いくら強くても回す役には立たない。垂直な成分 \(\A{F}\sin\phi\) だけが効く。</p>
+
+<div class="key" data-eq="torque-size"><b>力のモーメント（トルク）の大きさ</b>
+\[N=\X{r}\,\A{F}\sin\phi\]
+<p>単位はN·m。\(\X{r}\sin\phi\) は、軸から、力の矢印を延ばした線までの距離（腕の長さ）である。</p></div>
+
+<p>この量を<a data-w="torque">トルク</a>、または力のモーメントという。ドアの取っ手が、ちょうつがいから最も遠い所にあるのは、同じ力で最大のトルクを得るためである。</p>
+
+<h3>向きも、一緒に表す</h3>
+
+<p>回す向きには、右回りと左回りがある。立体で考えると、軸の向きも要る。これらをまとめて表すのが、<a data-m="cross">外積</a>である。</p>
+
+<div class="key" data-eq="torque-def"><b>トルク</b>
+\[\boldsymbol N=\X{\boldsymbol r}\times\A{\boldsymbol F}\]
+<p>大きさは \(\X{r}\A{F}\sin\phi\)。向きは回転の軸に沿い、右ねじをその回転の向きに回したときに進む向き。</p></div>
+
+<p>紙面の中で反時計回りに回すトルクは、紙面から手前へ向くベクトルになる。回っているものが、軸の向きに動くわけではない。<strong>軸の向きと、どちら回りかを、一本の矢印で言い表す約束</strong>である。この約束が便利な理由は、次の節でわかる。</p>
+
+<fieldset class="quiz"><legend>確認　長さ0.30 mのレンチの先を、柄と30°の向きに、100 Nの力で押した。トルクの大きさはどれか。</legend>
+  <div class="opts">
+    <button>30 N·m<span class="fb">これは、垂直に押したときの値である。30°では、力の一部しか効かない。</span></button>
+    <button data-ok>15 N·m<span class="fb">\(0.30\times100\times\sin30^\circ=15\)。力の半分は、柄に沿う向きにはたらいて、むだになっている。</span></button>
+    <button>26 N·m<span class="fb">\(\cos30^\circ\) を使っている。角度を0にして確かめよう。柄に沿った力は、回す役に立つだろうか。</span></button>
+  </div>
+</fieldset>
+
+<h2 id="s5" data-s="5 角運動量"><span class="n">5</span>角運動量</h2>
+
+<p>トルクは、回す力である。力が運動量を変えるように、トルクも、何かを変えているはずだ。何を変えるのだろうか。</p>
+
+<p>探し方は決まっている。運動量の式 \(\dd\boldsymbol p/\dd t=\A{\boldsymbol F}\) の両辺に、左から \(\X{\boldsymbol r}\) を外積でかければ、右辺がトルクになる。左辺を、うまくまとめればよい。</p>
+
+<div class="deriv" data-title="トルクが変えるものを探す">
+  <ol>
+    <li>\[\X{\boldsymbol r}\times\dv{\boldsymbol p}{t}&=\X{\boldsymbol r}\times\A{\boldsymbol F}\]</li>
+  </ol>
+  <p>左辺が、何かの微分の形になっていないだろうか。\(\X{\boldsymbol r}\times\boldsymbol p\) を微分してみる。</p>
+  <ol>
+    <li>\[\dv{}{t}\left(\X{\boldsymbol r}\times\boldsymbol p\right)&=\V{\boldsymbol v}\times\boldsymbol p+\X{\boldsymbol r}\times\dv{\boldsymbol p}{t}\]<p><a data-m="product">積の微分</a>は、外積でも同じ形になる。順番だけは入れかえない</p></li>
+    <li>\[&=\X{\boldsymbol r}\times\dv{\boldsymbol p}{t}\]<p>\(\boldsymbol p=m\V{\boldsymbol v}\) は \(\V{\boldsymbol v}\) と平行なので、第1項は0になる</p></li>
+    <li>\[&=\boldsymbol N\]<p>右辺はトルクだった</p></li>
+  </ol>
+</div>
+
+<p>トルクが変えるのは、\(\X{\boldsymbol r}\times\boldsymbol p\) という量だった。これを<a data-w="angmom">角運動量</a>といい、\(\boldsymbol L\) と書く。</p>
+
+<div class="anat" data-eq="angular-momentum"><b>角運動量とトルク</b>
+  <div class="big">\(\T{l}{\boldsymbol L}=\T{r}{\X{\boldsymbol r}}\times\T{p}{\boldsymbol p},\qquad\T{d}{\dv{\boldsymbol L}{t}}=\T{n}{\boldsymbol N}\)</div>
+  <ul>
+    <li><button data-t="l"><b>角運動量 \(\boldsymbol L\)［kg·m²/s］</b>選んだ点のまわりの、回る勢い</button></li>
+    <li><button data-t="r"><b>位置 \(\X{\boldsymbol r}\)</b>選んだ点から、ものまでの矢印</button></li>
+    <li><button data-t="p"><b>運動量 \(\boldsymbol p\)</b>質量×速度</button></li>
+    <li><button data-t="d"><b>角運動量の変わる速さ</b>トルクがなければ0になる</button></li>
+    <li><button data-t="n"><b>トルク \(\boldsymbol N\)</b>同じ点のまわりの、回す力</button></li>
+  </ul>
+</div>
+
+<p>形が、\(\dd\boldsymbol p/\dd t=\A{\boldsymbol F}\) とまったく同じである。回転の世界では、トルクが力の役を、角運動量が運動量の役をする。</p>
+
+<h3>大きさを、計算しやすくする</h3>
+
+<p>平面の中の動きなら、速度を、中心から遠ざかる向きの分と、横向きの分に分けるとよい（<a data-ch="cm-01#s6">極座標</a>）。遠ざかる分は \(\X{\boldsymbol r}\) と平行なので、外積では消える。残るのは、横向きの速さ \(\X{r}\V{\dot\theta}\) だけである。</p>
+
+<div class="key" data-eq="angmom-polar"><b>平面の中を動くものの角運動量</b>
+\[L=m\X{r}\times(\text{横向きの速さ})=m\X{r}^2\V{\dot\theta}\]
+<p>円運動なら \(L=m\X{r}\V{v}\)。反時計回りを正とする。</p></div>
+
+<div class="box warn"><span class="kind">よくある誤解</span>
+<h3>回っていないものに、角運動量はない？</h3>
+<p>まっすぐ飛ぶボールも、角運動量をもつ。選んだ点から見て、横を通り過ぎていくなら、方角が変わっていくからである。点から道筋までの距離を \(b\) とすると、\(L=m\V{v}b\) で、飛んでいる間、ずっと変わらない。遠くにいるときは \(\X{r}\) が大きく横向きの速さが小さい。近くでは、その逆になる。積は、いつも同じである。</p>
+<p>閉じたドアの端にボールをぶつければ、ドアは回り出す。まっすぐ飛ぶボールがもっていた角運動量を、ドアが受けとったのである。<strong>角運動量は、どの点のまわりで数えるかを決めて、初めて値が決まる</strong>ことにも注意しよう。ボールの道筋の上の点を選べば、角運動量は0になる。</p></div>
+
+<h2 id="s6" data-s="6 スケーターは、なぜ速く回るのか"><span class="n">6</span>スケーターは、なぜ速く回るのか</h2>
+
+<p>道具がそろったので、最初の実験に戻ろう。ひもは、円盤をいつも中心に向かって引いている。中心のまわりのトルクはどうなるだろうか。力は \(\X{\boldsymbol r}\) と平行（正反対の向き）なので、\(\X{\boldsymbol r}\times\A{\boldsymbol F}=\boldsymbol0\) である。</p>
+
+<div class="key" data-eq="angmom-conservation"><b>角運動量の保存</b>
+\[\boldsymbol N=\boldsymbol0\quad\Rightarrow\quad\boldsymbol L=\text{一定}\]
+<p>特に、力がいつも一点に向かう（または一点から遠ざかる）とき、その点のまわりの角運動量は変わらない。</p></div>
+
+<p>中心に向かう力は、どんなに強く引いても、角運動量を変えられない。だから \(m\X{r}\V{v}\) は一定で、\(\X{r}\) が半分になれば、\(\V{v}\) は2倍になる。図で見つけた「半径×速さ」は、角運動量を質量で割ったものだった。</p>
+
+<p>1秒間に回る角度は、もっと急に変わる。\(L=m\X{r}^2\V{\dot\theta}\) が一定なので、</p>
+
+<div data-eq="spin-up">\[\V{\dot\theta_2}=\left(\frac{\X{r_1}}{\X{r_2}}\right)^2\V{\dot\theta_1}\]</div>
+
+<p>となり、半径が半分になると4倍、3分の1なら9倍になる。小さな円を、しかも速く回るからである。</p>
+
+<h3>エネルギーは、どこから来たのか</h3>
+
+<p>速さが2倍になれば、運動エネルギーは4倍になる。増えた分は、どこから来たのか。ひもを引いた手が、仕事をしたのである。円を描いて回っているだけなら、ひもの力は動きに垂直で、仕事をしない。だが、引きこんでいる間、円盤は中心に向かう向きにも動く。その向きは、ひもの力の向きと同じである。</p>
+
+<p>確かめてみよう。ゆっくり引きこむ間、ひもの力は、円運動に必要な \(m\V{v}^2/\X{r}\) にほぼ等しい。\(\V{v}=L/m\X{r}\) を使うと、</p>
+
+<div class="deriv" data-title="引きこむ間に、ひもがする仕事">
+  <ol>
+    <li>\[W&=\int_{\X{r_2}}^{\X{r_1}}\frac{m\V{v}^2}{\X{r}}\,\dd\X{r}\]<p>中心へ向かう力が、\(\X{r_1}\) から \(\X{r_2}\) まで引く</p></li>
+    <li>\[&=\int_{\X{r_2}}^{\X{r_1}}\frac{L^2}{m\X{r}^3}\,\dd\X{r}\]<p>\(L\) は変わらないので、\(\X{r}\) だけの式になる</p></li>
+    <li>\[&=\frac{L^2}{2m\X{r_2^2}}-\frac{L^2}{2m\X{r_1^2}}\]</li>
+    <li data-eq="pull-work">\[&=\frac12m\V{v_2^2}-\frac12m\V{v_1^2}\]<p>\(L=m\X{r}\V{v}\) を入れて戻す。運動エネルギーの増えた分に等しい</p></li>
+  </ol>
+</div>
+
+<p>ぴったり合う。回る椅子の上で本を引き寄せると、腕に強い手ごたえがある。あの手ごたえが、回転を速くするエネルギーの源なのである。</p>
+
+<h3>腕を縮めたスケーター</h3>
+
+<p>スケーターの体も、小さな部分の集まりだと思えばよい。角速度 \(\V{\dot\theta}\) が体じゅうで同じなら、角運動量の合計は、\(m\X{r}^2\) を体じゅうで足し合わせたものに、\(\V{\dot\theta}\) をかけた値になる。体の部分どうしが引き合う力は、作用と反作用なので、合計のトルクには効かない（くわしくは<a data-ch="cm-09">多体系と衝突</a>）。氷からのトルクも、とても小さい。</p>
+
+<p>胴と足の分をおよそ1.1 kg·m²としよう。両腕は、3.5 kgずつのおもりとみなし、広げたときは軸から0.60 m、縮めたときは0.15 mの所にあるとする。</p>
+
+<div class="scroll"><table style="min-width:480px">
+  <thead><tr><th>姿勢</th><th>腕の分（\(2\times3.5\times\X{r}^2\)）</th><th>合計</th><th>回る速さ</th></tr></thead>
+  <tbody>
+    <tr><td>腕を広げる</td><td>2.5 kg·m²</td><td>3.6 kg·m²</td><td>毎秒1.5回転</td></tr>
+    <tr><td>腕を縮める</td><td>0.16 kg·m²</td><td>1.3 kg·m²</td><td>毎秒4.3回転</td></tr>
+  </tbody></table></div>
+
+<p>合計が3分の1近くになるので、回転は3倍近く速くなる。腕の質量は体の1割ほどしかないのに、軸からの距離が2乗で効くので、効果が大きい。これが、扉の問いの答えである。<strong>誰も押していないからこそ、角運動量が変わらない。変わらないからこそ、軸に近づいた分だけ、速く回らなければならない</strong>。</p>
+
+<div class="box"><span class="kind">身のまわりで</span>
+<h3>1秒に30回転する星</h3>
+<p>重い星は、一生の終わりに中心部がつぶれ、半径10 kmほどの中性子星になる。もとの中心部の半径は数千kmもある。半径が数百分の1になれば、回る速さは数万倍になる計算である。1967年に、1.3秒ごとに規則正しく電波を出す天体が見つかり、宇宙人の信号ではないかと疑われた。正体は、回る中性子星だった。おうし座のかに星雲の中心にある中性子星は、いまも1秒に約30回転している。</p></div>
+
+<h2 id="s7" data-s="7 惑星は、太陽の近くで急ぐ"><span class="n">7</span>惑星は、太陽の近くで急ぐ</h2>
+
+<p>太陽が惑星を引く力は、いつも太陽を向いている。それなら、惑星の角運動量も、変わらないはずである。このことは、ニュートンよりも前に、天文学者が観測から見つけていた。</p>
+
+<p>1609年、ケプラーは、火星の長年の観測記録から、惑星の速さの規則を読みとった。<strong>太陽と惑星を結ぶ線が、同じ時間に掃く面積は、いつも等しい</strong>。太陽の近くでは、線が短いので、速く動いて面積をかせぐ。この規則が角運動量の保存そのものであることを、確かめよう。</p>
+
+<div class="deriv" data-title="掃く面積の速さを求める">
+  <p>短い時間 \(\dd t\) の間に、角度 \(\dd\X{\theta}\) だけ進む。線が掃くのは、底辺が \(\X{r}\dd\X{\theta}\)、高さが \(\X{r}\) の、細い三角形である。</p>
+  <ol>
+    <li>\[\dd S&=\frac12\X{r}\cdot\X{r}\,\dd\X{\theta}\]</li>
+    <li>\[\dv{S}{t}&=\frac12\X{r}^2\V{\dot\theta}\]<p>\(\dd t\) で割る</p></li>
+    <li>\[&=\frac{L}{2m}\]<p>\(L=m\X{r}^2\V{\dot\theta}\) を入れる</p></li>
+  </ol>
+</div>
+
+<div class="key" data-eq="areal-velocity"><b>面積速度</b>
+\[\dv{S}{t}=\frac{L}{2m}\]
+<p>中心に向かう力だけがはたらくなら、一定になる。</p></div>
+
+<p>これを<a data-w="areal">面積速度</a>という。導く途中で、力の強さが距離でどう変わるかを、一度も使わなかったことに注目しよう。必要なのは、<strong>力が一点を向いていること</strong>だけである。</p>
+
+<figure class="sim wide" data-sim="sweep">
+  <figcaption><b>同じ時間に掃く面積を比べる</b>点は、同じ時間ごとに区切った位置。区切りごとに、中心と結ぶ線が掃いた部分を塗り分け、右に面積を示す。</figcaption>
+  <ol class="try">
+    <li>最初の速さを変えて、軌道をつぶそう。中心に近い所と遠い所で、扇形の形はどう違うか。面積はどうか。</li>
+    <li>力を「ばね」（距離に比例する引力）に替えると、軌道の形はまるで変わる。面積はどうなるか。</li>
+    <li>「横向きの力」を加えると、何が変わるか。</li>
+  </ol>
+</figure>
+
+<p>引力がどんな規則に従っていても、中心を向いている限り、面積は等しい。横向きの力を少しでも加えると、とたんに崩れる。ニュートンは、これを逆に使った。惑星が等しい面積を掃くという観測事実から、<strong>惑星を引く力は、太陽を向いている</strong>と結論したのである。その強さが距離でどう変わるかは、軌道の形から読みとれる（<a data-ch="cm-07">中心力と惑星の運動</a>）。</p>
+
+<p>地球で確かめてみよう。1月の初め、地球は太陽に最も近づき、距離は1.471億 km、速さは毎秒30.3 kmになる。7月の初めには、1.521億 kmまで遠ざかり、速さは毎秒29.3 kmに落ちる。距離と速さをかけると、どちらも同じ値になる。北半球の冬が夏より数日短いのは、冬の間、地球が少し急いで動くからである。</p>
+
+<h2 id="s8" data-s="8 三つの変わらない量を、使い分ける"><span class="n">8</span>三つの変わらない量を、使い分ける</h2>
+
+<p>エネルギー、運動量、角運動量。変わらない量が三つになった。どれも運動方程式から出てきたのに、なぜ三つも要るのだろうか。</p>
+
+<p>17世紀の学者たちも、迷った。動きの「本当の量」は、\(m\V{v}\) だとデカルトは言い、\(m\V{v}^2\) だとライプニッツは言った。論争は何十年も続いた。いまから見れば、二人は、違うことを測っていた。力を時間で足せば前者が、距離で足せば後者が出てくる。どちらかが間違っているのではなく、<strong>何によって変わるかが違う</strong>のである。</p>
+
+<div class="scroll"><table style="min-width:600px">
+  <thead><tr><th>量</th><th>何によって変わるか</th><th>変わらない条件</th><th>向き</th></tr></thead>
+  <tbody>
+    <tr><td>エネルギー</td><td>仕事（力×距離）</td><td>保存力のほかに、仕事をする力がない</td><td>なし</td></tr>
+    <tr><td>運動量</td><td>力積（力×時間）</td><td>外からの力の合計が0</td><td>あり</td></tr>
+    <tr><td>角運動量</td><td>トルク×時間</td><td>外からのトルクの合計が0</td><td>あり（軸の向き）</td></tr>
+  </tbody></table></div>
+
+<p>使い分けは、場面ごとに「変えるもの」がはたらいているかを調べれば決まる。</p>
+
+<ul>
+  <li><strong>振り子</strong>：糸が仕事をしないので、エネルギーは変わらない。重力と糸の力の合計は0ではないので、運動量は変わる。</li>
+  <li><strong>粘土の衝突</strong>：熱が出るので、力学的エネルギーは減る。外からの力がなければ、運動量は変わらない。</li>
+  <li><strong>惑星</strong>：引力は保存力で、太陽を向く。エネルギーと角運動量が変わらず、運動量は、向きも大きさもたえず変わる。</li>
+  <li><strong>引きこまれる円盤</strong>：手が仕事をするので、エネルギーは変わる。トルクが0なので、角運動量は変わらない。</li>
+</ul>
+
+<fieldset class="quiz"><legend>確認　回転台が、自由に回っている。その縁に、真上から静かに粘土を落とすと、くっついて一緒に回った。粘土と台を合わせて考えるとき、変わらないものはどれか。</legend>
+  <div class="opts">
+    <button>力学的エネルギーだけ<span class="fb">粘土は、台の上で滑りながら台の速さに追いつく。その間に、摩擦で熱が出る。</span></button>
+    <button data-ok>軸のまわりの角運動量だけ<span class="fb">軸のまわりのトルクは0なので、角運動量は変わらない。粘土の分だけ重くなるので、回転は遅くなる。</span></button>
+    <button>運動量だけ<span class="fb">台の軸は、床に固定されている。軸が台を押すので、外からの力の合計は0ではない。</span></button>
+  </div>
+</fieldset>
+
+<h3>なぜ、この三つなのか</h3>
+
+<p>三つの量は、偶然に見つかったように見える。だが、裏には同じ理由がある。</p>
+
+<ul>
+  <li>時間がたっても、法則は変わらない。このことから、エネルギーの保存が出てくる。</li>
+  <li>場所を移しても、法則は変わらない。このことから、運動量の保存が出てくる。</li>
+  <li>向きを変えても、法則は変わらない。このことから、角運動量の保存が出てくる。</li>
+</ul>
+
+<p>20世紀の初めに、数学者のネーターが、「変えても変わらない性質（対称性）があれば、必ず保存する量がある」ことを証明した。変わらない量を探すことは、自然の対称性を探すことだったのである。証明は<a data-ch="am-03"></a>で行う。この見方のおかげで、ニュートンの法則が使えない原子や光の世界でも、三つの保存則は生き残る。</p>
+
+<h2 id="s9" data-s="9 この先へ続く道"><span class="n">9</span>この先へ続く道</h2>
+
+<ol class="ladder">
+  <li><div class="w">惑星の軌道を求める<a data-ch="cm-07">力学 第7章</a></div><div><p>角運動量が変わらないことを使うと、平面の運動が、一直線の運動の問題に変わる。</p></div></li>
+  <li><div class="w">三つ以上のものへ<a data-ch="cm-09">力学 第9章</a></div><div><p>互いの力が打ち消し合う仕組みは、部品がいくつになっても変わらない。全体の動きは、たった一点で代表できる。</p></div></li>
+  <li><div class="w">回るこま<a data-ch="cm-10">力学 第10章</a></div><div><p>角運動量がベクトルであることが、倒れそうで倒れないこまの謎を解く。</p></div></li>
+  <li><div class="w">光も運動量をもつ<a data-ch="em-08">電磁気学 第8章</a></div><div><p>光を受けた帆は、わずかに押される。光だけで進む宇宙船が、実際に飛んでいる。</p></div></li>
+  <li><div class="w">とびとびの角運動量<a data-ch="qm-09">量子力学 第9章</a></div><div><p>原子の世界では、角運動量は、決まった単位の整数倍か半整数倍の値しかとれない。</p></div></li>
+</ol>
+
+<h2 id="s10" data-s="10 まとめ"><span class="n">10</span>まとめ</h2>
+<div class="scroll"><table style="min-width:600px">
+  <thead><tr><th>何を表すか</th><th>式</th><th>本文</th><th>覚え方</th></tr></thead>
+  <tbody>
+    <tr><td>運動量と力積</td><td>\(\boldsymbol p=m\boldsymbol v,\ \ \Delta\boldsymbol p=\int\boldsymbol F\,\mathrm dt\)</td><td><a data-eq="momentum-impulse"></a></td><td>同じ力積なら、時間を延ばすと力は弱まる</td></tr>
+    <tr><td>運動量の保存</td><td>\(\boldsymbol p_1+\boldsymbol p_2=\) 一定</td><td><a data-eq="momentum-conservation"></a></td><td>押し合いでは、受け渡すだけ</td></tr>
+    <tr><td>トルク</td><td>\(\boldsymbol N=\boldsymbol r\times\boldsymbol F\)、大きさ \(rF\sin\phi\)</td><td><a data-eq="torque-def"></a>、<a data-eq="torque-size"></a></td><td>遠くを、垂直に押すほど効く</td></tr>
+    <tr><td>角運動量</td><td>\(\boldsymbol L=\boldsymbol r\times\boldsymbol p\)</td><td><a data-eq="angular-momentum"></a></td><td>トルクが変えるもの。点を決めて数える</td></tr>
+    <tr><td>平面での角運動量</td><td>\(L=mr^2\dot\theta\)</td><td><a data-eq="angmom-polar"></a></td><td>距離×横向きの速さ×質量</td></tr>
+    <tr><td>角運動量の保存</td><td>\(\boldsymbol N=\boldsymbol0\) なら \(\boldsymbol L\) は一定</td><td><a data-eq="angmom-conservation"></a></td><td>中心を向く力では、変えられない</td></tr>
+    <tr><td>縮めたときの角速度</td><td>\(\dot\theta_2=(r_1/r_2)^2\dot\theta_1\)</td><td><a data-eq="spin-up"></a></td><td>半径が半分なら、4倍の速さで回る</td></tr>
+    <tr><td>引きこむ仕事</td><td>\(W=\frac12mv_2^2-\frac12mv_1^2\)</td><td><a data-eq="pull-work"></a></td><td>速くするエネルギーは、引いた手が出す</td></tr>
+    <tr><td>面積速度</td><td>\(\mathrm dS/\mathrm dt=L/2m\)</td><td><a data-eq="areal-velocity"></a></td><td>中心を向く力なら、同じ時間に同じ面積</td></tr>
+  </tbody></table></div>
+
+<h3 id="conv">記号の約束</h3>
+<p>同じ内容でも、本によって文字の決め方や符号が違う。ほかの本やAIの説明と式が食い違ったら、まずこの表を見よう。</p>
+<div class="scroll"><table class="conv" style="min-width:600px">
+  <thead><tr><th>記号</th><th>この章での意味</th><th>ほかの本では</th></tr></thead>
+  <tbody>
+    <tr><td>\(\boldsymbol p\)</td><td>運動量 \(m\V{\boldsymbol v}\)</td><td>解析力学の「一般化運動量」は、これと違う式になることがある。圧力も \(p\) と書く</td></tr>
+    <tr><td>\(\boldsymbol N\)</td><td>トルク（力のモーメント）。\(\X{\boldsymbol r}\times\A{\boldsymbol F}\)</td><td>\(\boldsymbol\tau\)、\(\boldsymbol M\)、\(\boldsymbol T\) とも書く。<a data-ch="cm-03">いろいろな力と運動</a>の \(N\) は垂直抗力で、別のもの</td></tr>
+    <tr><td>\(\boldsymbol L\)</td><td>角運動量。\(\X{\boldsymbol r}\times\boldsymbol p\) の順でかける</td><td>\(\boldsymbol l\)、\(\boldsymbol J\) とも書く。順番を逆にすると、符号が変わる</td></tr>
+    <tr><td>\(L\)</td><td>平面の動きでは、反時計回りを正とする符号つきの値</td><td>解析力学では、\(L\) はラグランジアンを表す</td></tr>
+    <tr><td>\(\phi\)</td><td>軸からの矢印と、力の間の角度</td><td>\(\theta\) と書く本が多い。この章では、\(\theta\) を位置の方角に使う</td></tr>
+    <tr><td>\(\X{r}\)</td><td>選んだ点（軸や中心）からの距離</td><td>円運動の半径と同じとは限らない</td></tr>
+    <tr><td>\(b\)</td><td>選んだ点から、まっすぐな道筋までの距離</td><td>散乱の問題では「衝突パラメータ」とよぶ</td></tr>
+    <tr><td>\(S\)</td><td>線が掃く面積</td><td>\(A\) とも書く。解析力学の \(S\) は作用</td></tr>
+    <tr><td>\(\V{\dot\theta}\)</td><td>角速度。円運動の \(\omega\) と同じ</td><td>回転するものでは \(\omega\) と書くことが多い</td></tr>
+  </tbody></table></div>
+
+<h2 id="discuss" data-s="AIと議論する">AIと議論して、理解を確かめる</h2>
+<p>わかったつもりかどうかは、自分の言葉で説明してみるとわかる。ふだん使っているAIに、議論の相手になってもらおう。下のボタンを押すと、選んだ節の本文、記号の約束、進め方の指示をまとめた文章がコピーされる。このページから外へは、何も送られない。</p>
+<section class="ai" data-ai="discuss">
+  <ul>
+    <li data-sec="s1">ひもを引いて円の半径を縮めると、進む向きに押していないのに速くなる。どうしてそんなことが起こるのか。</li>
+    <li data-sec="s2">同じ高さから落とした卵が、床では割れ、クッションでは割れない。力積は同じなのに、何が違うのか。</li>
+    <li data-sec="s3">衝突で車が壊れて熱が出ても、運動量の合計が変わらないのはなぜか。</li>
+    <li data-sec="s4">同じ力で押しているのに、ドアの開きやすさが場所や向きで変わるのはなぜか。</li>
+    <li data-sec="s5">まっすぐ飛ぶボールにも角運動量がある、とはどういう意味か。</li>
+    <li data-sec="s6">腕を縮めたスケーターの運動エネルギーは増える。そのエネルギーは、どこから来たのか。</li>
+    <li data-sec="s7">面積速度が一定になることから、力について何がわかり、何がわからないか。</li>
+    <li data-sec="s8">三つの保存則のどれが使えるかを、どうやって判断すればよいか。例を一つ挙げて説明しよう。</li>
+    <li>この章でいちばん大切だと思う考えを一つ選び、なぜ大切なのかを説明しよう。</li>
+  </ul>
+</section>
+<p class="skip">AIの説明が、いつも正しいとは限らない。式や数値が教科書と食い違ったら、<a href="#conv">記号の約束</a>の違いなのか、どちらかの誤りなのかを、自分で確かめよう。AIを使わない場合も、上の問いに紙の上で答えてみるだけで、あやしい所が見つかる。</p>
+
+<nav class="next" aria-label="次に進む">
+  <a href="../problems/cm-05.html"><b>問題を解く</b>「運動量と角運動量」11題。数学の準備運動つき</a>
+  <a href="../outline.html#la-01"><b>数学を固める</b>ベクトルと内積・外積（準備中）</a>
+  <a href="cm-06.html"><b>次の章</b>振動</a>
+</nav>
+
+</main>
+</div>
+<script src="../assets/vendor/katex/katex.min.js"></script>
+<script src="../assets/js/tb.js"></script>
+<script src="../data/catalog.js"></script>
+<script src="../data/math-cards.js"></script>
+<script src="../data/terms.js"></script>
+<script src="../data/prompts.js"></script>
+<script src="../assets/js/ai.js"></script>
+<script src="../assets/js/sims.js"></script>
+</body>
+</html>
