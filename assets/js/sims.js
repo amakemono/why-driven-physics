@@ -1810,6 +1810,38 @@
   };
   S.heroTorus = (cv) => { const p = new Plot(cv), q = (1 + sqrt(5)) / 2; let s = 24; loop(cv, (dt) => { s += dt * 1.1; if (s > 170) s = 24; p.begin(); const { w: W, h: H } = p; if (!W) return; const N = Math.ceil(s / .05), tr = (i) => [s * i / N * q, s * i / N]; tr.n = N; const k = min(W / 3.1, H / 1.95), { pr, front } = torusDraw(p, W / 2, H / 2, k, .62, tr, '#ffffff40', '#ffb27a', 1.7), e = pr(TB.torus(s * q, s)); if (front(s * q, s)) p.dot(...e, 9, '#e8502f', '#fff'); }).draw(); };
 
+  /* ########## 解析力学 第10章 ########## */
+  /* 道の束と、W=∫p ds の等しい線（質量1）。道は [x, y, W, t, vx, vy] の列 */
+  TB.fronts = [{ n: '力なし', U: () => 0, F: () => [0, 0], E: .5, wm: 3.2, dW: .32, ini: (i, n) => [0, 0, 2 * PI * i / n], N: 72, c: [0, 0], s: [5.2, 3.1] }, { n: '重力', U: (x, y) => .55 * y, F: () => [0, -.55], E: .5, wm: 4.4, dW: .3, ini: (i, n) => [0, 0, 2 * PI * i / n], N: 144, c: [0, -.35], s: [5.4, 3.2] }, { n: '引力の中心', U: (x, y) => -.35 / sqrt(x * x + y * y + .16), F: (x, y) => { const d = (x * x + y * y + .16) ** 1.5; return [-.35 * x / d, -.35 * y / d]; }, E: .5, wm: 6.4, dW: .4, ini: (i, n) => [-2.6, -1.5 + 3 * i / n, 0], N: 90, c: [0, 0], s: [5.2, 3.1], open: true }];
+  TB.rays = (K, h = .01) => { const out = [], m = K.open ? K.N + 1 : K.N; for (let i = 0; i < m; i++) { const [x0, y0, a] = K.ini(i, K.N), v = sqrt(2 * (K.E - K.U(x0, y0))); let s = [x0, y0, 0, 0, v * cos(a), v * sin(a)]; const r = [s], f = (s) => { const [fx, fy] = K.F(s[0], s[1]); return [s[4], s[5], s[4] ** 2 + s[5] ** 2, 1, fx, fy]; }, A = (s, k, z) => s.map((q, j) => q + k[j] * z); let k = 0; while (s[2] < K.wm && k < 900) { const a = f(s), b = f(A(s, a, h / 2)), c = f(A(s, b, h / 2)), d = f(A(s, c, h)); s = s.map((q, j) => q + h / 6 * (a[j] + 2 * b[j] + 2 * c[j] + d[j])); if (++k % 2 === 0) r.push(s); } r.push(s); out.push(r); } return out; };
+  TB.rayAt = (r, j, v) => { if (r[r.length - 1][j] < v) return null; let a = 0, b = r.length - 1; while (b - a > 1) { const m = a + b >> 1; if (r[m][j] <= v) a = m; else b = m; } const z = (v - r[a][j]) / ((r[b][j] - r[a][j]) || 1); return r[a].map((q, i) => q + (r[b][i] - q) * z); };
+  const front = (p, R, K, w, c, lw) => { const g = p.g; g.strokeStyle = c; g.lineWidth = lw; g.lineJoin = 'round'; g.beginPath(); let last = null; const n = R.length + (K.open ? 0 : 1); for (let i = 0; i < n; i++) { const q = TB.rayAt(R[i % R.length], 2, w); if (!q) { last = null; continue; } const x = p.X(q[0]), y = p.Y(q[1]); g[last && Math.hypot(q[0] - last[0], q[1] - last[1]) < .6 ? 'lineTo' : 'moveTo'](x, y); last = q; } g.stroke(); };
+  S.fronts = (fig) => {
+    const { cvs, P, ctls, read } = build(fig, 1); cvs[0].style.height = 'min(430px, 72vw)'; let K, R, t = 0, showR = true, showD = true; const st = TB.fronts;
+    const bs = buttons(ctls, st.map((k, i) => [k.n, () => pick(i)])), sw = buttons(ctls, [['粒の並び', () => { showD = !showD; upd(); L.draw(); }], ['道', () => { showR = !showR; upd(); L.draw(); }]]), [pb] = buttons(ctls, [['', (b) => L.toggle(b)]]); pb.style.minWidth = '5.5em';
+    const upd = () => { sw[0].setAttribute('aria-pressed', showD); sw[1].setAttribute('aria-pressed', showR); }, tm = () => (K.wm - .2) / K.E * .85, pick = (i) => { K = st[i]; R = TB.rays(K); t = calm ? tm() * .5 : .3; bs.forEach((b, j) => b.setAttribute('aria-pressed', i === j)); L?.set(true); L?.draw(); };
+    const frame = (dt) => {
+      t += dt * .55; if (t > tm()) t = .3; const p = P[0].begin(); if (!p.w) return; const k = min(p.w / K.s[0], (p.h - 8) / K.s[1]), W = p.w / k, H = p.h / k; p.view(0, 0, p.w, p.h, [K.c[0] - W / 2, K.c[0] + W / 2], [K.c[1] - H / 2, K.c[1] + H / 2]); const w = t * K.E;
+      if (showR) R.forEach((r, i) => i % (K.N === 144 ? 6 : 3) === 0 && p.path(r, C.x, 1.1)); for (let z = K.dW; z < K.wm; z += K.dW) front(p, R, K, z, C.rule, 1.4); front(p, R, K, w, C.shu, 3.4); if (showD) R.forEach((r, i) => { if (i % (K.N === 144 ? 6 : 3)) return; const q = TB.rayAt(r, 3, t); if (q) p.dot(p.X(q[0]), p.Y(q[1]), 4.5, C.x); }); if (!K.open) p.dot(p.X(0), p.Y(0), 5, C.ink); else p.dot(p.X(0), p.Y(0), 8, C.ink);
+      read.innerHTML = '青い線：道　青い点：同時に出た粒　灰色の線：W の等しい線　赤：時間とともに進む波面';
+    };
+    let L; pick(1); L = loop(cvs[0], frame); pb.textContent = L.label(); upd();
+  };
+  /* 段差での屈折。左の運動量1、右の運動量 n。境目に沿った運動量は変わらない */
+  TB.refr = (a, n) => { const s = sin(a) / n; return { b: Math.asin(s), v1: 1, v2: n, u1: 1, u2: 1 / n }; };
+  S.refract = (fig) => {
+    const { cvs, P, ctls, read } = build(fig, 1); cvs[0].style.height = 'min(380px, 78vw)'; let t = 0, sv = false; const n = slider(ctls, '右の速さ（左の何倍か）', 1, 2.5, .1, 1.5, (v) => fx(v, 1) + ' 倍', () => L?.draw()), a = slider(ctls, '入る角度', 0, 70, 5, 45, (v) => v + '°', () => L?.draw()), [vb] = buttons(ctls, [['数値を見る', () => { sv = !sv; vb.setAttribute('aria-pressed', sv); L.draw(); }]]), [pb] = buttons(ctls, [['', (b) => L.toggle(b)]]); pb.style.minWidth = '5.5em'; vb.setAttribute('aria-pressed', false);
+    const frame = (dt) => {
+      t += dt * .8; const p = P[0].begin(); if (!p.w) return; const th = a.v * PI / 180, R = TB.refr(th, n.v), k = min(p.w / 6.4, p.h / 3.9), W = p.w / k / 2, H = p.h / k / 2, ox = 0; p.view(0, 0, p.w, p.h, [-W + ox, W + ox], [-H, H]); const g = p.g; g.fillStyle = C.grid; g.fillRect(p.X(0), 0, p.w - p.X(0), p.h); p.seg(p.X(0), 0, p.X(0), p.h, C.ink2, 2); 
+      const lam = .5, k1 = [cos(th), sin(th)], k2 = [n.v * cos(R.b), n.v * sin(R.b)], far = 9; for (const [kv, x0, x1] of [[k1, -W, 0], [k2, 0, W]]) { g.save(); g.beginPath(); g.rect(p.X(x0), 0, p.X(x1) - p.X(x0), p.h); g.clip(); const m2 = kv[0] ** 2 + kv[1] ** 2, m = sqrt(m2); for (let j = -40; j < 60; j++) { const w = (j + ((t / 2 / lam) % 1)) * lam, c = [kv[0] * w / m2, kv[1] * w / m2]; p.seg(p.X(c[0] - kv[1] / m * far), p.Y(c[1] + kv[0] / m * far), p.X(c[0] + kv[1] / m * far), p.Y(c[1] - kv[0] / m * far), C.shu, 1.4); } g.restore(); }
+      const l1 = min(W, H / max(1e-6, sin(th)) * cos(th), 9) / max(.05, cos(th)), l2 = min(W / cos(R.b), (H + .3) / max(1e-6, sin(R.b))); p.seg(p.X(-k1[0] * l1), p.Y(-k1[1] * l1), p.X(0), p.Y(0), C.x, 3); const e = [cos(R.b), sin(R.b)]; p.seg(p.X(0), p.Y(0), p.X(e[0] * l2), p.Y(e[1] * l2), C.x, 3); g.setLineDash([5, 5]); p.seg(p.X(-1.1), p.Y(0), p.X(1.1), p.Y(0), C.ink2, 1.4); g.setLineDash([]);
+      const T1 = l1, T2 = l2 / n.v, q = (t / 2 * 2) % (T1 + T2), z = q < T1 ? [-k1[0] * (l1 - q), -k1[1] * (l1 - q)] : [e[0] * (q - T1) * n.v, e[1] * (q - T1) * n.v]; p.dot(p.X(z[0]), p.Y(z[1]), 9, C.x); g.fillStyle = C.raise; g.fillRect(6, 6, 84, 22); g.fillRect(p.w - 98, p.h - 28, 92, 22); p.text('左：速さ 1', 12, 10, C.ink, 'left', 'top', '700'); p.text(`右：速さ ${fx(n.v, 1)}`, p.w - 12, p.h - 24, C.ink, 'right', 'top', '700');
+      read.innerHTML = !sv ? '赤い線：波面　青い線：粒の道　角度は、境目に直角な破線から測る' : `角度 <b>${fx(a.v, 0)}°</b> → <b>${fx(R.b * 180 / PI, 1)}°</b>　粒の速さ <b>1 → ${fx(n.v, 1)}</b>　境目に沿った運動量 <b>${fx(sin(th), 2)} → ${fx(n.v * sin(R.b), 2)}</b>`;
+    };
+    let L = loop(cvs[0], frame); pb.textContent = L.label();
+  };
+  S.heroFronts = (cv) => { const p = new Plot(cv), K = TB.fronts[1], R = TB.rays(K, .02); let t = .8; loop(cv, (dt) => { t += dt * .22; if (t > 3) t = .25; p.begin(); const { w: W, h: H } = p; if (!W) return; const k = min(W / 4.4, H / 2.7); p.view(0, 0, W, H, [-W / k / 2, W / k / 2], [-H / k / 2 - .35, H / k / 2 - .35]); R.forEach((r, i) => i % 6 === 0 && p.path(r, '#ffffff66', 1.1)); for (const z of [-.6, -.3, 0]) if (t + z > .1) front(p, R, K, t + z, z ? '#ffb27a66' : '#ffb27a', z ? 1.6 : 3); p.dot(p.X(0), p.Y(0), 7, '#e8502f', '#fff'); }).draw(); };
+
   /* ===== 扉絵 ===== */
   S.heroSpring = (cv) => {          // 記録紙に描かれる、おもりの揺れ
     const p = new Plot(cv); let t = 0; const w = '#ffffff';

@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ハミルトン–ヤコビ理論（解析力学 第10章）</title>
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+</head>
+<body data-vol="physics" data-ch="am-10">
+<div class="hero"><div class="in">
+  <div>
+    <p class="where"><a href="../outline.html#am">物理編 ・ 第2部 解析力学</a> ・ 第10章</p>
+    <h1>ハミルトン–ヤコビ理論</h1>
+    <p class="ask">粒子の軌道は、波の「光線」なのか</p>
+    <p class="lead">噴水の口から、水の粒があらゆる向きに飛び出している。一粒ずつの道ではなく、全部の道をまとめて見ると、道の束の上に、波のような曲線が浮かび上がる。1834年にハミルトンが見つけたこの形は、およそ90年後に、物質が波であることの手がかりになった。</p>
+  </div>
+  <canvas data-sim="heroFronts" role="img" aria-label="一点から広がる放物線の束と、その上を広がる波面の図"></canvas>
+</div></div>
+
+<div class="page">
+<nav class="toc"></nav>
+<main class="text">
+
+<section class="goals">
+  <div><h2>この章でできるようになること</h2>
+    <ul>
+      <li>作用を、到着点と到着時刻の関数とみなし、その微分が運動量とエネルギーになることを導ける</li>
+      <li>ハミルトン–ヤコビ方程式を立て、定数で微分するだけで運動を求められる</li>
+      <li>変数分離によって、二つの方向の運動を、別々の問題に分けられる</li>
+      <li>軌道が波面に直角になる理由と、光の屈折との対応を説明できる</li>
+      <li>運動量と波長の関係から、いつ粒子が「光線」のように見えるかを判断できる</li>
+    </ul></div>
+  <div><h2>先に知っておくこと</h2>
+    <ul>
+      <li>物理：<a data-ch="am-03#s3">道を変えたときの、作用の変化</a>、<a data-ch="am-07#s3">正準方程式</a>、<a data-ch="am-08#s3">母関数</a></li>
+      <li>数学：<a data-m="partial">偏微分</a>、<a data-m="multichain">多変数の連鎖律</a>、<a data-m="grad">勾配</a>。必要な所で参照すればよい</li>
+    </ul></div>
+</section>
+
+<h2 id="s1" data-s="1 道の束に、波面を描く"><span class="n">1</span>道の束に、波面を描く</h2>
+
+<p>一粒のボールの軌道なら、もう何通りもの方法で求められる。今度は、見方を変えてみよう。同じ点から、同じ速さで、あらゆる向きに粒を飛ばす。そして、<strong>道の全体</strong>を眺める。</p>
+
+<p>それぞれの道に、目盛りをつけていく。出発点から、道に沿って「運動量×進んだ距離」を足し合わせた値である。</p>
+
+\[W=\int \V{p}\,\dd s\]
+
+<p>等しい目盛りの点を、となりの道からとなりの道へと結ぶと、曲線ができる。どんな曲線になるだろうか。</p>
+
+<fieldset class="quiz guess"><legend>予想してみよう　重力の中で、いろいろな向きに投げた粒の道がある。目盛り \(W\) の等しい点を結んだ曲線は、道とどんな角度で交わるか。</legend>
+  <div class="opts">
+    <button>場所によって違う角度<span class="fb">道は放物線で、曲がっている。結んだ曲線も曲がるだろう。二つの曲がり方に、関係はないのだろうか。</span></button>
+    <button>どこでも直角<span class="fb">重力がなければ、道は放射状の直線、曲線は円なので、直角になる。重力があっても、そうだろうか。</span></button>
+    <button>進むほど、小さな角度になる<span class="fb">重力が効いてくると、角度がだんだん変わるという予想である。図で測ってみよう。</span></button>
+  </div>
+</fieldset>
+
+<figure class="sim wide" data-sim="fronts">
+  <figcaption><b>道の束と、目盛りの等しい線</b>青い線は、同じエネルギーの粒の道。灰色の線は、目盛り \(W\) の等しい点を結んだもので、線ごとに目盛りが同じだけ増える。青い点は、同時に出発した粒の、いまの位置。赤い線は、目盛りが時間とともに一定の割合で増えていく線（増え方の決め方は、第5節で）。「引力の中心」では、左の端から、そろって右へ出発する。</figcaption>
+  <ol class="try">
+    <li>道と灰色の線は、どんな角度で交わるか。まず「力なし」で、次に「重力」と「引力の中心」で確かめよう。</li>
+    <li>赤い線と、粒の並びは、同じように進むか。</li>
+    <li>灰色の線の間隔が、広い所とせまい所がある。粒が速いのは、どちらの所か。</li>
+  </ol>
+</figure>
+
+<p>道が曲がっていても、角度は直角である。（道どうしが交わる所では、線も二枚重なっている。どの道も、自分の目盛りの線とは、直角に交わる。）まるで、池に広がる波の山の線（<a data-w="wavefront">波面</a>）と、波が進む向きのようだ。</p>
+
+<p>ただし、粒が波面に乗って進んでいるのではない。力がないときでさえ、赤い波面は、粒に追い越される。重力の中では、粒の並びと波面は、形まで違っていく。それどころか、波面の間隔がせまい所ほど、粒は速い。波面とは、いったい何なのだろうか。</p>
+
+<ul class="asks">
+  <li><b>道の目盛りは、運動量やエネルギーと、どう結びついているか</b><a href="#s2">第2節</a></li>
+  <li><b>波面から、逆に運動を求められるか</b><a href="#s3">第3節</a></li>
+  <li><b>二つの方向の運動を、どうすれば分けられるか</b><a href="#s4">第4節</a></li>
+  <li><b>光の光線と、どこまで似ているのか</b><a href="#s5">第5節</a></li>
+  <li><b>本当に、波があるのだろうか</b><a href="#s6">第6節</a></li>
+</ul>
+
+<h2 id="s2" data-s="2 作用を、到着点の関数とみる"><span class="n">2</span>作用を、到着点の関数とみる</h2>
+
+<p><a data-ch="am-03"></a>の章では、両端を決めて、途中の道を変えた。今度は、本当の道だけを考えて、<strong>到着点を変える</strong>。</p>
+
+<p>出発の時刻と場所は、決めておく。到着の時刻 \(t\) と場所 \(\X{q}\) を決めれば、間を結ぶ本当の道が決まり、その道の作用 \(S\) も決まる。つまり \(S\) は、到着点の関数 \(S(\X{q},t)\) になる。（到着点のすぐ近くでは、結ぶ道は一本に決まるとする。）</p>
+
+<figure class="fig" data-fig="endshift"><figcaption><b>到着点を、少しずらす</b>途中はどちらも本当の道。違うのは、到着点の位置だけ。</figcaption>
+<!--fig-->
+<div class="stage">
+<svg viewBox="0 0 400 230" role="img" aria-label="時刻を横軸、位置を縦軸にとった図。同じ出発点から出る二本の道。到着の時刻は同じで、到着点の位置が少し違う" style="max-width:460px"><path class="g" d="M36 204L377 204" stroke-width="1.3"/><path class="g f" stroke="none" d="M388 204L377 208.6L377 199.4Z"/><path class="g" d="M46 214L46 25" stroke-width="1.3"/><path class="g f" stroke="none" d="M46 14L50.6 25L41.4 25Z"/><path class="g" d="M330 204L330 22" stroke-width="1" stroke-dasharray="4 4"/><path class="x" d="M60 180L64.5 176.7L69 173.4L73.5 170.2L78 167L82.5 163.9L87 160.8L91.5 157.8L96 154.8L100.5 151.8L105 148.9L109.5 146L114 143.2L118.5 140.4L123 137.7L127.5 135L132 132.4L136.5 129.8L141 127.2L145.5 124.7L150 122.2L154.5 119.8L159 117.4L163.5 115.1L168 112.8L172.5 110.6L177 108.4L181.5 106.2L186 104.1L190.5 102L195 100L199.5 98L204 96.1L208.5 94.2L213 92.4L217.5 90.6L222 88.8L226.5 87.1L231 85.4L235.5 83.8L240 82.2L244.5 80.7L249 79.2L253.5 77.8L258 76.4L262.5 75L267 73.7L271.5 72.4L276 71.2L280.5 70L285 68.9L289.5 67.8L294 66.8L298.5 65.8L303 64.8L307.5 63.9L312 63L316.5 62.2L321 61.4L325.5 60.7L330 60" stroke-width="2.6"/><path class="x" d="M60 180L64.5 175.9L69 171.9L73.5 167.9L78 164L82.5 160.1L87 156.3L91.5 152.5L96 148.8L100.5 145.1L105 141.4L109.5 137.8L114 134.2L118.5 130.7L123 127.2L127.5 123.8L132 120.4L136.5 117L141 113.7L145.5 110.4L150 107.2L154.5 104L159 100.9L163.5 97.8L168 94.8L172.5 91.8L177 88.9L181.5 86L186 83.1L190.5 80.3L195 77.5L199.5 74.8L204 72.1L208.5 69.5L213 66.9L217.5 64.3L222 61.8L226.5 59.3L231 56.9L235.5 54.6L240 52.2L244.5 49.9L249 47.7L253.5 45.5L258 43.4L262.5 41.3L267 39.2L271.5 37.2L276 35.2L280.5 33.3L285 31.4L289.5 29.5L294 27.8L298.5 26L303 24.3L307.5 22.6L312 21L316.5 19.5L321 17.9L325.5 16.4L330 15" stroke-width="2" stroke-dasharray="6 5"/><circle class="k f" cx="60" cy="180" r="6"/><path class="s" d="M342 60L342 26" stroke-width="1.8"/><path class="s f" stroke="none" d="M342 15L346.6 26L337.4 26Z"/><circle class="x f" cx="330" cy="60" r="6"/><circle class="x f" cx="330" cy="15" r="6"/><text class="k" x="384" y="224" text-anchor="end">時刻</text><text class="x" x="56" y="24" text-anchor="start"><tspan class="i">q</tspan></text><text class="k" x="330" y="224"><tspan class="i">t</tspan></text><text class="k" x="72" y="196" text-anchor="start">出発点（決めておく）</text><text class="s" x="352" y="42.5" text-anchor="start"><tspan class="i">δq</tspan></text><text class="x" x="214" y="146" text-anchor="start">本当の道</text><text class="x" x="120" y="66">到着点をずらした道</text></svg>
+</div>
+<!--/fig--></figure>
+
+<p>まず、到着の時刻は変えずに、場所を \(\delta\X{q}\) だけずらす。道も全体に少しずれる。第3章の計算では、両端のずれを0にしたので、部分積分で出てくる端の項が消えた。今度は、到着点の分が残る。</p>
+
+<div class="deriv" data-title="到着点の場所を、ずらしたとき">
+  <ol>
+    <li>\[\delta S&=\left[\frac{\partial L}{\partial\V{\dot q}}\delta\X{q}\right]_{\text{出発}}^{\text{到着}}+\int\left(\frac{\partial L}{\partial\X{q}}-\dv{}t\frac{\partial L}{\partial\V{\dot q}}\right)\delta\X{q}\,\dd t\]<p>第3章と同じ部分積分</p></li>
+    <li>\[&=\V{p}\,\delta\X{q}\]<p>本当の道なので、積分は0。出発点は動かさない</p></li>
+    <li>\[[] \frac{\partial S}{\partial\X{q}}&=\V{p}\]<p>到着したときの運動量</p></li>
+  </ol>
+</div>
+
+<p>作用の傾きが、運動量だった。次に、時刻で微分する。一本の本当の道に沿って進むとき、\(S\) は、1秒あたり \(L\) ずつ増える。</p>
+
+<div class="deriv" data-title="到着の時刻についての、微分">
+  <ol>
+    <li>\[\dv St&=L\]<p>作用は、\(L\) を時間で足したもの</p></li>
+    <li>\[\frac{\partial S}{\partial\X{q}}\V{\dot q}+\frac{\partial S}{\partial t}&=L\]<p>左辺を、<a data-m="multichain">連鎖律</a>で開く</p></li>
+    <li>\[\frac{\partial S}{\partial t}&=L-\V{p}\V{\dot q}=-H\]<p>\(H=\V{p}\V{\dot q}-L\)</p></li>
+  </ol>
+</div>
+
+<div class="key" data-eq="action-derivatives"><b>作用の、到着点についての微分</b>
+\[\frac{\partial S}{\partial\X{q_j}}=\V{p_j},\qquad\frac{\partial S}{\partial t}=-H\]
+出発の時刻と場所を決め、本当の道に沿って計算した作用 \(S(\X{q},t)\) について。</div>
+
+<p>力がはたらかない粒子で確かめよう。原点から、時間 \(t\) で \(\X{x}\) まで行くなら、速度は \(\X{x}/t\) で、\(S=\dfrac m2\left(\dfrac{\X{x}}t\right)^2t=\dfrac{m\X{x^2}}{2t}\)。微分すると、</p>
+
+\[\frac{\partial S}{\partial\X{x}}=m\frac{\X{x}}t=\V{p},\qquad\frac{\partial S}{\partial t}=-\frac{m\X{x^2}}{2t^2}=-\frac{\V{p^2}}{2m}\]
+
+<p>確かに、運動量と、エネルギーに負号をつけたものになっている。</p>
+
+<p>ところで、\(H\) は \(\X{q}\) と \(\V{p}\) の関数である。その \(\V{p}\) を \(\partial S/\partial\X{q}\) で置きかえれば、未知のものは \(S\) だけになる。</p>
+
+<div class="key" data-eq="hamilton-jacobi"><b>ハミルトン–ヤコビ方程式</b>
+\[H\left(\X{q},\frac{\partial S}{\partial\X{q}},t\right)+\frac{\partial S}{\partial t}=0\]
+座標がいくつあっても、方程式は一つ。どの \(\V{p_j}\) も \(\partial S/\partial\X{q_j}\) で置きかえる。</div>
+
+<p>これが<a data-w="hamjac">ハミルトン–ヤコビ方程式</a>である。正準方程式は、一つの状態の動きを追う、何本もの方程式だった。こちらは、道の束の全体を、たった一つの関数 \(S\) で表す、一本の方程式である。</p>
+
+<fieldset class="quiz"><legend>確認　作用が \(S=\V{p_0}\X{x}-\dfrac{\V{p_0^2}}{2m}t\) と表される、力を受けない粒子がある（\(\V{p_0}\) は定数）。粒子の運動量は、どう変わるか。</legend>
+  <div class="opts">
+    <button data-ok>どこでも、いつでも \(\V{p_0}\)<span class="fb">\(\partial S/\partial\X{x}=\V{p_0}\)。一点から広がる束ではなく、同じ速度の粒がそろって進む、別の束を表している。</span></button>
+    <button>時間とともに減る<span class="fb">\(\partial S/\partial t\) は、運動量ではなく、\(-H\) である。</span></button>
+    <button>場所によって違う<span class="fb">\(S\) は場所によって違う。運動量は、その傾きである。</span></button>
+  </div>
+</fieldset>
+
+<h2 id="s3" data-s="3 微分するだけで、運動が決まる"><span class="n">3</span>微分するだけで、運動が決まる</h2>
+
+<p>\(S\) がわかったとして、そこから軌道を求められるだろうか。</p>
+
+<p>エネルギーが保存するときは、\(S\) を、場所の部分と時刻の部分に分けて探せる。</p>
+
+\[S(\X{q},t)=W(\X{q})-Et\]
+
+<p>前の節の \(\dfrac{m\X{x^2}}{2t}\) とは、形が違う。同じ方程式に、解はいくつもあり、解ごとに違う道の束を表す。前の節の解は、出発の時刻をそろえた束。今度は、エネルギーをそろえた束を選ぶのである。</p>
+
+<p>この \(W\) は、第1節の目盛りと同じものである。\(S=\int L\,\dd t=\int(\V{p}\V{\dot q}-H)\,\dd t=\int\V{p}\,\dd\X{q}-Et\) で、磁場がなければ運動量は進む向きを向くので、\(\int\V{p}\,\dd\X{q}\) は「運動量×進んだ距離」の合計になる。</p>
+
+<p>これを方程式に入れると、\(\partial S/\partial t=-E\) なので、時刻が消える。</p>
+
+\[H\left(\X{q},\frac{\dd W}{\dd\X{q}}\right)=E\]
+
+<p>自由度が1なら、これは \(W\) の傾きを決める式で、積分すれば \(W\) が求まる。真上に投げたボールなら、</p>
+
+\[\frac1{2m}\left(\frac{\dd W}{\dd\X{z}}\right)^2+mg\X{z}=E\quad\Longrightarrow\quad W=\int\sqrt{2m(E-mg\X{z})}\,\dd\X{z}\]
+
+<p>（上がる間は \(\dd W/\dd\X{z}=\V{p}\gt0\) なので、正の平方根をとった。積分の始まりの高さは、好きに決めてよい。）\(W\) は、場所 \(\X{z}\) だけでなく、定数 \(E\) にもよる。ここに、うまい手がある。\(S\) を、<strong>定数 \(E\) で微分する</strong>のである。</p>
+
+<div class="key" data-eq="jacobi-theorem"><b>ヤコビの定理</b>
+\[\frac{\partial S(\X{q},\alpha,t)}{\partial\alpha}=\beta\quad\text{（一定）}\]
+\(S\) が、定数 \(\alpha\) を含む、ハミルトン–ヤコビ方程式の解で、\(\dfrac{\partial^2S}{\partial\alpha\,\partial\X{q}}\ne0\) のとき（足しただけの定数は、数えない）。逆に、この式を満たす \(\X{q}(t)\) と \(\V{p}=\dfrac{\partial S}{\partial\X{q}}\) が、運動を与える。自由度が \(n\) なら、独立な \(n\) 個の定数のそれぞれについて成り立つ。</div>
+
+<p>理由を確かめよう。\(\partial S/\partial\alpha=\beta\) で決まる \(\X{q}(t)\) が、本当に正準方程式を満たすことを示せばよい。ハミルトン–ヤコビ方程式は、\(\alpha\) がどんな値でも成り立つ。だから、両辺を \(\alpha\) で微分しても成り立つ。</p>
+
+<div class="deriv" data-title="ヤコビの定理の理由（自由度1）">
+  <ol>
+    <li>\[\frac{\partial H}{\partial\V{p}}\frac{\partial^2S}{\partial\alpha\,\partial\X{q}}+\frac{\partial^2S}{\partial\alpha\,\partial t}&=0\]<p>方程式を \(\alpha\) で微分。\(\V{p}=\partial S/\partial\X{q}\) を通して変わる</p></li>
+    <li>\[\V{\dot q}\frac{\partial^2S}{\partial\X{q}\,\partial\alpha}+\frac{\partial^2S}{\partial t\,\partial\alpha}&=0\]<p>\(\partial S/\partial\alpha=\beta\) を、動きに沿って時刻で微分</p></li>
+    <li>\[[] \V{\dot q}&=\frac{\partial H}{\partial\V{p}}\]<p>二つを比べる。\(\partial^2S/\partial\alpha\,\partial\X{q}\) は0でない</p></li>
+  </ol>
+</div>
+
+<p>もう一つの正準方程式も、同じように出る。ハミルトン–ヤコビ方程式を、今度は \(\X{q}\) で微分すると、\(\dfrac{\partial H}{\partial\X{q}}+\dfrac{\partial H}{\partial\V{p}}\dfrac{\partial^2S}{\partial\X{q^2}}+\dfrac{\partial^2S}{\partial\X{q}\,\partial t}=0\)。後ろの二つは、\(\V{p}=\partial S/\partial\X{q}\) の、動きに沿った変化 \(\V{\dot p}\) なので、\(\V{\dot p}=-\partial H/\partial\X{q}\) となる。</p>
+
+<p>ボールで試そう。\(\alpha=E\) とする。</p>
+
+<div class="deriv" data-title="真上に投げたボール（上がる間）">
+  <ol>
+    <li>\[\frac{\partial S}{\partial E}&=\int\frac{m\,\dd\X{z}}{\sqrt{2m(E-mg\X{z})}}-t=\beta\]</li>
+    <li>\[-\frac1g\sqrt{\frac{2(E-mg\X{z})}m}-t&=\beta\]<p>積分する</p></li>
+    <li>\[E-mg\X{z}&=\frac{mg^2}2(t+\beta)^2\]<p>移項して、2乗する</p></li>
+    <li>\[[] \X{z}&=\frac E{mg}-\frac g2(t+\beta)^2\]<p>最高点は \(\dfrac E{mg}\)、そこに着く時刻は \(-\beta\)</p></li>
+  </ol>
+</div>
+
+<p>2乗したので、同じ式が、降りる間にも使える。運動方程式も、正準方程式も解いていない。\(W\) を作り、\(E\) で微分しただけで、放物線の式が出てきた。</p>
+
+<h3>運動を、止めてしまう変換</h3>
+
+<p>これは、<a data-ch="am-08#s3">前の前の章</a>で探していた「都合のよい母関数」の、最終的な答えでもある。\(S(\X{q},\alpha,t)\) を、<a data-ch="am-08#s5">第8章の問題8</a>で見た、\(\X{q}\) と新しい運動量で書く形の母関数とみて、\(\alpha\) を新しい運動量、\(\beta=\partial S/\partial\alpha\) を新しい位置とする。母関数が時刻によるときは、新しいハミルトニアンに \(\partial S/\partial t\) が加わり、\(H+\partial S/\partial t=0\) になる。ハミルトニアンが0なら、新しい変数は、どちらも変わらない。<strong>動きそのものが消えてしまう</strong>座標である。</p>
+
+<p>運動とは、動かない \((\alpha,\beta)\) を、ふだんの座標 \((\X{q},\V{p})\) で見た姿だ、ともいえる。</p>
+
+<fieldset class="quiz"><legend>確認　ハミルトン–ヤコビ方程式を解いて、定数で微分すれば、運動がわかる。では、どんな問題も、簡単に解けるようになったのか。</legend>
+  <div class="opts">
+    <button>なった<span class="fb">\(W\) を作るために積分が要る。それに、自由度が2以上なら、偏微分方程式を解かなければならない。</span></button>
+    <button data-ok>解く難しさが、別の形に移っただけである<span class="fb">難しさは、偏微分方程式を解くことに移る。うまく解けるのは、次の節のように、変数を分けられるときである。</span></button>
+    <button>逆に、いつも難しくなる<span class="fb">ボールの例のように、簡単になることもある。変数が分けられれば、手順どおりに解ける。</span></button>
+  </div>
+</fieldset>
+
+<h2 id="s4" data-s="4 二つの方向を、切り離す"><span class="n">4</span>二つの方向を、切り離す</h2>
+
+<p>自由度が2以上のときの切り札が、<a data-m="sepvar">変数分離</a>である。\(W\) を、それぞれの座標だけの関数の和と考える。</p>
+
+<p>惑星のように、中心を向き、距離 \(\X{r}\) だけで大きさが決まる力を受ける粒子で試そう。\(\V{p_r}\) と \(\V{p_\phi}\) を \(W\) の微分に置きかえると、</p>
+
+\[\frac1{2m}\left\{\left(\frac{\partial W}{\partial\X{r}}\right)^2+\frac1{\X{r^2}}\left(\frac{\partial W}{\partial\X{\phi}}\right)^2\right\}+U(\X{r})=E\]
+
+<p>\(W=W_r(\X{r})+W_\phi(\X{\phi})\) とおいてみる。</p>
+
+<div class="deriv" data-title="角度と距離を、分ける">
+  <ol>
+    <li>\[\left(\frac{\dd W_\phi}{\dd\X{\phi}}\right)^2&=\X{r^2}\left\{2m(E-U(\X{r}))-\left(\frac{\dd W_r}{\dd\X{r}}\right)^2\right\}\]<p>\(\X{\phi}\) だけの式と、\(\X{r}\) だけの式に分ける</p></li>
+    <li>\[\frac{\dd W_\phi}{\dd\X{\phi}}&=\ell\]<p>左辺は \(\X{r}\) によらず、右辺は \(\X{\phi}\) によらない。だから、どちらも一定</p></li>
+    <li>\[[] W&=\ell\X{\phi}+\int\sqrt{2m(E-U(\X{r}))-\frac{\ell^2}{\X{r^2}}}\,\dd\X{r}\]</li>
+  </ol>
+</div>
+
+<p>左辺と右辺が、別々の変数だけで決まり、それでもいつも等しい。そうなれるのは、両方が一定のときだけだ。（平方根の符号は、\(\X{r}\) が増える間は正、減る間は負にとる。）その定数 \(\ell\) は、角運動量である。\(\X{\phi}\) が<a data-w="cyclic">循環座標</a>だったことの、別の現れ方だ。</p>
+
+<p>あとは、定数で微分するだけである。\(E\) で微分すれば、いつどこにいるか（時刻と距離の関係）がわかる。\(\ell\) で微分すれば、時刻を通さずに、軌道の形がわかる。</p>
+
+\[\frac{\partial W}{\partial \ell}=\X{\phi}-\int\frac{\ell\,\dd\X{r}}{\X{r^2}\sqrt{2m(E-U(\X{r}))-\ell^2/\X{r^2}}}=\text{一定}\]
+
+<p>\(U=-GMm/\X{r}\) を入れて積分すると、<a data-ch="cm-07"></a>の章で見た楕円が出てくる。</p>
+
+<p><a data-ch="am-09#s6">前の章</a>の作用変数も、\(W\) から読みとれる。それぞれの座標が一周する間の、\(W\) の増え方を \(2\pi\) で割ったものが、\(I_r\) と \(I_\phi\) である。変数を分けられる問題で、運動がある範囲から出ないなら、状態はトーラスの上を動く。</p>
+
+<div class="box warn"><span class="kind">気をつけること</span>
+<h3>いつでも分けられるわけではない</h3>
+<p>変数を分けられるかどうかは、問題と、座標の選び方による。中心力の問題も、直交座標のままでは分けられない（ばねの力は例外である）。どんな座標を選んでも分けられない問題もある。引き合う三つの天体が、その代表である。</p></div>
+
+<fieldset class="quiz"><legend>確認　一様な重力の中で投げたボールを、横 \(\X{x}\) と縦 \(\X{z}\) に分ける。\(W=W_x(\X{x})+W_z(\X{z})\) とおいたとき、\(\dd W_x/\dd\X{x}\) は何になるか。</legend>
+  <div class="opts">
+    <button data-ok>一定で、横向きの運動量<span class="fb">\(\X{x}\) は \(H\) に現れないので、循環座標である。\(W=\V{p_x}\X{x}+W_z(\X{z})\) と書ける。</span></button>
+    <button>横向きの速さとともに変わる<span class="fb">横向きには、力がはたらかない。</span></button>
+    <button>0<span class="fb">それは、真上に投げたときだけである。</span></button>
+  </div>
+</fieldset>
+
+<h2 id="s5" data-s="5 力学の中の、光学"><span class="n">5</span>力学の中の、光学</h2>
+
+<p>波面の謎に戻ろう。平面の上を動く粒子なら、\(S\) の微分は、</p>
+
+\[\V{\vec p}=\left(\frac{\partial S}{\partial\X{x}},\frac{\partial S}{\partial\X{y}}\right)=\nabla S=\nabla W\]
+
+<p>である。<a data-m="grad">勾配</a>は、値の等しい線に、直角な向きをもつ。磁場がなければ、運動量は速度と同じ向きなので、<strong>軌道は、\(W\) の等しい線に直角</strong>になる。第1節の図は、これだった。</p>
+
+<p>（道が交わる所では、\(W\) も道の束ごとに別の値をもつ。）そして、勾配の大きさは \(|\nabla W|=\sqrt{2m(E-U)}\) である。運動量が大きいほど、\(W\) は急に増え、等しい目盛りの線は、せまい間隔で並ぶ。粒が速い所ほど、波面の間隔がせまかったのも、このためだ。</p>
+
+<p>実は、光にも同じ形の式がある。光は波で、山から次の山までの長さを波長、山から山までのどの段階にあるかを表す角度を位相という。位相は、1波長で \(2\pi\) 進む。光が真空より \(n\) 倍遅く進む物質の \(n\) を、屈折率という。屈折率 \(n\) が場所によって違うとき、波長が十分に短ければ、位相 \(\varPhi\) は、\(|\nabla\varPhi|=\dfrac{2\pi}{\lambda_0}n\) に従う（\(\lambda_0\) は真空中の波長）。</p>
+
+<div class="scroll"><table style="min-width:480px">
+  <thead><tr><th>光</th><th>粒子</th></tr></thead>
+  <tbody>
+    <tr><td>位相 \(\varPhi\) の等しい面（波面）</td><td>目盛り \(W\) の等しい面</td></tr>
+    <tr><td>光線（波面に直角）</td><td>軌道（\(W\) の等しい面に直角）</td></tr>
+    <tr><td>屈折率 \(n\)</td><td>\(\sqrt{2m(E-U)}\)、つまり運動量の大きさ</td></tr>
+    <tr><td>フェルマーの原理：\(\int n\,\dd s\) が停留</td><td>\(\int\V{p}\,\dd s\) が停留（同じエネルギーの道の中で）</td></tr>
+  </tbody></table></div>
+
+<p>表の最後の行は、<a data-ch="am-03"></a>の章の終わりで予告した、光の道の原理である。\(\int n\,\dd s\) は、「かかる時間×真空中の光の速さ」なので、かかる時間が停留する、というのと同じことだ。粒子のほうは、両端とエネルギーを決めたときの、最小作用の原理の形である（ここでは、結果だけを示す）。</p>
+
+<div class="key" data-eq="optics-analogy"><b>軌道と波面</b>
+\[\V{\vec p}=\nabla W,\qquad|\nabla W|=\sqrt{2m\left(E-U\right)}\]
+磁場がなく、一点から出た（または、一つの面から直角に出た）、同じエネルギー \(E\) の道の束について。軌道は、\(W\) の等しい面に直角。</div>
+
+<p>ハミルトンは、もともと光の理論を研究していた。レンズや鏡を通る光線の束を、一つの関数で表す方法を見つけ、それをそのまま、力学に持ちこんだのである。</p>
+
+<h3>粒子も、屈折する</h3>
+
+<p>段差で試そう。平らな床から、短い坂を下って、低い床へ移る。粒子は速くなり、向きを変える。</p>
+
+<figure class="sim wide" data-sim="refract">
+  <figcaption><b>段差で、曲がる粒子</b>横から見た坂ではなく、上から見た床の図。左は高い床、右は低い床。境目の短い坂で、境目に直角な向きにだけ、力を受ける。細い線は、\(S\) の等しい線（波面）。</figcaption>
+  <ol class="try">
+    <li>右の速さを大きくすると、軌道はどちらへ曲がるか。</li>
+    <li>境目に沿った向きの運動量は、左と右で変わるか。</li>
+    <li>波面と、粒は、どちらが速いか。右へ入ると、それぞれの速さは、どう変わるか。</li>
+  </ol>
+</figure>
+
+<p>境目に沿った向きには力がないので、その向きの運動量は変わらない。境目に直角な線から測った角度を \(\theta\) とすると、</p>
+
+\[\V{p_1}\sin\theta_1=\V{p_2}\sin\theta_2\]
+
+<p>右で速くなれば \(\V{p_2}\gt\V{p_1}\) なので、\(\theta_2\) は小さくなる。軌道は、境目に直角な線へ近づくように曲がる。上の式は、光の屈折の法則 \(n_1\sin\theta_1=n_2\sin\theta_2\) と、同じ形である。</p>
+
+<p>光を粒子だと考えたニュートンは、屈折を、この式で説明した。すると、水に入った光が、境目に直角な線へ近づくのは、水の中のほうが<strong>速い</strong>からだということになる。波だと考えたホイヘンスは、逆に、水の中のほうが<strong>遅い</strong>とした。1850年、フーコーたちが測ると、光は水の中のほうが遅かった。</p>
+
+<p>図の波面を見ると、この食い違いのわけがわかる。\(S=W-Et\) の等しい線は、時間とともに進む。1秒で \(W\) の目盛り \(E\) つ分なので、その速さは \(E/|\nabla W|=E/p\) である。（\(E\) の値は、\(U\) の基準の選び方で変わる。図では、左の床で \(U=0\) とした。左右の速さの比は、基準によらない。）第1節の図の赤い線も、この速さで進めていた。粒が速くなる所で、波面は遅くなる。同じ曲がり方を、粒子で考えれば「速くなる」、波面で考えれば「遅くなる」と読んでいたのである。（光では、光の固まりそのものも、水の中で遅くなる。粒の速さと波面の速さが逆に動くのは、物質の粒子の話である。）</p>
+
+<fieldset class="quiz"><legend>確認　粒子の速さが2倍になる所では、波面（\(S\) の等しい線）の進む速さは、何倍になるか。</legend>
+  <div class="opts">
+    <button>2倍<span class="fb">波面は、粒子に乗って進んでいるのではない。\(S=W-Et\) の等しい線の動きを考えよう。</span></button>
+    <button data-ok>\(\frac12\) 倍<span class="fb">波面の速さは \(E/p\) である。\(E\) は変わらず、\(p\) が2倍になる。</span></button>
+    <button>変わらない<span class="fb">波面の間隔は、\(p\) に反比例してせまくなる。一定の時間に通り過ぎる波面の数は、どこでも同じである。</span></button>
+  </div>
+</fieldset>
+
+<h2 id="s6" data-s="6 光線があるなら、波もあるのか"><span class="n">6</span>光線があるなら、波もあるのか</h2>
+
+<p>光の「光線」は、近似である。本当にあるのは波で、障害物やすき間が波長よりずっと大きいときに、光はまっすぐな線のように見える。すき間を波長くらいまでせまくすれば、池の波が岸壁の切れ目から広がるように、光も広がってしまい、光線という考えは役に立たなくなる。</p>
+
+<p>力学は、光線の理論と同じ形をしている。それなら、力学も、何かの波の、近似なのではないだろうか。</p>
+
+<p>ハミルトンの時代には、そう考える理由がなかった。実験と合わない所が、どこにもなかったからである。およそ90年後、理由が現れる。ド・ブロイは、1924年の学位論文で、粒子に波長を対応させた。</p>
+
+<p>\(W\) が位相の役をするなら、単位をそろえる必要がある。位相は単位のない数だから、\(W\) を、J·sの単位をもつ定数で割る。それが \(\hbar\) だとしてみよう。\(W/\hbar\) が \(2\pi\) 増える距離が、波長 \(\lambda\) である。運動量が一定とみなせる範囲なら、\(W\) は、距離 \(\lambda\) の間に \(p\lambda\) 増えるので、</p>
+
+\[\frac{p\lambda}\hbar=2\pi\]
+
+<div class="key" data-eq="de-broglie"><b>運動量と、波長</b>
+\[\lambda=\frac{2\pi\hbar}p=\frac hp\]
+\(h=6.63\times10^{-34}\) J·sはプランク定数。</div>
+
+<p>これは<a data-w="matterwave">物質波</a>とよばれる。100 Vの電圧で加速した電子なら、波長は約0.12 nmで、結晶の中の原子の間隔に近い。それなら、結晶に当てれば、波らしいふるまいが見えるはずだ。1927年、デイヴィソンとガーマーが、ニッケルの結晶ではね返った電子が、特定の向きに強く集まることを確かめた。</p>
+
+<p>一方、秒速40 mで飛ぶ野球のボールの波長は、およそ \(10^{-34}\) m。どんなすき間に比べても、短すぎる。ボールは、いつでも「光線」である。</p>
+
+<h3>波の方程式を探す</h3>
+
+<p>1925年の終わりごろ、チューリッヒの研究会で、シュレーディンガーがド・ブロイの考えを紹介した。すると、座っていたデバイが、「波だというなら、波の方程式があるはずだ」と言ったと伝えられている。数週間後、シュレーディンガーは、その方程式を見つける。</p>
+
+<p>逆向きにたどって、確かめてみよう。シュレーディンガーの方程式（1次元で、エネルギーが \(E\) のとき）は、</p>
+
+\[-\frac{\hbar^2}{2m}\frac{\dd^2\psi}{\dd\X{x^2}}+U\psi=E\psi\]
+
+<p>である。\(\psi\) は、波を表す関数で、くわしい意味は<a data-ch="qm-01">量子力学</a>で学ぶ。ここに、位相が \(W/\hbar\) の波 \(\psi=\ee^{\ii W/\hbar}\) を入れてみる（<a data-m="euler">オイラーの公式</a>の、回転する矢印である）。</p>
+
+<div class="deriv" data-title="波の式に、作用を入れる">
+  <ol>
+    <li>\[\frac{\dd\psi}{\dd\X{x}}&=\frac\ii\hbar\frac{\dd W}{\dd\X{x}}\,\psi\]</li>
+    <li>\[\frac{\dd^2\psi}{\dd\X{x^2}}&=\left\{-\frac1{\hbar^2}\left(\frac{\dd W}{\dd\X{x}}\right)^2+\frac\ii\hbar\frac{\dd^2W}{\dd\X{x^2}}\right\}\psi\]<p>もう一度、<a data-m="product">積の微分</a></p></li>
+    <li>\[\frac1{2m}\left(\frac{\dd W}{\dd\X{x}}\right)^2+U-E&=\frac{\ii\hbar}{2m}\frac{\dd^2W}{\dd\X{x^2}}\]<p>方程式に入れて、\(\psi\) で割る</p></li>
+  </ol>
+</div>
+
+<p>右辺がなければ、エネルギーを \(E\) に決めたときの、ハミルトン–ヤコビ方程式そのものである。右辺には \(\hbar\) がかかっている。波長が短く、その変わり方がゆるやかなら、右辺は無視できる。<strong>古典力学は、波長の短い極限での、波の光線だった</strong>のである。</p>
+
+<div class="box warn"><span class="kind">よくある誤解</span>
+<h3>古典力学から、量子力学が導けた</h3>
+<p>そうではない。「短い波長で <a data-eq="hamilton-jacobi"></a> に近づく波の方程式」は、一つとは限らない。光線の法則だけから、波の法則が決まらないのと同じである。シュレーディンガーの方程式が正しいとわかったのは、水素原子のエネルギーなどを、正しく言い当てたからだ。</p>
+<p>ハミルトン–ヤコビ理論は、答えを教えたのではなく、どこを探せばよいかを教えたのである。</p></div>
+
+<fieldset class="quiz"><legend>確認　電子の動きを、軌道をもつ粒として扱ってよいのは、どちらの場合か。</legend>
+  <div class="opts">
+    <button data-ok>テレビのブラウン管の中で、数十cm飛ぶとき<span class="fb">1万Vで加速した電子の波長は、約0.01 nm。通り道の大きさは、その何百億倍もある。</span></button>
+    <button>水素原子の中を、動いているとき<span class="fb">電子の波長は、原子の大きさと同じくらいになる。光線の考えは、使えない。</span></button>
+    <button>どちらの場合も、よい<span class="fb">波長と、通り道の大きさを比べよう。</span></button>
+  </div>
+</fieldset>
+
+<h2 id="s7" data-s="7 この先へ続く道"><span class="n">7</span>この先へ続く道</h2>
+
+<ol class="ladder">
+  <li><div class="w">変数を、分けられないとき<a data-ch="am-11">解析力学 第11章</a></div><div><p>わずかな違いが、急に広がる運動が現れる。</p></div></li>
+  <li><div class="w">光線の世界<a data-ch="wv-06">波動と連続体 第6章</a></div><div><p>フェルマーの原理から、レンズを作る。</p></div></li>
+  <li><div class="w">粒子の波<a data-ch="qm-01">量子力学 第1章</a></div><div><p>二つのすき間を通った電子が、しま模様を描く。</p></div></li>
+  <li><div class="w">光線から、波の補正へ<a data-ch="qm-13">量子力学 第13章</a></div><div><p>無視した右辺を、少しずつ取り入れる（WKB近似）。</p></div></li>
+</ol>
+
+<h2 id="s8" data-s="8 まとめ"><span class="n">8</span>まとめ</h2>
+<div class="scroll"><table style="min-width:600px">
+  <thead><tr><th>何を表すか</th><th>式</th><th>本文</th><th>覚え方</th></tr></thead>
+  <tbody>
+    <tr><td>作用の微分</td><td>\(\dfrac{\partial S}{\partial\X{q}}=\V{p}\)、\(\dfrac{\partial S}{\partial t}=-H\)</td><td><a data-eq="action-derivatives"></a></td><td>到着点の関数とみた作用の傾きが、運動量</td></tr>
+    <tr><td>ハミルトン–ヤコビ方程式</td><td>\(H\left(\X{q},\dfrac{\partial S}{\partial\X{q}},t\right)+\dfrac{\partial S}{\partial t}=0\)</td><td><a data-eq="hamilton-jacobi"></a></td><td>道の束の全体を、一つの関数で表す</td></tr>
+    <tr><td>ヤコビの定理</td><td>\(\dfrac{\partial S}{\partial\alpha}=\beta\)</td><td><a data-eq="jacobi-theorem"></a></td><td>定数で微分すると、運動が決まる</td></tr>
+    <tr><td>軌道と波面</td><td>\(\V{\vec p}=\nabla W\)</td><td><a data-eq="optics-analogy"></a></td><td>軌道は、波面に直角な光線</td></tr>
+    <tr><td>物質波</td><td>\(\lambda=\dfrac hp\)</td><td><a data-eq="de-broglie"></a></td><td>波長が短いとき、粒子は光線に見える</td></tr>
+  </tbody></table></div>
+
+<h3 id="conv">記号の約束</h3>
+<p>同じ内容でも、本によって文字の決め方や符号が違う。ほかの本やAIの説明と式が食い違ったら、まずこの表を見よう。</p>
+<div class="scroll"><table class="conv" style="min-width:600px">
+  <thead><tr><th>記号</th><th>この章での意味</th><th>ほかの本では</th></tr></thead>
+  <tbody>
+    <tr><td>\(S(\X{q},t)\)</td><td>到着点の関数とみた作用</td><td>第3章の \(S\) は、道ごとに決まる数だった</td></tr>
+    <tr><td>\(W\)</td><td>\(S=W-Et\) の、場所の部分。\(\int\V{p}\,\dd s\)</td><td>力学の章の \(W\)（仕事）とは別</td></tr>
+    <tr><td>\(\alpha\)、\(\beta\)</td><td>運動の間、変わらない定数</td><td>\(\alpha\) は \(E\) や \(\ell\)、\(\beta\) は時刻や角度のずれ</td></tr>
+    <tr><td>\(\ell\)</td><td>角運動量の大きさ</td><td>\(L\) はラグランジアンに使う</td></tr>
+    <tr><td>\(\nabla\)</td><td>勾配。各方向の偏微分を並べたベクトル</td><td></td></tr>
+    <tr><td>\(\lambda\)</td><td>波長</td><td>第2章の未定乗数とは別</td></tr>
+    <tr><td>\(\varPhi\)</td><td>光の波の位相</td><td>方位の角度 \(\X{\phi}\) とは別</td></tr>
+    <tr><td>\(\hbar\)</td><td>\(h/(2\pi)=1.05\times10^{-34}\) J·s</td><td></td></tr>
+  </tbody></table></div>
+
+<h2 id="discuss" data-s="AIと議論する">AIと議論して、理解を確かめる</h2>
+<p>わかったつもりかどうかは、自分の言葉で説明してみるとわかる。ふだん使っているAIに、議論の相手になってもらおう。下のボタンを押すと、選んだ節の本文、記号の約束、進め方の指示をまとめた文章がコピーされる。このページから外へは、何も送られない。</p>
+<section class="ai" data-ai="discuss">
+  <ul>
+    <li data-sec="s1">同時に出た粒の並びと、波面は、なぜ同じにならないのか。</li>
+    <li data-sec="s2">作用を到着点の位置で微分すると、なぜ、そこでの運動量になるのか。</li>
+    <li data-sec="s3">ハミルトン–ヤコビ方程式の解を、定数で微分するだけで運動がわかるのは、なぜか。</li>
+    <li data-sec="s4">変数を分けられることと、保存量があることは、どう関係しているか。</li>
+    <li data-sec="s5">光が水中で曲がることを、粒子の考えと波の考えは、どう説明したか。どこで食い違ったか。</li>
+    <li data-sec="s6">古典力学は、量子力学の「短い波長の極限」だといえるのはなぜか。それでも、量子力学を導けたとはいえないのはなぜか。</li>
+    <li>この章でいちばん大切だと思う考えを一つ選び、なぜ大切なのかを説明しよう。</li>
+  </ul>
+</section>
+<p class="skip">AIの説明が、いつも正しいとは限らない。式や数値が教科書と食い違ったら、<a href="#conv">記号の約束</a>の違いなのか、どちらかの誤りなのかを、自分で確かめよう。AIを使わない場合も、上の問いに紙の上で答えてみるだけで、あやしい所が見つかる。</p>
+
+<nav class="next" aria-label="次に進む">
+  <a href="../problems/am-10.html"><b>問題を解く</b>「ハミルトン–ヤコビ理論」12題。数学の準備運動つき</a>
+  <a href="../outline.html#pd-01"><b>数学を固める</b>1階の偏微分方程式（準備中）</a>
+  <a href="../outline.html#am-11"><b>次の章</b>カオス（準備中）</a>
+</nav>
+
+</main>
+</div>
+<script src="../assets/vendor/katex/katex.min.js"></script>
+<script src="../assets/js/tb.js"></script>
+<script src="../data/catalog.js"></script>
+<script src="../data/math-cards.js"></script>
+<script src="../data/terms.js"></script>
+<script src="../data/prompts.js"></script>
+<script src="../assets/js/ai.js"></script>
+<script src="../assets/js/sims.js"></script>
+</body>
+</html>
