@@ -126,6 +126,13 @@
 
 <p>外からの力がないとして、二つの運動方程式を並べる。</p>
 
+<figure class="fig" data-fig="twobody"><figcaption><b>二つのものの位置を、重心と、間の矢印で表す</b>\(\X{\boldsymbol r}\) は、2から見た1の位置。重心は二つを結ぶ線の上にあり、重いほうに近い。図は、\(m_2\) が \(m_1\) の3倍の場合。</figcaption>
+<!--fig-->
+<div class="stage">
+<svg viewBox="0 0 400 240" role="img" aria-label="原点Oから二つのものへの矢印r1とr2、2から1へ向かう矢印r、二つを結ぶ線の上にある重心への矢印R" style="max-width:460px"><path class="x" d="M40 212L315.4 139.4" stroke-width="2.4"/><path class="x f" stroke="none" d="M326 136.6L316.5 143.9L314.2 134.9Z"/><path class="x" d="M40 212L114.7 76.6" stroke-width="2.4"/><path class="x f" stroke="none" d="M120 67L118.7 78.9L110.6 74.4Z"/><path class="s" d="M40 212L169.2 84.2" stroke-width="2.4"/><path class="s f" stroke="none" d="M177 76.5L172.4 87.5L165.9 81Z"/><path class="x" d="M144 58.3L316.8 126.5" stroke-width="3.4"/><path class="x f" stroke="none" d="M327 130.5L315.1 130.8L318.5 122.2Z"/><circle class="x f" cx="128" cy="52" r="17" stroke-width="1.8" fill-opacity="0.3"/><circle class="x f" cx="336" cy="134" r="10" stroke-width="1.8" fill-opacity="0.3"/><circle class="s f" cx="180" cy="72.5" r="5"/><circle class="k f" cx="40" cy="212" r="4"/><text class="k" x="28" y="228"><tspan class="r">O</tspan></text><text class="k" x="104" y="46" text-anchor="end">2（<tspan class="i">m</tspan><tspan class="r sub" dy="4">2</tspan><tspan dy="-4">​</tspan>）</text><text class="k" x="350" y="140" text-anchor="start">1（<tspan class="i">m</tspan><tspan class="r sub" dy="4">1</tspan><tspan dy="-4">​</tspan>）</text><text class="x" x="200" y="188"><tspan class="b">r</tspan><tspan class="r sub" dy="4">1</tspan><tspan dy="-4">​</tspan></text><text class="x" x="66" y="128"><tspan class="b">r</tspan><tspan class="r sub" dy="4">2</tspan><tspan dy="-4">​</tspan></text><text class="s" x="134" y="146"><tspan class="b">R</tspan></text><text class="x" x="256" y="86" text-anchor="start"><tspan class="b">r</tspan><tspan class="r">=</tspan><tspan class="b">r</tspan><tspan class="r sub" dy="4">1</tspan><tspan dy="-4">​</tspan><tspan class="r">−</tspan><tspan class="b">r</tspan><tspan class="r sub" dy="4">2</tspan><tspan dy="-4">​</tspan></text><text class="s" x="184" y="58.5">重心</text></svg>
+</div>
+<!--/fig--></figure>
+
 <div class="deriv" data-title="引き算して、相対的な動きを取り出す">
   <ol>
     <li>\[\A{\ddot{\boldsymbol r}_1}&=\frac{\A{\boldsymbol F}}{m_1}\]<p>\(\A{\boldsymbol F}\) は、2が1に及ぼす力</p></li>
@@ -269,6 +276,14 @@
 <p>宇宙には、蹴る地面も、かく水もない。ロケットは、燃やしたガスを後ろへ捨て、その反作用で進む。では、燃料を2倍積めば、2倍の速さになるだろうか。</p>
 
 <p>質量 \(m\) のロケットが、速さ \(\V{v}\) で進んでいる。短い時間に、質量 \(\dd m'\) のガスを、ロケットから見て速さ \(u\) で後ろへ吹き出す。ロケットの質量は \(\dd m=-\dd m'\) だけ変わり、速さは \(\dd\V{v}\) だけ増える。</p>
+
+<figure class="fig" data-fig="rocketstep"><figcaption><b>ガスを吹き出す、短い時間の前と後</b>速さは、どれも止まっている人から見た値。ガスは、ロケットから見れば後ろへ \(u\) で進むので、止まっている人からは \(\V{v}-u\) に見える。図は、\(u\) が \(\V{v}\) より大きく、ガスが後ろへ進む場合。</figcaption>
+<!--fig-->
+<div class="stage">
+<svg viewBox="0 0 340 140" role="img" aria-label="吹き出す前。質量mのロケットが、速さvで右へ進む" style="max-width:391px"><path class="x f" d="M118 63L196 63L222 78L196 93L118 93Z" stroke-width="1.8" fill-opacity="0.22"/><path class="v" d="M222 78L277 78" stroke-width="3"/><path class="v f" stroke="none" d="M288 78L277 82.6L277 73.4Z"/><text class="k h" x="8" y="20" text-anchor="start">吹き出す前</text><text class="k" x="162" y="84"><tspan class="i">m</tspan></text><text class="v" x="256" y="66"><tspan class="i">v</tspan></text></svg>
+<svg viewBox="0 0 340 140" role="img" aria-label="短い時間の後。質量が少し減ったロケットは、少し速く右へ進み、吹き出したガスの速さは、地面から見てv引くuになる" style="max-width:391px"><path class="x f" d="M144 63L222 63L248 78L222 93L144 93Z" stroke-width="1.8" fill-opacity="0.22"/><path class="v" d="M248 78L311 78" stroke-width="3"/><path class="v f" stroke="none" d="M322 78L311 82.6L311 73.4Z"/><circle class="g f" cx="74" cy="78" r="13" stroke-width="1.6" fill-opacity="0.3"/><circle class="g f" cx="88" cy="70" r="8" stroke-width="1.4" fill-opacity="0.3"/><circle class="g f" cx="90" cy="87" r="7" stroke-width="1.4" fill-opacity="0.3"/><path class="v" d="M60 78L41 78" stroke-width="3"/><path class="v f" stroke="none" d="M30 78L41 73.4L41 82.6Z"/><text class="k h" x="8" y="20" text-anchor="start">短い時間の後</text><text class="k" x="190" y="84"><tspan class="i">m</tspan><tspan class="r">−</tspan><tspan class="r">d</tspan><tspan class="i">m</tspan><tspan class="r sub" dy="-6">′</tspan><tspan dy="6">​</tspan></text><text class="v" x="288" y="66"><tspan class="i">v</tspan><tspan class="r">+</tspan><tspan class="r">d</tspan><tspan class="i">v</tspan></text><text class="g" x="78" y="116">ガス <tspan class="r">d</tspan><tspan class="i">m</tspan><tspan class="r sub" dy="-6">′</tspan><tspan dy="6">​</tspan></text><text class="v" x="78" y="52"><tspan class="i">v</tspan><tspan class="r">−</tspan><tspan class="i">u</tspan></text></svg>
+</div>
+<!--/fig--></figure>
 
 <div class="deriv" data-title="ロケットの式を導く">
   <p>外からの力はないので、ガスを含めた運動量は変わらない。</p>

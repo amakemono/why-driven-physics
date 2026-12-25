@@ -80,7 +80,7 @@
   function figure(f) {
     const cap = $('figcaption', f), b = $('b', cap), read = $('.read', f), tries = $('.try', f);
     const set = [...$$('.ctls label', f).map((l) => { const o = $('output', l); return tidy(l.textContent.replace(o ? o.textContent : '', '')) + (o ? ' ' + o.textContent : ''); }), ...$$('.ctls button[aria-pressed=true]', f).map((x) => tidy(x.textContent))];
-    return quote(`**［動く図］${inline(b)}**　${tidy([...cap.childNodes].filter((x) => x !== b).map(line).join(''))}`
+    return quote(`**［${f.matches('.fig') ? '図' : '動く図'}］${inline(b)}**　${tidy([...cap.childNodes].filter((x) => x !== b).map(line).join(''))}`
       + (tries ? `\n\n読者への課題：\n${list(tries)}` : '') + (set.length ? `\n\n図のいまの設定：${set.join('、')}` : '') + (read ? `\n\n図のいまの表示：${tidy(line(read).replace(/　/g, '；'))}` : ''));
   }
   const block = (e) => {

@@ -303,6 +303,20 @@ h1,h2,h3,h4,.ask,.asks b,.deriv .ctl b{word-break:auto-phrase}
 .sim ol.try{margin:0;padding:12px 18px 14px 42px;font-size:14.5px;line-height:1.8}
 .sim .try li{margin-bottom:.25em!important}
 
+/* 止まった図（SVGは tools/figs.cjs が書きこむ） */
+.fig{margin:2.2em 0;border:1px solid var(--rule);border-radius:10px;background:var(--raise);overflow:hidden;break-inside:avoid}
+.fig.wide{margin-right:calc(-1*(var(--mg) + var(--gap)))}
+.fig>figcaption{padding:14px 18px 0;font-size:14.5px;line-height:1.8}
+.fig>figcaption b{display:block;font-family:var(--mincho);font-size:18px;line-height:1.5}
+.fig .stage{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 14px;padding:10px 14px 14px}
+.fig svg{display:block;flex:1 1 250px;min-width:0;height:auto;text-anchor:middle}
+.fig path,.fig circle{fill:none;stroke:currentColor;stroke-linejoin:round}
+.fig .f{fill:currentColor}
+.fig .k{color:var(--ink)}.fig .g{color:var(--ink2)}.fig .x{color:var(--x)}.fig .v{color:var(--v)}.fig .a{color:var(--a)}.fig .s{color:light-dark(#c03a22,#ff7a5c)}
+.fig text{fill:currentColor;font:15px var(--gothic);paint-order:stroke;stroke:var(--raise);stroke-width:4px;stroke-linejoin:round}
+.fig text.h{font-weight:700}
+.fig .i{font:italic 400 19px KaTeX_Math,serif}.fig .b{font:italic 700 19px KaTeX_Math,serif}.fig .r{font:400 18px KaTeX_Main,serif}.fig .sub{font-size:13px}
+
 /* 表 */
 table{border-collapse:collapse;width:100%;font-size:14.5px;line-height:1.7;margin:1.4em 0}
 th,td{text-align:left;vertical-align:top;padding:10px 12px 10px 0;border-bottom:1px solid var(--rule)}

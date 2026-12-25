@@ -74,6 +74,8 @@ for (const [id, c] of ch) {
 }
 /* ページ */
 for (const p of pages) scan(p, read(p).replace(/<script>[\s\S]*?<\/script>/g, ''), path.posix.dirname(p));
+/* 止まった図：tools/figs.cjs の描き方と、ページの中の SVG がそろっているか */
+for (const b of require('./figs.cjs').sync(false)) err('図', b);
 /* 章に必要な部品 */
 for (const c of [...ch.values()].filter((x) => x.ready && fs.existsSync(x.file))) {
   const s = read(c.file), need = (ok, what, f = err) => { if (!ok) f(c.file, what); };
