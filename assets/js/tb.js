@@ -223,7 +223,7 @@
   function chain(ol) {
     ol.classList.add('chain');
     $$(':scope>li', ol).forEach((li, i) => {
-      const note = $(':scope>p', li), src = li.firstChild.data.trim().slice(2, -2).trim(), k = src.indexOf('&'), row = 2 * i + 1, cells = [];
+      const note = $(':scope>p', li), src = li.firstChild.data.trim().slice(2, -2).trim(), k = src.indexOf('&'), row = i ? 2 * i + 2 : 1 /* 2行目は、狭い画面で最初の式の説明を置く所 */, cells = [];
       const cell = (c, t) => { const e = el(`<div class="${c}">${TB.tex('\\displaystyle ' + t)}</div>`); e.style.gridRow = row; cells.push(e); };
       if (k >= 0) { cell('l', src.slice(0, k) || '{}'); cell('r', '{}' + src.slice(k + 1)); } else cell('lr', src);
       if (note) { const n = el(`<div class="${i ? 'nt' : 'rem'}"></div>`); n.append(...note.childNodes); n.style.gridRow = i ? row - 1 : row; if (i) cells.unshift(n); else cells.push(n); }

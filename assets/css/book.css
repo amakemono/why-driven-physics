@@ -213,7 +213,7 @@ h1,h2,h3,h4,.ask,.asks b,.deriv .ctl b{word-break:auto-phrase}
   .deriv .nt,.deriv .rem{grid-column:1/-1;margin:0;padding:2px 0 2px 1.7em;position:sticky;left:0;max-width:100cqi}
   .deriv .nt::after{display:none}
   .deriv .nt::before{content:"↓";border:0;top:0;bottom:auto;left:.35em;width:auto;font-size:15px;color:var(--volt)}
-  .deriv .rem{padding-left:.2em}
+  .deriv .rem{padding-left:.2em;grid-row:2!important}   /* 式と重ならないように、すぐ下の行へ */
 }
 .btn{background:var(--raise);border:1px solid var(--rule);border-radius:6px;min-height:38px;padding:4px 14px;font-size:14px}
 .btn:hover{border-color:var(--volt)}

@@ -10,7 +10,9 @@ browse(async ({ cmd, ev, open, errors }) => {
     if (!await open(f)) { say(false, f, '起動が終わらない', ...errors); continue; }
     const bad = await ev(`(()=>{const raw=[];const w=document.createTreeWalker(document.body,4);while(w.nextNode())if(/\\\\[(\\[]/.test(w.currentNode.data)&&!w.currentNode.parentElement.closest('script,style,textarea,.katex'))raw.push(w.currentNode.data.trim().slice(0,40));return [...TB.texErrors,...raw,...[...document.querySelectorAll('.katex-error')].map(e=>e.textContent.slice(0,40)),...[...document.querySelectorAll('.katex-html svg')].filter(e=>e.getClientRects().length&&!e.getBoundingClientRect().width).map(e=>'矢印などが見えない式：'+e.closest('.katex').querySelector('annotation').textContent.slice(0,40))]})()`);
     const wide = [];
-    for (const w of [360, 480, 768, 1024, 1300]) { await cmd('Emulation.setDeviceMetricsOverride', { width: w, height: 900, deviceScaleFactor: 1, mobile: false }); await sleep(120); const o = await ev('document.documentElement.scrollWidth-innerWidth'); if (o > 1) wide.push(`${w}pxで${o}pxはみ出し`); }
+    for (const w of [360, 480, 768, 1024, 1300]) { await cmd('Emulation.setDeviceMetricsOverride', { width: w, height: 900, deviceScaleFactor: 1, mobile: false }); await sleep(120); const o = await ev('document.documentElement.scrollWidth-innerWidth'); if (o > 1) wide.push(`${w}pxで${o}pxはみ出し`);
+      const lap = await ev(`[...document.querySelectorAll('.chain')].flatMap(c=>{const f=[...c.querySelectorAll('.l,.r,.lr')].map(e=>e.getBoundingClientRect());return [...c.querySelectorAll('.nt,.rem')].filter(n=>{const p=n.getBoundingClientRect();return p.width&&f.some(q=>q.width&&Math.min(p.right,q.right)-Math.max(p.left,q.left)>2&&Math.min(p.bottom,q.bottom)-Math.max(p.top,q.top)>3)}).map(n=>n.textContent.slice(0,20))})`);
+      if (lap.length) wide.push(`${w}pxで式と説明が重なる：${lap.slice(0, 3).join('、')}`); }
     say(!bad.length && !wide.length && !errors.length, f, ...bad, ...wide, ...errors);
     if (await ev('!!document.querySelector(".aiui")')) {
       await cmd('Emulation.setDeviceMetricsOverride', { width: 1300, height: 900, deviceScaleFactor: 1, mobile: false }); await cmd('Page.bringToFront');
