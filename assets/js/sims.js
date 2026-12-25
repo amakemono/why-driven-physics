@@ -891,6 +891,24 @@
 
   /* いまの位置と速度から、Δt ずつ進めて、投げたボールの行方を求める（単純に足す方法） */
   TB.stepper = (vx, vy, h, g = 9.8) => { const p = [[0, 0]]; let x = 0, y = 0, v = vy; for (let i = 0; i < 4000; i++) { x += vx * h; const y1 = y + v * h; if (y1 <= 0 && i) { const f = y / (y - y1); p.push([x - vx * h + vx * h * f, 0]); break; } y = y1; v -= g * h; p.push([x, y]); } return p; };
+  /* 並んだ箱から一つを取り出し、受ける力だけをかく */
+  S.freebody = (fig) => {
+    const { cvs, P, ctls, read } = build(fig, 1); cvs[0].style.height = '340px'; let k = 0;
+    const bs = buttons(ctls, ['左の箱', '右の箱', '二つまとめて'].map((n, i) => [n, () => { k = i; go(); }])), F = slider(ctls, '手が押す力 F', 10, 30, 1, 24, (q) => q + ' N', () => go()), m = slider(ctls, '左の箱の質量', .5, 3, .5, 2, (q) => fx(q, 1) + ' kg', () => go()), n = slider(ctls, '右の箱の質量', .5, 3, .5, 1, (q) => fx(q, 1) + ' kg', () => go());
+    const go = () => { bs.forEach((b, i) => b.setAttribute('aria-pressed', i === k)); const R = F.v * n.v / (m.v + n.v), M = [m.v, n.v, m.v + n.v][k]; read.innerHTML = `横：${['手が押す <b>' + fx(F.v, 1) + ' N</b>、右の箱が押し返す <b>−' + fx(R, 1) + ' N</b>', '左の箱が押す <b>' + fx(R, 1) + ' N</b>', '手が押す <b>' + fx(F.v, 1) + ' N</b>'][k]}　縦：重力 <b>${fx(M * 9.8, 1)} N</b> と、床が押し上げる力 <b>${fx(M * 9.8, 1)} N</b>　加速度 <b>${fx(F.v / (m.v + n.v), 1)} m/s²</b>`; L?.draw(); };
+    const frame = () => {
+      const a = P[0].begin(), g = a.g; if (a.w < 60) return; const y = a.h * .44, z = a.w > 560 ? 1.3 : 1, q = 2.05 * z, sa = (40 + m.v * 14) * z, sb = (40 + n.v * 14) * z, x = a.w / 2 - (sa + sb) / 2 + 8, R = F.v * n.v / (m.v + n.v);
+      a.seg(8, y, a.w - 8, y, k > -1 ? C.rule : C.ink2, 2);
+      const box = (l, s, on, t) => { g.save(); g.globalAlpha = on ? 1 : .35; g.fillStyle = on ? C.soft : C.raise; g.strokeStyle = C.ink2; g.lineWidth = on ? 2 : 1.4; if (!on) g.setLineDash([5, 4]); g.beginPath(); g.rect(l, y - s, s, s); g.fill(); g.stroke(); g.restore(); if (on) a.text(t, l + s / 2, y - s - 8, C.ink, 'center', 'bottom', '700'); };
+      box(x, sa, k !== 1, '左の箱'); box(x + sa, sb, k !== 0, '右の箱');
+      const push = (to, f, h, t, d) => { a.arrow(to - d * f * q, h, to, h, C.a, 3.4); a.text(t, d > 0 ? max(34, to - max(f * q, 14)) : to + max(f * q, 14), h - 9, C.a, d > 0 ? 'right' : 'left', 'bottom', '700'); };
+      if (k !== 1) push(x, F.v, y - sa * .45, '手 F', 1); if (k === 1) push(x + sa, R, y - sb * .45, '左の箱から R', 1); if (k === 0) push(x + sa, R, y - sa * .45, '右の箱から R', -1);
+      const c = k === 0 ? x + sa / 2 : k === 1 ? x + sa + sb / 2 : x + (sa + sb) / 2, W = [m.v, n.v, m.v + n.v][k] * 9.8 * q, top = y - (k === 0 ? sa : k === 1 ? sb : min(sa, sb)) / 2;
+      a.arrow(c + 9, top, c + 9, top + W, C.a, 3.4); a.text('重力', c + 18, max(top + W, y + 20), C.a, 'left', 'middle', '700'); a.arrow(c - 9, y + W, c - 9, y, C.a, 3.4); a.text('床が押し上げる力', c - 18, y + max(W * .6, 20), C.a, 'right', 'middle', '700');
+    };
+    let L; go(); L = loop(cvs[0], frame, false); L.draw();
+  };
+
   S.stepper = (fig) => {
     const { cvs, P, ctls, read } = build(fig, 2), XM = 22, YM = 9; for (const q of cvs) q.style.height = '330px'; let vx = 8, vy = 10, t = 1e9, tried = false; const rec = new Map();
     const h = slider(ctls, '刻み Δt', .02, .4, .02, .4, (q) => fx(q) + ' 秒', () => go());
