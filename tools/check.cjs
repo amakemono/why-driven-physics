@@ -99,6 +99,10 @@ for (const c of [...ch.values()].filter((x) => x.ready && fs.existsSync(x.file))
   need(!/class="kind">名前の意味/.test(s), '「名前の意味」の囲みがある（名前の由来と理由は、用語集の why に書く）', note);
   for (const g of goal) need(!/理解する|理解できる/.test(g), `到達目標は、できたか判定できる言い方に：${g.slice(4, 40)}`, note);
 }
+/* 同じ名前を二度使うと、前のものが黙って上書きされ、別の章の図や用語が入れかわる */
+for (const [f, re] of [['tools/figs.cjs', /^F\.(\w+) = /gm], ['assets/js/sims.js', /^ {2}S\.(\w+) = /gm], ['data/terms.js', /^(\w+): \{ t:/gm], ['data/math-cards.js', /^ {2}(\w+): \{ t:/gm]]) {
+  const seen = new Set(); for (const [, k] of read(f).matchAll(re)) { if (seen.has(k)) err(f, '同じ名前が二度使われている', k); seen.add(k); }
+}
 /* カード・用語・問題 */
 for (const [k, c] of Object.entries(TB.cards)) { const h = ch.get(c.ch); if (!h) err('カード', k, '章がない', c.ch); else if (c.at && h.ready && !ids[h.file].has(c.at.slice(1))) err('カード', k, '位置がない', c.at); scan('カード:' + k, c.g, 'physics'); }
 for (const [k, w] of Object.entries(TB.terms)) {
