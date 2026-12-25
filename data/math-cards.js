@@ -126,7 +126,7 @@ Object.assign(TB.cards, {
     \[A\,\boldsymbol e_i=\lambda_i\,\boldsymbol e_i\]
     <p>それらを座標の軸に選ぶと、行列は対角形になり、対角線には固有値 \(\lambda_i\) が並ぶ。たとえば \(\begin{pmatrix}2&1\\1&2\end{pmatrix}\) は、斜め45°の軸を選ぶと \(\begin{pmatrix}3&0\\0&1\end{pmatrix}\) になる。</p>` },
 
-  /* 力学 第11章で足したカード */
+  /* 力学 第12章で足したカード */
   loglog: { t: '両対数グラフ', ch: 'ca-01', k: '対数 べき乗 傾き', g: String.raw`
     <p>べき乗の関係 \(y=Cx^{\alpha}\) は、両辺の対数をとると</p>
     \[\log y=\alpha\log x+\log C\]

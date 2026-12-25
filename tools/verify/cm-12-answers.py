@@ -1,41 +1,28 @@
-# 力学 第12章：本文と解答の数値を、解説とは独立な方法（運動方程式の数値積分・直接のつり合い・細かい探索）で確かめる   python tools/verify/cm-12-answers.py
-import math as M
+# 力学 第12章：本文と解答の数値を、解説とは独立な方法で確かめる   python tools/verify/cm-12-answers.py
+import math as M,re
 G=9.8; ng=0
-def show(n,a,b,tol=1e-2):
+def show(n,a,b,tol=2e-2):
     global ng; ok=abs(a-b)<=tol*max(1e-300,abs(b)); ng+=not ok; print('OK ' if ok else 'NG ',n,'数値',float('%.4g'%a),'本文・解答',b)
-def period(parts,th=.01,h=1e-4):      # parts=[(質量,x,y)]（支点が原点、yは上向き）。力のトルクを直接足して揺らす
-    I=sum(m*(x*x+y*y) for m,x,y in parts); f=lambda t:sum(-G*m*(x*M.cos(t)-y*M.sin(t)) for m,x,y in parts)/I
-    w=t=0
-    while True:
-        a=th; w+=f(th)*h/2; th+=w*h; w+=f(th)*h/2; t+=h
-        if a>0>=th: return 4*(t-h*th/(th-a))
-        if abs(th)>1 or t>20: return None
-def yaji(al,body=.02,wt=.03,y0=.03): a=M.radians(al); return [(body,0,y0)]+[(wt,s*.15*M.cos(a),-.15*M.sin(a)) for s in (1,-1)]
-def com(p): return -sum(m*y for m,x,y in p)/sum(m for m,_,_ in p)
-def rod(h,n=400,L=1.): return [(1/n,0,-(h+L*((i+.5)/n-.5))) for i in range(n)]
-for al,l,T in ((60,9.0,.88),(30,4.9,1.2),(10,1.2,2.4)): show(f'やじろべえ {al}度 重心cm',com(yaji(al))*100,l); show(f'やじろべえ {al}度 周期',period(yaji(al)),T)
-show('腕0度の重心',com(yaji(0))*100,-.75); show('0度で倒れる',period(yaji(0)) is None,1); show('境目の角度',M.degrees(M.asin(1/15)),3.8); show('I',sum(m*(x*x+y*y) for m,x,y in yaji(30)),1.37e-3)
-F=(5*35+1.5*15)*G/4; show('腕の筋肉',F,484); show('kg分',F/G,49); show('手の動き',35/4,9,.03)
-# はしご：上下・左右・上端まわりのトルク（本文と違う点）から解く
-def need(th,s,m=15,W=60): N=(m+W)*G; f=(N*M.cos(th)-m*G*.5*M.cos(th)-W*G*(1-s)*M.cos(th))/M.sin(th); return f/N
-s=0
-while need(M.radians(65),s)<.35: s+=1e-4
-show('滑り始める位置',s,.81); show('69度',M.degrees(M.atan(.9/.35)),69); show('75度で必要なμ',need(M.radians(75),1),.24)
-show('本棚',M.degrees(M.atan(15/90)),9.5)
-show('棒の最短',min((period(rod(h/100),h=1e-3),h) for h in range(24,35))[1],29,.04); show('最短の周期',period(rod(.2887)),1.53); show('端の相手の周期',period(rod(1/6)),period(rod(.5)),1e-3); show('端の相手cm',100/12/.5,17,.03)
-show('ケーター g',4*M.pi**2*.994/2.001**2,9.80,1e-3)
-# 問題
-show('問1',30*2/40,1.5); show('問2',com([(20,0,3),(30,1,-6),(30,-1,-6)]),3.75); show('問3',(2*G*.5+4*G)/M.sin(M.pi/6),98); show('問4',60*G*.2/1.5,78.4); show('問4 並ぶ高さ',60*G*.2/(.4*60*G),.5)
-show('問5',period(yaji(30,1e-9,.03)),period(yaji(30,1e-9,.06)),1e-6)
-lo=1.
-while need(M.radians(lo),0,15,0)>.3: lo+=.001
-show('問6',lo,59.04)
-n=720; ring=[(1/n,.25*M.sin(2*M.pi*i/n),-.25+.25*M.cos(2*M.pi*i/n)) for i in range(n)]; show('問7',period(ring,h=1e-3),1.419)
-IG=.01082; k=M.sqrt(IG/.5); show('問8（逆に周期を求める）',period([(.25,k,-.12),(.25,-k,-.12)]),1.10); show('問8 k',k,.15,.03)
-for x,b in ((1,4),(2,31),(3,227)):
-    n=0;d=0
-    while d<=x: n+=1; d+=.5/n
-    show(f'問9 {x}冊分',n,b,1e-9)
-off=[1/2,1/4,1/6,1/8]; right=[sum(off[i:]) for i in range(4)]; show('問9 4冊の重心は机の端',1+sum(r-.5 for r in right)/4,1,1e-9); show('問9 cm',right[0]*20,20.8)
-show('問10',min(period(rod(h/200),h=1e-3) for h in range(50,66)),1.525)
+# 図の点（assets/js/sims.js の値）に、最小二乗で直線を当てる
+s=open('assets/js/sims.js',encoding='utf8').read(); d=eval(re.search(r'TB\.trinity = (\[\[.*?\]\]);',s).group(1).replace('[.','[0.'))
+x=[M.log(t/1e3) for t,_ in d]; y=[M.log(r) for _,r in d]; n=len(d); mx,my=sum(x)/n,sum(y)/n; a=sum((p-mx)*(q-my) for p,q in zip(x,y))/sum((p-mx)**2 for p in x); show('写真の傾き',a,.4,.03)
+E=M.exp(5*(my-.4*mx))*1.25; show('点に合うエネルギー（千トン）',E/4.184e12,19,.03); show('0.1→1ミリ秒の倍率',10**.4,2.5,.01); show('予想の半径',11.1*10**.4,28,.02); show('25ミリ秒',1.25*130**5/.025**2,7.4e13,.01); show('千トン',7.4e13/4.2e12,18,.03)
+# 爆発の係数 1.03：セドフ解（γ=1.4）のよく知られた値
+show('係数',(1/.851)**.2,1.03,.01)
+# 振り子：大きな揺れの周期を数値で解き、ℓ と g を変えても T√(g/ℓ) が同じか
+def per(l,g,th):
+    y=[th,0]; t=0; h=1e-4*M.sqrt(l/g); f=lambda y:[y[1],-g/l*M.sin(y[0])]
+    while y[0]>0: a=f(y);b=f([y[0]+h/2*a[0],y[1]+h/2*a[1]]); p=y; y=[y[0]+h*b[0],y[1]+h*b[1]]; t+=h
+    return 4*(t-h*(-y[0])/(p[0]-y[0]))
+f=[per(l,g,1.5)*M.sqrt(g/l) for l,g in ((1,9.8),(7,1.6),(.2,25))]; show('f(θ0) は長さとgによらない',max(f),min(f),1e-4); show('小さな揺れ',per(1,9.8,.01)*M.sqrt(9.8),2*M.pi,1e-4); show('1mの振り子',per(1,9.8,.01),2.0,.01); show('C',2.0*M.sqrt(9.8),6.3,.01)
+# 抵抗の近似式の両端
+cd=lambda r:24/r+6/(1+M.sqrt(r))+.4; show('小さいRe',cd(.001)*.001,24,.02); show('大きいRe',cd(1e5),.42,.03); show('粘性抵抗 3π',24*M.pi/8,3*M.pi,1e-6)
+show('アリ',5e-3*300,1.5); show('アリの力',50/300,1/6); show('原子',(1.0546e-34)**2/(9.109e-31*8.988e9*(1.602e-19)**2),5.3e-11,.01)
+show('水の中の球',15*10/15,10); show('問3',1.25*10,12.5); show('問3 係数',1.25/M.sqrt(G),1/M.sqrt(2*M.pi),.01); show('問5',1.25*185**5/.062**2/4.2e12,16.8,5e-3); show('問6',10*M.sqrt(8/200),2)
+show('問6 力',25**3,16000,.03); show('問7',.26*8,2.08); show('問7 理論の周期',2*M.pi*M.sqrt(1000*1e-6/(8*.072)),.26,.01); show('問8',90*3**(2/3),187.2,1e-3); show('問9',.9**4*100,65.6,1e-3); show('2割細い',.8**4,.41)
+# 問9：管の中の流れを輪に分けて足す（係数 π/8）
+N=2000; show('問9 係数',sum(2*M.pi*(r:=(i+.5)/N)*(1-r*r)/4/N for i in range(N)),M.pi/8,1e-5)
+show('問10',.7*M.sqrt(G*.9),2.08,2e-3); show('月',.7*M.sqrt(G/6*.9),.85,.01); show('時速',2.08*3.6,7.5,.01); show('問11',M.sqrt(1.0546e-34*6.674e-11/2.998e8**3)*1e35,1.61,5e-3)
+_E=1.25*130**5/.025**2/4.2e9; show('爆発 C=1',_E,1.8e4,.03); show('爆発 C=1.03',_E/1.03**5,1.5e4,.03); show('Cの効き方%',(1.03**5-1)*100,16,.02)
+show('模型の抵抗の倍率',25**3,1.6e4,.03); show('古典電子半径',2.307e-28/(9.109e-31*2.998e8**2),2.8e-15,.01)
 print('NG',ng); raise SystemExit(ng>0)
