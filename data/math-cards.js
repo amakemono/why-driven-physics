@@ -126,6 +126,13 @@ Object.assign(TB.cards, {
     \[A\,\boldsymbol e_i=\lambda_i\,\boldsymbol e_i\]
     <p>それらを座標の軸に選ぶと、行列は対角形になり、対角線には固有値 \(\lambda_i\) が並ぶ。たとえば \(\begin{pmatrix}2&1\\1&2\end{pmatrix}\) は、斜め45°の軸を選ぶと \(\begin{pmatrix}3&0\\0&1\end{pmatrix}\) になる。</p>` },
 
+  /* 力学 第11章で足したカード */
+  loglog: { t: '両対数グラフ', ch: 'ca-01', k: '対数 べき乗 傾き', g: String.raw`
+    <p>べき乗の関係 \(y=Cx^{\alpha}\) は、両辺の対数をとると</p>
+    \[\log y=\alpha\log x+\log C\]
+    <p>となる。横軸も縦軸も対数の目盛りにすると、<b>傾き \(\alpha\) の直線</b>になる。係数 \(C\) は、直線の高さを決める。</p>
+    <p>一目盛りが10倍を表すので、とても小さい値から大きい値までを、一枚に描ける。</p>` },
+
   loglaw: { t: '対数と指数の微分関係', ch: 'de-02', k: '対数微分', g: String.raw`
     \[\frac{\dot E}{E}=\dv{}{t}\ln E\]
     <p>「割合の変化」どうしが比例していれば、もとの量はべき乗の関係になる。

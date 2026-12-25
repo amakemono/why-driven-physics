@@ -1361,6 +1361,62 @@
     }).draw();
   };
 
+  /* ===== 力学 第11章「次元解析とスケーリング」 ===== */
+  /* 火の玉の半径（ミリ秒, m）。公開された連続写真から、テイラーが読みとった値 */
+  TB.trinity = [[.1, 11.1], [.24, 19.9], [.38, 25.4], [.52, 28.8], [.66, 31.9], [.8, 34.2], [.94, 36.3], [1.08, 38.9], [1.22, 41], [1.36, 42.8], [1.5, 44.4], [1.65, 46], [1.79, 46.9], [1.93, 48.7], [3.26, 59], [3.53, 61.1], [3.8, 62.9], [4.07, 64.3], [4.34, 65.6], [4.61, 67.3], [15, 106.5], [25, 130], [34, 145], [53, 175], [62, 185]];
+  S.blast = (fig) => {
+    const { cvs, P, ctls, read } = build(fig, 2), KT = 4.184e12, lg = Math.log10; for (const q of cvs) q.style.height = '350px'; let t = 0, log = false;
+    const E = slider(ctls, 'エネルギー（火薬に換算）', 1, 60, 1, 5, (q) => q + ' 千トン', () => { info(); L.draw(); }), R = (ms) => (E.v * KT * (ms / 1e3) ** 2 / 1.25) ** .2;
+    const bs = buttons(ctls, [['ふつうの目盛り', () => { log = false; mark(); }], ['対数の目盛り', () => { log = true; mark(); }]]), mark = () => { bs.forEach((b, i) => b.setAttribute('aria-pressed', !!i === log)); L?.draw(); }; buttons(ctls, [['もう一度', () => { t = 0; L.set(true); }, 'main']]);
+    const now = () => 62 * Math.pow(t, 2.2), info = () => { const e = sqrt(TB.trinity.reduce((s, [q, r]) => s + (R(q) / r - 1) ** 2, 0) / TB.trinity.length); read.innerHTML = `時刻 <b>${fx(now(), 1)} ミリ秒</b>　予想の半径 <b>${fx(R(max(.001, now())), 0)} m</b>　点とのずれ（平均） <b>${fx(e * 100, 0)}%</b>`; };
+    const frame = (dt) => {
+      if (dt) { t = min(1, t + dt / 5); info(); if (t >= 1) { L.set(false); return; } } const T = max(.05, now()), a = P[0].begin(), g = a.g, k = max(1, min(a.w / 2 - 14, a.h - 74)) / 200, cx = a.w / 2, cy = a.h - 40, r = R(T) * k;
+      g.fillStyle = C.soft; g.fillRect(0, cy, a.w, a.h - cy); const gr = g.createRadialGradient(cx, cy, 0, cx, cy, max(1, r)); gr.addColorStop(0, '#fff3d6'); gr.addColorStop(.6, '#ffb45c'); gr.addColorStop(1, '#e8502f'); g.fillStyle = gr; g.beginPath(); g.arc(cx, cy, r, PI, 0); g.fill();
+      g.save(); g.setLineDash([4, 4]); g.strokeStyle = C.ink2; g.lineWidth = 1.4; for (const [q, w] of TB.trinity.filter((_, i) => [0, 6, 14, 20, 24].includes(i))) { if (q > T) continue; g.beginPath(); g.arc(cx, cy, w * k, PI, 0); g.stroke(); } g.restore(); a.seg(0, cy, a.w, cy, C.ink2, 1.6); a.seg(cx, cy + 14, cx + 100 * k, cy + 14, C.ink, 2.5); a.text('100 m', cx + 50 * k, cy + 18, C.ink, 'center', 'top'); a.text('点線は、写真で測った大きさ', 6, 5, C.ink2, 'left', 'top');
+      const b = P[1].begin(); b.view(42, 28, b.w - 56, b.h - 76, log ? [-1.2, 2] : [0, 66], log ? [.9, 2.5] : [0, 220]); const X = (q) => b.X(log ? lg(q) : q), Y = (q) => b.Y(log ? lg(q) : q); b.axes(log ? { xt: [-1, 0, 1, 2], yt: [1, 1.477, 2, 2.477], xf: (q) => String(+(10 ** q).toFixed(2)), yf: (q) => String(Math.round(10 ** q)), xl: '時間（ミリ秒）' } : { xt: [0, 20, 40, 60], yt: [0, 50, 100, 150, 200], xl: '時間（ミリ秒）' }); b.text('半径（m）', b.vx - 34, 4, C.x, 'left', 'top', '700');
+      const c = []; for (let i = 0; i <= 160; i++) { const q = log ? 10 ** (-1.2 + 3.2 * i / 160) : 66 * (i / 160) ** 2.5 + .0001; c.push(log ? [lg(q), lg(R(q))] : [q, R(q)]); } b.path(c, C.shu, 2.2); for (const [q, w] of TB.trinity) b.dot(X(q), Y(w), 4, C.x); if (T > .07) b.ringdot(X(T), Y(R(T)), 6, C.shu);
+    };
+    let L; mark(); t = calm ? 1 : 0; L = loop(cvs[0], frame); info();
+  };
+
+  /* 球の抵抗。C(Re) は多くの実験をまとめた近似式（ホワイトの式）、点には数%のばらつきを加える */
+  TB.cd = (re) => 24 / re + 6 / (1 + sqrt(re)) + .4;
+  TB.dragSets = [['蜂蜜の中の鉄球', .01, 1400, 10, .01, 1, 0], ['油の中のビー玉', .015, 900, .1, .01, 1, 1], ['水の中の砂粒', 3e-4, 1000, 1e-3, .001, .3, 2], ['水の中のゴルフ玉ほどの球', .04, 1000, 1e-3, .02, 2, 3], ['空気の中の気球', .3, 1.2, 1.8e-5, .05, 5, 4]].map(([n, d, rho, eta, v0, v1, k]) => ({ n, d, rho, eta, pts: Array.from({ length: 8 }, (_, i) => { const v = v0 * (v1 / v0) ** (i / 7), re = rho * v * d / eta, w = 1 + .1 * sin(k * 7.3 + i * 4.1); return { v, re, D: TB.cd(re) * w * PI / 8 * rho * v * v * d * d, f: TB.cd(re) * w * PI / 8 }; }) }));
+  S.collapse = (fig) => {
+    const { cvs, P, ctls, read } = build(fig, 1), cv = cvs[0], lg = Math.log10; cv.style.height = '420px'; let k = 0, aim = 0;
+    const bs = buttons(ctls, [['速さと抵抗力で描く', () => { aim = 0; go(); }], ['無次元量で描く', () => { aim = 1; go(); }]]), go = () => { bs.forEach((b, i) => b.setAttribute('aria-pressed', i === aim)); read.innerHTML = aim ? '横軸はレイノルズ数、縦軸は「抵抗力÷（密度×速さ²×直径²）」。五つの列が <b>一本に重なる</b>' : '横軸は速さ、縦軸は抵抗力。大きさと流体が違うと、<b>別々の列</b>になる'; if (calm) k = aim; L?.set(true); };
+    const col = () => [C.v, C.shu, C.x, C.volt, C.a], frame = (dt) => {
+      if (dt) { const d = aim - k; k += Math.sign(d) * min(abs(d), dt / 1.1); if (k === aim) L.set(false); } const s = k * k * (3 - 2 * k), b = P[0].begin(), nar = b.w < 560; b.view(56, nar ? 118 : 30, b.w - 74, b.h - (nar ? 170 : 82), [0, 1], [0, 1]); const A = [[-3.3, 1.1], [-9, 1.6]], B = [[-2.6, 5.2], [-1, 5]], tx = (q, [l, h]) => (q - l) / (h - l), pow = (q) => { const z = ['⁰', '¹', '²', '³', '⁴', '⁵', '⁶', '⁷', '⁸', '⁹']; return q === 0 ? '1' : '10' + (q < 0 ? '⁻' : '') + z[abs(q)]; };
+      const R = aim ? B : A, al = abs(k - .5) * 2; b.g.globalAlpha = al; const Q = k > .5 ? B : A; for (let q = Math.ceil(Q[0][0]); q <= Q[0][1]; q++) { const x = b.X(tx(q, Q[0])); b.seg(x, b.vy, x, b.vy + b.vh, C.grid); b.text(pow(q), x, b.vy + b.vh + 5, C.ink2, 'center', 'top'); } for (let q = Math.ceil(Q[1][0]); q <= Q[1][1]; q++) { const y = b.Y(tx(q, Q[1])); b.seg(b.vx, y, b.vx + b.vw, y, C.grid); b.text(pow(q), b.vx - 6, y, C.ink2, 'right', 'middle'); }
+      b.text(k > .5 ? 'レイノルズ数' : '速さ（m/s）', b.vx + b.vw, b.vy + b.vh + 22, C.ink2, 'right', 'top'); b.text(k > .5 ? '抵抗力÷（密度×速さ²×直径²）' : '抵抗力（N）', 6, nar ? 98 : 6, C.ink, 'left', 'top', '700'); b.g.globalAlpha = 1; b.seg(b.vx, b.vy, b.vx, b.vy + b.vh, C.ink2); b.seg(b.vx, b.vy + b.vh, b.vx + b.vw, b.vy + b.vh, C.ink2);
+      if (k > .98) { const c = []; for (let i = 0; i <= 120; i++) { const q = B[0][0] + (B[0][1] - B[0][0]) * i / 120; c.push([tx(q, B[0]), tx(lg(TB.cd(10 ** q) * PI / 8), B[1])]); } b.path(c, C.ink2, 1.5, [6, 5]); }
+      TB.dragSets.forEach((z, i) => { const c = col()[i]; z.pts.forEach((p) => { const x = tx(lg(p.v), A[0]) * (1 - s) + tx(lg(p.re), B[0]) * s, y = tx(lg(p.D), A[1]) * (1 - s) + tx(lg(p.f), B[1]) * s; b.dot(b.X(x), b.Y(y), 5.5, c); }); const lx = nar ? 8 : b.vx + b.vw - 190, ly = nar ? 10 + i * 17 : k > .5 ? b.vy + 12 + i * 20 : b.vy + b.vh - 100 + i * 20; b.dot(lx + 5, ly, 5, c); b.text(z.n, lx + 16, ly, C.ink, 'left', 'middle'); });
+    };
+    let L; go(); L = loop(cv, frame); if (calm) L.draw();
+  };
+
+  /* 同じ形のまま、長さを k 倍にしたとき */
+  S.scaling = (fig) => {
+    const { cvs, P, ctls, read } = build(fig, 2); for (const q of cvs) q.style.height = '330px'; const s = slider(ctls, '長さの倍率（対数）', -2, 2.5, .01, 0, (q) => { const k = 10 ** q; return (k < 1 ? fx(k, k < .1 ? 3 : 2) : k < 10 ? fx(k, 1) : String(+k.toPrecision(2))) + ' 倍'; }, () => { info(); L.draw(); }); buttons(ctls, [['1倍', () => { s.v = 0; info(); L.draw(); }], ['10倍', () => { s.v = 1; info(); L.draw(); }], ['100倍', () => { s.v = 2; info(); L.draw(); }], ['300倍', () => { s.v = Math.log10(300); info(); L.draw(); }]]);
+    const sci = (e) => { const k = e < -.99 ? 1 / +(10 ** -e).toPrecision(2) : +(10 ** e).toPrecision(2);  return k >= 1e4 ? Math.round(k / 1e4).toLocaleString('ja') + '万' : k >= 10 ? Math.round(k).toLocaleString('ja') : k > .11 ? fx(k, 2) : (1 / k >= 1e4 ? Math.round(1 / k / 1e4).toLocaleString('ja') + '万' : Math.round(1 / k).toLocaleString('ja')) + '分の1'; }, IT = [['長さ', 1, 'x'], ['面積・筋肉の力', 2, 'a'], ['体積・体重', 3, 'v'], ['体重あたりの力', -1, 'a'], ['体積あたりの表面積', -1, 'volt']];
+    const info = () => { const k = 5 * 10 ** s.v; read.innerHTML = `体長5 mmのアリなら <b>${k >= 1000 ? fx(k / 1000, 1) + ' m' : k >= 10 ? fx(k / 10, 0) + ' cm' : fx(k, 2) + ' mm'}</b>　体重は <b>${sci(3 * s.v)}</b>${3 * s.v < -.99 ? '' : '倍'}、体重あたりの力は <b>${sci(-s.v)}</b>${-s.v < -.99 ? '' : '倍'}`; };
+    const frame = () => {
+      const a = P[0].begin(), g = a.g, k = 10 ** s.v, w = a.w, h = a.h, base = h - 34, R = min(w * .4, h * .3); a.seg(0, base, w, base, C.ink2, 1.6);
+      const ant = (x, z, c) => { g.fillStyle = c; g.strokeStyle = c; g.lineWidth = max(1, z * .055); const y = base - z * .56; for (const [d, r1, r2] of [[-.62, .4, .27], [.02, .2, .17], [.42, .23, .21]]) { g.beginPath(); g.ellipse(x + d * z, y - (d > .2 ? z * .06 : 0), r1 * z, r2 * z, 0, 0, 7); g.fill(); } for (const d of [-.12, .02, .16]) { g.beginPath(); g.moveTo(x + d * z, y); g.lineTo(x + d * 3.6 * z, y - z * .12); g.lineTo(x + d * 4.6 * z, base); g.stroke(); } g.beginPath(); g.moveTo(x + .55 * z, y - z * .2); g.lineTo(x + .8 * z, y - z * .5); g.lineTo(x + 1 * z, y - z * .42); g.stroke(); };
+      const z1 = k >= 1 ? R : R * k, z0 = k >= 1 ? R / k : R; g.globalAlpha = .35; if (z0 > 1.5) ant(w * .5 + (k >= 1 ? R * 1.35 : 0), z0, C.ink2); g.globalAlpha = 1; if (z1 > 1.5) ant(w * .46, z1, C.shu); else a.dot(w * .46, base - 2, 2, C.shu, C.shu); a.text('同じ形のまま、大きさだけを変えたアリ', 6, 5, C.ink, 'left', 'top', '700'); a.text(k > 1.02 ? (z0 > 1.5 ? '薄い色が、もとの大きさ' : 'もとの大きさは、小さすぎて描けない') : k < .98 ? '薄い色が、もとの大きさ' : '', 6, h - 6, C.ink2, 'left', 'bottom');
+      const b = P[1].begin(), nm = 8; b.view(12, 26, b.w - 24, b.h - 58, [-5, 8], [0, 5]); for (let q = -4; q <= 8; q += 2) { b.seg(b.X(q), b.vy, b.X(q), b.vy + b.vh, q ? C.grid : C.ink2); b.text(q === 0 ? '1倍' : q === 4 ? '1万倍' : q === 8 ? '1億倍' : q === -4 ? '1万分の1' : '', b.X(q), b.vy + b.vh + 6, C.ink2, q === 8 ? 'right' : 'center', 'top'); }
+      IT.forEach(([n, p, c], i) => { const y = b.Y(4.5 - i), e = p * s.v; b.g.fillStyle = C[c]; b.g.globalAlpha = .85; b.g.fillRect(min(b.X(0), b.X(e)), y - 1, max(2, abs(b.X(e) - b.X(0))), 15); b.g.globalAlpha = 1; b.text(n, b.X(0) + 5, y - 5, C.ink, 'left', 'bottom', '700'); b.text(sci(e) + (e < -.99 ? '' : '倍'), b.vx + b.vw, y - 5, C[c], 'right', 'bottom', '700'); });
+    };
+    const L = loop(cvs[0], frame, false); info(); L.draw();
+  };
+  S.heroBlast = (cv) => {
+    const p = new Plot(cv); let t = 0; loop(cv, (dt) => {
+      t = (t + dt / 6) % 1; p.begin(); const { w: W, h: H, g } = p; if (!W) return; const cx = W * .5, cy = H * .9, M = H * .8, q = Math.pow(t, 2), r = max(2, M * Math.pow(q, .4)), f = min(1, (1 - t) * 5);
+      g.globalAlpha = f; const gr = g.createRadialGradient(cx, cy, 0, cx, cy, r); gr.addColorStop(0, '#fff3d6'); gr.addColorStop(.65, '#ffb27a'); gr.addColorStop(1, '#e8502f'); g.fillStyle = gr; g.beginPath(); g.arc(cx, cy, r, PI, 0); g.fill(); g.globalAlpha = 1;
+      g.save(); g.setLineDash([6, 6]); for (let i = 1; i <= 6; i++) { const z = i / 6; g.strokeStyle = z <= q ? '#ffffffcc' : '#ffffff44'; g.lineWidth = 2; g.beginPath(); g.arc(cx, cy, M * Math.pow(z, .4), PI, 0); g.stroke(); } g.restore(); p.seg(0, cy, W, cy, '#ffffffaa', 2.5);
+    }).draw();
+  };
+
   /* ===== 扉絵 ===== */
   S.heroSpring = (cv) => {          // 記録紙に描かれる、おもりの揺れ
     const p = new Plot(cv); let t = 0; const w = '#ffffff';
