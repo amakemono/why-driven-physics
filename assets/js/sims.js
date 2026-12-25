@@ -1155,6 +1155,68 @@
     }).draw();
   };
 
+  /* ===== 力学 第8章「非慣性系」 ===== */
+  /* 回る台の上の球。地面から見れば等速直線運動、台から見るとそれを逆に回したもの */
+  S.merry = (fig) => {
+    const { cvs, P, ctls, read } = build(fig, 2), R = 3; for (const q of cvs) q.style.height = '330px'; let t = 0, still = false;
+    const W = slider(ctls, '台の回る速さ（正は左回り）', -1.2, 1.2, .1, .6, (q) => fx(q, 1) + ' rad/s', () => go()), v = slider(ctls, '転がす速さ', 1, 6, .5, 2, (q) => fx(q, 1) + ' m/s', () => { still = false; mark(); go(); });
+    const bs = buttons(ctls, [['中心から転がす', () => { still = false; mark(); go(); }], ['地面に対して止まった球', () => { still = true; mark(); go(); }]]), mark = () => bs.forEach((b, i) => b.setAttribute('aria-pressed', !!i === still)); buttons(ctls, [['もう一度', () => go(), 'main']]);
+    const pos = (q) => still ? [0, 2] : [0, v.v * q], T = () => still ? (W.v ? 2 * PI / abs(W.v) : 6) : R / v.v, rot = ([x, y], q) => [x * cos(q) - y * sin(q), x * sin(q) + y * cos(q)], tb = (q) => rot(pos(q), -W.v * q), go = () => { t = 0; info(); L?.set(true); };
+    const info = () => { const p = tb(t), r = Math.hypot(...p), u = still ? 0 : v.v, vr = tb2(t), s = Math.hypot(...vr); read.innerHTML = `時刻 <b>${fx(t)} 秒</b>　台の上での速さ <b>${fx(s)} m/s</b>　1 kgあたり：遠心力 <b>${fx(r * W.v ** 2)} N</b>、コリオリ力 <b>${fx(2 * abs(W.v) * s)} N</b>` + (!still && t >= T() ? `　縁に着いた。友だちとのずれ <b>${fx(abs(W.v) * T() * 180 / PI, 0)}°</b>` : ''); };
+    const tb2 = (q) => { const p = pos(q), w = [0, still ? 0 : v.v], u = [w[0] + W.v * p[1], w[1] - W.v * p[0]]; return rot(u, -W.v * q); };
+    const disc = (a, q, name) => { const g = a.g, cx = a.w / 2, cy = a.h / 2 + 10, k = max(1, min(a.w, a.h - 24) / 2 - 12) / 3.15; g.fillStyle = C.soft; g.beginPath(); g.arc(cx, cy, R * k, 0, 7); g.fill(); g.strokeStyle = C.rule; g.lineWidth = 1.5; for (let i = 0; i < 6; i++) { const w = q + i * PI / 3 + PI / 2; a.seg(cx, cy, cx + R * k * cos(w), cy - R * k * sin(w), i ? C.rule : C.volt, i ? 1 : 1.6); } a.dot(cx + R * k * cos(q + PI / 2), cy - R * k * sin(q + PI / 2), 8, C.volt); a.text(name, 6, 5, C.ink, 'left', 'top', '700'); return { X: (p) => cx + p[0] * k, Y: (p) => cy - p[1] * k, k }; };
+    const trail = (a, o, f) => { const g = a.g; g.strokeStyle = C.x; g.lineWidth = 2.6; g.beginPath(); for (let i = 0; i <= 90; i++) { const p = f(t * i / 90); g[i ? 'lineTo' : 'moveTo'](o.X(p), o.Y(p)); } g.stroke(); };
+    const frame = (dt) => {
+      if (dt) { t = min(T(), t + dt * (still ? 1.2 : .6)); info(); if (t >= T()) { L.set(false); return; } }
+      const a = P[0].begin(), o = disc(a, W.v * t, '地面から見る'), p = pos(t); trail(a, o, pos); if (!still) a.arrow(o.X(p), o.Y(p), o.X(p), o.Y(p) - 14 - v.v * 7, C.v, 3); a.dot(o.X(p), o.Y(p), 8, C.x);
+      const b = P[1].begin(), z = disc(b, 0, '台の上から見る'), q = tb(t), u = tb2(t), s = Math.hypot(...u) || 1, r = Math.hypot(...q); trail(b, z, tb); const x = z.X(q), y = z.Y(q), A = (d, l, c) => { if (l > 9) b.arrow(x, y, x + d[0] * l, y - d[1] * l, c, 3); }; A([u[0] / s, u[1] / s], 14 + s * 7, C.v); if (r > .05) A([q[0] / r, q[1] / r], r * W.v ** 2 * 15, C.volt); const sg = Math.sign(W.v); A([u[1] / s * sg, -u[0] / s * sg], 2 * abs(W.v) * s * 15, C.a); b.dot(x, y, 8, C.x);
+      b.text('速度', 6, b.h - 6, C.v, 'left', 'bottom', '700'); b.text('コリオリ力', 40, b.h - 6, C.a, 'left', 'bottom', '700'); b.text('遠心力', 112, b.h - 6, C.volt, 'left', 'bottom', '700');
+    };
+    let L; mark(); go(); t = calm ? T() : 0; L = loop(cvs[0], frame); info();
+  };
+
+  /* 低気圧に吹きこむ空気。中心へ押す力＋コリオリ力＋摩擦 */
+  TB.air = (s, f, dt, c = .55) => { const [x, y, u, w] = s, r = Math.hypot(x, y), p = .5 / (r * r + .06), g = (z) => [z[2], z[3], -p * z[0] + f * z[3] - c * z[2], -p * z[1] - f * z[2] - c * z[3]], a = g(s), b = g(s.map((q, i) => q + a[i] * dt / 2)); return s.map((q, i) => q + b[i] * dt); };
+  S.cyclone = (fig) => {
+    const { cvs, P, ctls, read } = build(fig, 2), N = 26, RAD = PI / 180; for (const q of cvs) q.style.height = '350px'; let ps = [], prof = [];
+    const f = slider(ctls, '緯度（正は北）', -60, 60, 5, 35, (q) => q ? (q > 0 ? '北緯 ' : '南緯 ') + abs(q) + '°' : '赤道 0°', () => up()); buttons(ctls, [['赤道', () => { f.v = 0; up(); }], ['北緯35°', () => { f.v = 35; up(); }], ['南緯35°', () => { f.v = -35; up(); }]]); const [pb] = buttons(ctls, [['', (b) => L.toggle(b)]]);
+    const F = () => 2.6 * sin(f.v * RAD), born = (i, r = 1.15) => { const w = i * 2.39996; return { s: [r * cos(w), r * sin(w), 0, 0], tr: [] }; };
+    const up = () => { ps = Array.from({ length: N }, (_, i) => born(i, .35 + .8 * ((i * .618) % 1))); let s = [1.15, 0, 0, 0]; prof = []; for (let i = 0; i < 6000; i++) { s = TB.air(s, F(), .004); const r = Math.hypot(s[0], s[1]); if (r < .1) break; prof.push([r, -(s[0] * s[2] + s[1] * s[3]) / r, (s[0] * s[3] - s[1] * s[2]) / r]); } prof = prof.filter((q) => q[0] < 1); const m = prof.at(-1); for (let k = 0; k < 420; k++) step(.012);
+      read.innerHTML = f.v ? `空気は進む向きの<b>${f.v > 0 ? '右' : '左'}</b>へ曲げられ、渦は<b>${f.v > 0 ? '左回り' : '右回り'}</b>になる　コリオリパラメータ <b>${fx(2 * 7.292 * sin(f.v * RAD), 1)}×10⁻⁵ /s</b>` : 'コリオリ力がはたらかないので、空気はまっすぐ中心へ吹きこむ'; L?.draw(); };
+    const step = (dt) => { ps.forEach((q, i) => { q.s = TB.air(q.s, F(), dt); const e = q.tr.at(-1); if (!e || Math.hypot(e[0] - q.s[0], e[1] - q.s[1]) > .014) q.tr.push([q.s[0], q.s[1]]); if (q.tr.length > 42) q.tr.shift(); if (Math.hypot(q.s[0], q.s[1]) < .1) ps[i] = born(i + Math.floor(Math.random() * 90)); }); };
+    const frame = (dt) => {
+      if (dt) for (let i = 0; i < 2; i++) step(dt * .4);
+      const a = P[0].begin(), g = a.g, cx = a.w / 2, cy = a.h / 2, k = max(1, min(a.w, a.h) / 2 - 6) / 1.15; for (const r of [.3, .55, .8, 1.05]) { g.strokeStyle = C.rule; g.lineWidth = 1; g.beginPath(); g.arc(cx, cy, r * k, 0, 7); g.stroke(); }
+      for (const q of ps) { g.lineWidth = 2; for (let j = 1; j < q.tr.length; j++) { g.globalAlpha = j / q.tr.length * .6; g.strokeStyle = C.x; g.beginPath(); g.moveTo(cx + q.tr[j - 1][0] * k, cy - q.tr[j - 1][1] * k); g.lineTo(cx + q.tr[j][0] * k, cy - q.tr[j][1] * k); g.stroke(); } g.globalAlpha = 1; a.dot(cx + q.s[0] * k, cy - q.s[1] * k, 3.6, C.x); }
+      a.text('低', cx, cy, C.shu, 'center', 'middle', '700'); a.text('気圧の等しい線', 6, 5, C.ink2, 'left', 'top');
+      const b = P[1].begin(); b.view(20, 28, b.w - 34, b.h - 76, [0, 1.05], [-1.2, 1.2]); b.axes({ xt: [], yt: [0], yf: () => '0', xl: '中心からの距離 →' }); b.path(prof.map((q) => [q[0], q[1]]), C.ink2, 2.2, [6, 5]); b.path(prof.map((q) => [q[0], q[2]]), C.v, 2.8); b.text('回る速さ（正は左回り）', b.vx, 4, C.v, 'left', 'top', '700'); b.text('中心へ向かう速さ（破線）', b.vx + b.vw, b.vy + b.vh - 6, C.ink2, 'right', 'bottom');
+    };
+    let L; up(); L = loop(cvs[0], frame); pb.textContent = L.label();
+  };
+
+  /* フーコーの振り子（真上から）。振れる面が、毎時 15°×sin(緯度) だけ右へ回る */
+  S.foucault = (fig) => {
+    const { cvs, P, ctls, read } = build(fig, 2), RAD = PI / 180, w = 2 * PI * 1.1; for (const q of cvs) q.style.height = '340px'; let t = 0;
+    const f = slider(ctls, '緯度（正は北）', -90, 90, 5, 90, (q) => q ? (q > 0 ? '北緯 ' : '南緯 ') + abs(q) + '°' : '赤道 0°', () => { t = 0; info(); L.draw(); }), [, , , pb] = buttons(ctls, [['北極', () => { f.v = 90; t = 0; info(); L.draw(); }], ['東京', () => { f.v = 35; t = 0; info(); L.draw(); }], ['赤道', () => { f.v = 0; t = 0; info(); L.draw(); }], ['', (b) => L.toggle(b)]]);
+    const O = () => 2 * PI / 23.934 * sin(f.v * RAD), at = (q) => { const c = cos(w * q), z = PI / 2 - O() * q; return [c * cos(z), c * sin(z)]; }, info = () => { read.innerHTML = `経過 <b>${fx(t, 1)} 時間</b>　振れる向きが回った角度 <b>${fx(abs(O()) * t / RAD, 0)}°</b>（${f.v > 0 ? '右回り' : f.v < 0 ? '左回り' : '回らない'}）　一周にかかる時間 <b>${f.v ? fx(23.934 / abs(sin(f.v * RAD)), 1) + ' 時間' : 'いつまでも一周しない'}</b>`; };
+    const frame = (dt) => {
+      t += dt * .8; if (t > 48) t = 0; info(); const a = P[0].begin(), g = a.g, cx = a.w / 2, cy = a.h / 2, R = max(1, min(a.w, a.h) / 2 - 22); g.fillStyle = C.soft; g.beginPath(); g.arc(cx, cy, R + 6, 0, 7); g.fill();
+      for (let i = 0; i < 24; i++) { const z = i * PI / 12, l = i % 6 ? 6 : 13; a.seg(cx + (R + 6) * cos(z), cy - (R + 6) * sin(z), cx + (R + 6 - l) * cos(z), cy - (R + 6 - l) * sin(z), C.ink2, i % 6 ? 1 : 2); } a.text('北', cx, 1, C.ink2, 'center', 'top');
+      const n = min(1400, Math.ceil(t * 60)); g.strokeStyle = C.x; g.lineWidth = 1.3; for (let j = 0; j < 7; j++) { const t0 = max(0, t - 7 + j), t1 = t - 6 + j; if (t1 <= 0) continue; g.globalAlpha = .12 + j * .1; g.beginPath(); for (let i = 0; i <= 60; i++) { const [x, y] = at(t0 + (t1 - t0) * i / 60); g[i ? 'lineTo' : 'moveTo'](cx + x * R, cy - y * R); } g.stroke(); } g.globalAlpha = 1;
+      const z = PI / 2 - O() * t; g.save(); g.setLineDash([5, 5]); a.seg(cx - R * cos(z), cy + R * sin(z), cx + R * cos(z), cy - R * sin(z), C.shu, 1.6); g.restore(); const [x, y] = at(t); a.dot(cx + x * R, cy - y * R, 10, C.x);
+      const b = P[1].begin(); b.view(42, 28, b.w - 56, b.h - 76, [0, 90], [0, 150]); b.axes({ xt: [0, 30, 60, 90], yt: [0, 24, 48, 72, 96, 120, 144], xl: '緯度（度）' }); b.text('一周にかかる時間（時間）', b.vx - 34, 4, C.ink, 'left', 'top', '700'); b.fn((q) => 23.934 / sin(q * RAD), 8.5, 90, C.ink, 2.4); for (const [n, q] of [['パリ', 48.85], ['東京', 35.7]]) { const px = b.X(q), py = b.Y(23.934 / sin(q * RAD)); b.dot(px, py, 4.5, C.ink2); b.text(n, px + 6, py - 6, C.ink2, 'left', 'bottom'); } if (abs(f.v) > 9) b.dot(b.X(abs(f.v)), b.Y(23.934 / abs(sin(f.v * RAD))), 7, C.shu);
+    };
+    const L = loop(cvs[0], frame); pb.textContent = L.label(); info();
+  };
+  S.heroTyphoon = (cv) => {          // 左回りの渦（北半球）
+    const p = new Plot(cv); let t = 0; const ps = Array.from({ length: 700 }, (_, i) => ({ a: i % 3, u: ((i * .61803) % 1), j: ((i * .7548) % 1) - .5, k: ((i * .5698) % 1) - .5 }));
+    loop(cv, (dt) => {
+      t += dt; p.begin(); const { w: W, h: H, g } = p; if (!W) return; const cx = W * .5, cy = H * .5, S0 = H * .62;
+      for (const q of ps) { const u = (q.u + t * -.018 + 10) % 1, r = .1 + .95 * u, z = q.a * 2 * PI / 3 - 2.6 * Math.log(r) + t * .32 + q.j * .9 * (.5 + u), x = cx + S0 * (r + q.k * .1) * cos(z) * 1.25, y = cy - S0 * (r + q.k * .1) * sin(z); g.globalAlpha = .5 * (1 - u) + .1; g.fillStyle = '#ffffff'; g.beginPath(); g.arc(x, y, H * (.012 + .02 * u), 0, 7); g.fill(); }
+      g.globalAlpha = 1; g.fillStyle = '#20397a'; g.beginPath(); g.ellipse(cx, cy, H * .06, H * .05, 0, 0, 7); g.fill(); g.strokeStyle = '#ffffffaa'; g.lineWidth = 3; g.stroke();
+    }).draw();
+  };
+
   /* ===== 扉絵 ===== */
   S.heroSpring = (cv) => {          // 記録紙に描かれる、おもりの揺れ
     const p = new Plot(cv); let t = 0; const w = '#ffffff';
