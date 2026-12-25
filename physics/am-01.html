@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>束縛と一般化座標（解析力学 第1章）</title>
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+</head>
+<body data-vol="physics" data-ch="am-01">
+<div class="hero"><div class="in">
+  <div>
+    <p class="where"><a href="../outline.html#am">物理編 ・ 第2部 解析力学</a> ・ 第1章</p>
+    <h1>束縛と一般化座標</h1>
+    <p class="ask">支える力を知らないまま、動きを解けるか</p>
+    <p class="lead">運動方程式を立てるには、はたらく力をすべて書き出さなければならない。ところが、面や糸や継ぎ手が出す力は、動きがわかるまで決まらない。力を知るには動きが要り、動きを知るには力が要る。この堂々めぐりは、断ち切れるだろうか。鍵は、「動ける向き」だけに目を向けることにある。</p>
+  </div>
+  <canvas data-sim="heroJack" role="img" aria-label="ひし形のジャッキが、ねじで締められて高くのび、上の荷物を持ち上げては下ろす図"></canvas>
+</div></div>
+
+<div class="page">
+<nav class="toc"></nav>
+<main class="text">
+
+<section class="goals">
+  <div><h2>この章でできるようになること</h2>
+    <ul>
+      <li>質点の数と条件の数から、自由度を数えられる</li>
+      <li>糸や面の力が、なぜ計算から消えるのかを、仕事の考えで説明できる</li>
+      <li>仮想仕事の原理を使って、部品の間の力を知らないまま、つり合いを求められる</li>
+      <li>ダランベールの原理を使って、つながって動くものの加速度を求められる</li>
+      <li>自分で選んだ座標で、ラグランジュ方程式を立てられる</li>
+      <li>この方法が使えない束縛や力を見分けられる</li>
+    </ul></div>
+  <div><h2>先に知っておくこと</h2>
+    <ul>
+      <li>物理：<a data-ch="cm-03#s5">束縛力</a>、<a data-ch="cm-04"></a>（仕事とポテンシャル）、<a data-ch="cm-11"></a>（つり合い）</li>
+      <li>数学：<a data-ch="ca-04"></a>（<a data-m="partial">偏微分</a>）。読みながら必要な所だけ参照してもよい</li>
+    </ul></div>
+</section>
+
+<h2 id="s1" data-s="1 車を、片手で持ち上げる"><span class="n">1</span>車を、片手で持ち上げる</h2>
+
+<p>車のタイヤを替えるときは、ひし形の小さなジャッキを車の下に入れ、ハンドルを回す。すると、400 kgもの重さが、片手で上がっていく。腕の力が強くなったわけではない。それなら、ハンドルを回すのに要る力は、どうすればわかるだろうか。</p>
+
+<p><a data-ch="cm-02">運動の法則</a>の手順どおりに進めるなら、部品を一つずつ切り離し、はたらく力をすべて書き出す。4本の腕、4か所の継ぎ手、ねじ。継ぎ手では、腕どうしが押し合い、その強さも向きもわからない。知りたいのはハンドルの力だけなのに、知りたくもない力が、十個近く式に並ぶことになる。</p>
+
+<p>動いているものなら、もっと困る。曲がった針金に通した玉が滑り落ちるとき、針金が玉を押す力は、玉の速さと針金の曲がり方で、刻々と変わる。<a data-ch="cm-03#s5">いろいろな力と運動</a>で見たように、このような<a data-w="constraint">束縛力</a>は、動きが先にわかって初めて決まる。<strong>動きを知るには力が要り、力を知るには動きが要る。</strong></p>
+
+<fieldset class="quiz guess"><legend>予想してみよう　ジャッキのハンドルを回すのに要る力は、ジャッキがつぶれて低いときと、のびて高いときで、どちらが大きいだろうか。のせる重さは同じとする。</legend>
+  <div class="opts">
+    <button>低いとき<span class="fb">腕が寝ているので、持ち上げにくそうだ、という予想である。「持ち上げにくい」とは、ハンドルの1回転で上がる高さのことだろうか、力のことだろうか。</span></button>
+    <button>高いとき<span class="fb">高く持ち上げるほど大変になる、という予想である。重さは、高さで変わるだろうか。</span></button>
+    <button>同じ<span class="fb">のせている重さが同じなら、力も同じ、という予想である。1回転で上がる高さも、いつも同じだろうか。</span></button>
+  </div>
+</fieldset>
+
+<figure class="sim wide" data-sim="jack">
+  <figcaption><b>ジャッキを、少しだけ動かして比べる</b>荷物は400 kg。ねじは、ハンドルの1回転で左右の角を2 mm近づける。荷物を上下につまんでも、高さを変えられる。摩擦はないとする。</figcaption>
+  <ol class="try">
+    <li>ジャッキを低くつぶして「1回まわす」を押そう。荷物は何 mm上がるか。</li>
+    <li>高くのばして、もう一度「1回まわす」を押そう。上がる高さは、増えるか、減るか。</li>
+    <li>「上がる高さ」と「ねじの力」を記録して比べよう。二つの間に、どんな関係がありそうか。</li>
+  </ol>
+</figure>
+
+<p><strong>低いときほど、1回転で上がる高さが大きく、その分、要る力も大きい</strong>。そして、どの高さでも、「ねじの力×ねじが縮んだ長さ」と「重さ×上がった高さ」が等しくなっている。</p>
+
+<p>ねじが縮む長さはいつも2 mmなので、ねじの力は、上がる高さに比例する。</p>
+
+<p>継ぎ手の力は、一度も調べていない。少しだけ動かして、仕事を比べただけである。この考えを育てれば、動いているものにも使えるだろうか。この章では、次の問いを順に解いていく。</p>
+
+<ul class="asks">
+  <li><b>動きを言い表すのに、いくつの数が要るか</b><a href="#s2">第2節</a></li>
+  <li><b>継ぎ手や床の力は、なぜ計算から消えるのか</b><a href="#s3">第3節</a></li>
+  <li><b>動いているものにも、同じ方法が使えるか</b><a href="#s4">第4節</a></li>
+  <li><b>自分で選んだ座標で、いきなり運動方程式を書けるか</b><a href="#s5">第5節</a></li>
+  <li><b>この方法が使えないのは、どんなときか</b><a href="#s6">第6節</a></li>
+</ul>
+
+<h2 id="s2" data-s="2 動ける向きを数える"><span class="n">2</span>動ける向きを数える</h2>
+
+<p>ジャッキの部品は多いが、動き方は一通りしかない。高さを決めれば、腕の角度も、ねじの長さも、すべて決まる。動きを言い表すのに本当に必要な数は、いくつなのだろうか。</p>
+
+<p>平面の上を自由に動く質点が一つあれば、位置は \((\X{x},\X{y})\) の二つの数で決まる。それが、長さ \(l\) の棒で天井の一点につながれたとしよう。その点を原点とし、\(\X{y}\) を上向きにとると、いつも</p>
+
+\[\X{x^2}+\X{y^2}=l^2\]
+
+<p>が成り立つ。\(\X{x}\) と \(\X{y}\) は、もう勝手には選べない。条件が一つ加わるごとに、自由に選べる数は、一つ減る。</p>
+
+<div class="key" data-eq="degrees-freedom"><b>自由度</b>
+\[(\text{自由度})=(\text{座標の数})-(\text{独立な条件の数})\]
+座標の数は、質点が \(N\) 個なら、空間では \(3N\)、平面では \(2N\)。条件は、座標の間の等式で書けるものとする。</div>
+
+<p>自由に選べる数の個数を<a data-w="dof">自由度</a>という。振り子なら \(2-1=1\) である。\(\X{x}\) と \(\X{y}\) の二つを使い、条件の式をいつも気にするより、真下から測った角度 \(\X{\theta}\) を一つだけ使うほうがよい。\(\X{x}=l\sin\X{\theta}\)、\(\X{y}=-l\cos\X{\theta}\) とすれば、<strong>条件は、何もしなくても守られている</strong>。</p>
+
+<figure class="fig" data-fig="doublepend"><figcaption><b>二重振り子は、二つの角度で決まる</b>質点が二つで、座標は四つ。棒の長さの条件が二つあるので、自由度は2である。角度は、どちらも真下から測る。</figcaption>
+<!--fig-->
+<div class="stage">
+<svg viewBox="0 0 340 290" role="img" aria-label="天井からつるした二本の棒の先に質点があり、真下から測った角度θ1とθ2で形が決まる図" style="max-width:391px"><path class="k" d="M60 34L200 34" stroke-width="2.5"/><path class="g" d="M130 34L130 184" stroke-width="1.2" stroke-dasharray="5 4"/><path class="g" d="M179.3 126.7L179.3 244.7" stroke-width="1.2" stroke-dasharray="5 4"/><path class="k" d="M130 34L179.3 126.7" stroke-width="2.6"/><path class="k" d="M179.3 126.7L268.3 182.4" stroke-width="2.6"/><path class="x" d="M130 92L131.2 92L132.4 92L133.5 91.9L134.7 91.8L135.9 91.7L137.1 91.6L138.2 91.4L139.4 91.2L140.6 91L141.7 90.8L142.9 90.6L144 90.3L145.2 90L146.3 89.7L147.4 89.3L148.6 88.9L149.7 88.6L150.8 88.1L151.9 87.7L153 87.3L154.1 86.8L155.1 86.3L156.2 85.8L157.2 85.2" stroke-width="1.6"/><path class="x f" stroke="none" d="M159.1 84.4L150.6 92.5L147.4 85.1Z"/><path class="x" d="M179.3 176.7L181.4 176.7L183.5 176.5L185.6 176.3L187.7 176L189.8 175.6L191.8 175.1L193.8 174.5L195.8 173.9L197.8 173.1L199.8 172.3L201.7 171.4L203.5 170.4L205.4 169.4L207.1 168.2L208.9 167L210.5 165.7L212.2 164.4L213.7 163L215.2 161.5L216.6 159.9L218 158.3L219.3 156.7L220.5 155L221.7 153.2" stroke-width="1.6"/><path class="x f" stroke="none" d="M222.9 151.6L219.5 162.8L213.1 158Z"/><circle class="k f" cx="130" cy="34" r="4"/><circle class="x f" cx="179.3" cy="126.7" r="9"/><circle class="x f" cx="268.3" cy="182.4" r="9"/><text class="x" x="150" y="114"><tspan class="i">θ</tspan><tspan class="r sub" dy="4">1</tspan><tspan dy="-4">​</tspan></text><text class="x" x="213.3" y="194.7"><tspan class="i">θ</tspan><tspan class="r sub" dy="4">2</tspan><tspan dy="-4">​</tspan></text><text class="g" x="195.3" y="120.7" text-anchor="start"><tspan class="r">(</tspan><tspan class="i">x</tspan><tspan class="r sub" dy="4">1</tspan><tspan dy="-4">​</tspan><tspan class="r">, </tspan><tspan class="i">y</tspan><tspan class="r sub" dy="4">1</tspan><tspan dy="-4">​</tspan><tspan class="r">)</tspan></text><text class="g" x="264.3" y="208.4"><tspan class="r">(</tspan><tspan class="i">x</tspan><tspan class="r sub" dy="4">2</tspan><tspan dy="-4">​</tspan><tspan class="r">, </tspan><tspan class="i">y</tspan><tspan class="r sub" dy="4">2</tspan><tspan dy="-4">​</tspan><tspan class="r">)</tspan></text><text class="k" x="166.6" y="76.4" text-anchor="start"><tspan class="i">l</tspan><tspan class="r sub" dy="4">1</tspan><tspan dy="-4">​</tspan></text><text class="k" x="225.8" y="144.5" text-anchor="start"><tspan class="i">l</tspan><tspan class="r sub" dy="4">2</tspan><tspan dy="-4">​</tspan></text></svg>
+</div>
+<!--/fig--></figure>
+
+<p>このように、動ける向きの数だけ選んだ、条件に縛られない変数を<a data-w="gencoord">一般化座標</a>といい、\(\X{q_1},\X{q_2},\dots\) と書く。角度でも、長さでも、面積でもよい。もとの位置は、すべて一般化座標から計算できる。</p>
+
+<div class="scroll"><table style="min-width:480px">
+  <thead><tr><th>動くもの</th><th>自由度</th><th>一般化座標の選び方の例</th></tr></thead>
+  <tbody>
+    <tr><td>針金に通した玉</td><td>1</td><td>針金に沿って測った長さ</td></tr>
+    <tr><td>ジャッキ</td><td>1</td><td>腕の角度</td></tr>
+    <tr><td>二重振り子（平面）</td><td>2</td><td>二本の棒の角度</td></tr>
+    <tr><td>滑車の両端のおもり</td><td>1</td><td>片方のおもりが下がった長さ</td></tr>
+    <tr><td>空間の中の<a data-w="rigidbody">剛体</a></td><td>6</td><td>重心の位置三つと、向きを表す角度三つ</td></tr>
+  </tbody></table></div>
+
+<p>剛体は、無数の質点の集まりなのに、六つで足りる。質点どうしの距離が変わらない、という条件が、ほとんどの自由度を消しているのである。</p>
+
+<fieldset class="quiz"><legend>確認　長さの変わらない棒3本で、3個の質点を三角形につないだ。平面の上での自由度はいくつか。</legend>
+  <div class="opts">
+    <button>2<span class="fb">三角形が、向きを変えずに動くことしか数えていない。向きも変えられる。</span></button>
+    <button data-ok>3<span class="fb">座標が \(2\times3=6\)、条件が3。重心の位置二つと、向き一つと考えても、3になる。</span></button>
+    <button>6<span class="fb">棒がないときの数である。棒1本ごとに、長さが変わらないという条件が一つ加わる。</span></button>
+  </div>
+</fieldset>
+
+<h2 id="s3" data-s="3 わずかに動かして、仕事を比べる"><span class="n">3</span>わずかに動かして、仕事を比べる</h2>
+
+<p>ジャッキの図では、部品の間の力を調べなくても、重さとねじの力の間に、仕事の関係が成り立っていた。偶然だろうか。それとも、部品の間の力は、もともと計算から消えるようにできているのだろうか。</p>
+
+<h3>消える理由</h3>
+
+<p>針金に通した玉を考えよう。針金がなめらかなら、玉を押す力は、針金に垂直である。一方、玉が動けるのは、針金に沿った向きだけである。力と動きが垂直なら、<a data-w="work">仕事</a>は0になる。</p>
+
+<figure class="fig" data-fig="virtual"><figcaption><b>束縛力は、動ける向きには仕事をしない</b>玉は、針金に沿ってしか動けない。針金の力 \(\A{\boldsymbol N}\) は針金に垂直なので、わずかな動き \(\delta\X{\boldsymbol r}\) との間で仕事をしない。重力 \(m\boldsymbol g\) は、仕事をする。</figcaption>
+<!--fig-->
+<div class="stage">
+<svg viewBox="0 0 360 240" role="img" aria-label="曲がった針金に通した玉に、針金に垂直な束縛力と、真下への重力がはたらき、仮想変位は針金に沿う図" style="max-width:414px"><path class="g" d="M82 28.9L86.1 35.3L90.3 41.6L94.4 47.8L98.5 53.9L102.7 59.8L106.8 65.6L110.9 71.3L115.1 76.9L119.2 82.3L123.3 87.6L127.5 92.8L131.6 97.9L135.7 102.9L139.9 107.7L144 112.4L148.1 117L152.3 121.4L156.4 125.8L160.5 130L164.7 134.1L168.8 138L172.9 141.9L177.1 145.6L181.2 149.2L185.3 152.7L189.5 156L193.6 159.2L197.7 162.3L201.9 165.3L206 168.2L210.1 170.9L214.3 173.5L218.4 176L222.5 178.4L226.7 180.6L230.8 182.8L234.9 184.8L239.1 186.6L243.2 188.4L247.3 190L251.5 191.5L255.6 192.9L259.7 194.2L263.9 195.3L268 196.3L272.1 197.2L276.3 198L280.4 198.6L284.5 199.1L288.7 199.5L292.8 199.8L296.9 200L301.1 200L305.2 199.9L309.3 199.7L313.5 199.3L317.6 198.9L321.7 198.3L325.9 197.6L330 196.8" stroke-width="4"/><path class="x" d="M150 119L192.8 165.2" stroke-width="3"/><path class="x f" stroke="none" d="M200.3 173.3L189.4 168.4L196.2 162.1Z"/><path class="a" d="M150 119L202.1 70.8" stroke-width="3"/><path class="a f" stroke="none" d="M210.2 63.3L205.2 74.2L199 67.4Z"/><path class="k" d="M150 119L150 192" stroke-width="3"/><path class="k f" stroke="none" d="M150 203L145.4 192L154.6 192Z"/><path class="g" d="M157.5 127.1L165.5 119.6L158.1 111.5" stroke-width="1.2"/><circle class="x f" cx="150" cy="119" r="9"/><text class="x" x="208.3" y="169.3" text-anchor="start"><tspan class="i">δ</tspan><tspan class="b">r</tspan></text><text class="a" x="218.2" y="65.3" text-anchor="start"><tspan class="b">N</tspan>（針金の力）</text><text class="k" x="140" y="199" text-anchor="end"><tspan class="i">m</tspan><tspan class="b">g</tspan></text><text class="g" x="326" y="226" text-anchor="end">針金</text></svg>
+</div>
+<!--/fig--></figure>
+
+<p>曲がらない軽い棒でつながれた二つの質点でも、同じことが起こる。棒は、二つの質点を、同じ大きさで反対向きの力で、押すか引く。棒の長さは変わらないので、棒に沿った向きには、二つの質点は同じだけ動く。片方への仕事が正なら、もう片方への仕事は同じ大きさの負になり、足すと0になる。継ぎ手の力も、<a data-w="reaction">作用と反作用</a>の二つが同じ場所で同じだけ動くので、やはり消える。</p>
+
+<p>ここで考えている「わずかな動き」は、実際に起こる動きではない。時刻を止めたまま、条件を破らない範囲で、<strong>動かすとしたら</strong>、と考えた動きである。これを<a data-w="virtualwork">仮想変位</a>といい、実際の動き \(\dd\X{\boldsymbol r}\) と区別して、\(\delta\X{\boldsymbol r}\) と書く。</p>
+
+<h3>仮想仕事の原理</h3>
+
+<p>止まっているものでは、どの質点でも、力の合計が0である。\(i\) 番目の質点にはたらく力を、束縛力 \(\A{\boldsymbol R}_i\) と、それ以外の力 \(\A{\boldsymbol F}_i\)（重力や、外から加える力）に分けよう。</p>
+
+<div class="deriv" data-title="束縛力を、仕事の計算で消す">
+  <ol>
+    <li>\[\A{\boldsymbol F}_i+\A{\boldsymbol R}_i&=\boldsymbol0\]<p>質点ごとの、つり合いの式</p></li>
+    <li>\[\sum_i(\A{\boldsymbol F}_i+\A{\boldsymbol R}_i)\cdot\delta\X{\boldsymbol r}_i&=0\]<p>仮想変位との<a data-m="dot">内積</a>をとり、すべて足す</p></li>
+    <li>\[\sum_i\A{\boldsymbol F}_i\cdot\delta\X{\boldsymbol r}_i&=0\]<p>束縛力がする仕事は、合計で0</p></li>
+  </ol>
+</div>
+
+<p>逆も言える。止まっていたものが動き出すとき、質点は、受けた力の合計の向きに動く。だから、動き出す向きでは、力の仕事の合計が正になる。束縛力の分は0なので、それは \(\A{\boldsymbol F}_i\) の仕事である。どの向きに動かすと考えても0なら、動き出せる向きはない。</p>
+
+<div class="key" data-eq="virtual-work"><b>仮想仕事の原理</b>
+\[\sum_i\A{\boldsymbol F}_i\cdot\delta\X{\boldsymbol r}_i=0\]
+条件を破らない、どんな仮想変位についても成り立つなら、つり合っている。\(\A{\boldsymbol F}_i\) に、束縛力は含めない。束縛力の仮想仕事の合計が0であること（滑る面に摩擦がないことなど）が条件。</div>
+
+<aside class="mnote"><b>片側だけの条件</b><p>机の上の本は、持ち上げる向きには動ける。その向きでは、重力の仕事は負になるが、本はつり合っている。床のように、離れることのできる束縛では、「どの向きでも、仕事が0以下」がつり合いの条件になる。この章では、条件が等式で書ける束縛だけを考える。</p></aside>
+
+<p>足し合わせると情報が減りそうだが、心配はいらない。動ける向きの一つ一つについて成り立つので、式は、自由度の数だけ得られる。動けない向きの式だけが消えたのである。この<a data-w="virtualwork">仮想仕事</a>の原理は、てこや滑車の「力で得をすれば、距離で損をする」という古くからの知恵を、一つの式にしたものといえる。</p>
+
+<h3>ジャッキの答え</h3>
+
+<p>腕の長さを \(a\)、水平からの角度を \(\X{\theta}\) とする。高さは \(\X{y}=2a\sin\X{\theta}\)、左右の角の間隔は \(\X{x}=2a\cos\X{\theta}\) である。ねじは、二つの角を力 \(\A{F}\) で引き寄せる。</p>
+
+<p>ねじを回さなければ、左右の間隔は変わらず、ジャッキは少しも動けない。つまり、このままでは、ねじの力も束縛力の仲間である。そこで、<strong>ねじを取り外し、代わりに、同じ力 \(\A{F}\) で両側の角を引いている</strong>と考える。すると、角度を動かせるようになり、\(\A{F}\) が式に残る。知りたい力だけを、束縛から外して残すのである。</p>
+
+<figure class="fig" data-fig="jackgeom"><figcaption><b>ジャッキの寸法と力</b>ねじは、左右の角を内側へ引く。荷物の重さ \(W\) は、上の角を下へ押す。角度を少し増やすと、上の角は上がり、左右の角は近づく。</figcaption>
+<!--fig-->
+<div class="stage">
+<svg viewBox="0 0 360 258" role="img" aria-label="ひし形のジャッキ。腕の長さa、水平からの角度θ、左右の角を引くねじの力F、上の角を押す重さW" style="max-width:414px"><path class="g" d="M60 217.8L300 217.8" stroke-width="2"/><path class="g" d="M89.4 146L270.6 146" stroke-width="1.4" stroke-dasharray="5 4"/><path class="k" d="M180 80.2L270.6 146L180 211.8L89.4 146Z" stroke-width="4"/><path class="k" d="M180 22.2L180 63.2" stroke-width="3"/><path class="k f" stroke="none" d="M180 74.2L175.4 63.2L184.6 63.2Z"/><path class="a" d="M270.6 146L227.6 146" stroke-width="3.2"/><path class="a f" stroke="none" d="M216.6 146L227.6 141.4L227.6 150.6Z"/><path class="a" d="M89.4 146L132.4 146" stroke-width="3.2"/><path class="a f" stroke="none" d="M143.4 146L132.4 150.6L132.4 141.4Z"/><path class="x" d="M119.4 146L119.4 146.8L119.3 147.6L119.3 148.4L119.2 149.1L119.1 149.9L119 150.7L118.9 151.5L118.7 152.2L118.6 153L118.4 153.8L118.2 154.5L117.9 155.3L117.7 156L117.4 156.8L117.1 157.5L116.8 158.2L116.5 158.9L116.1 159.6L115.8 160.3L115.4 161L115 161.7L114.6 162.3L114.1 163L113.7 163.6" stroke-width="1.6"/><path class="g" d="M330 146L330 91.2" stroke-width="1.2"/><path class="g f" stroke="none" d="M330 80.2L334.6 91.2L325.4 91.2Z"/><path class="g" d="M330 146L330 200.8" stroke-width="1.2"/><path class="g f" stroke="none" d="M330 211.8L325.4 200.8L334.6 200.8Z"/><path class="g" d="M188 80.2L336 80.2" stroke-width="1" stroke-dasharray="3 3"/><path class="g" d="M180 230L100.4 230" stroke-width="1.2"/><path class="g f" stroke="none" d="M89.4 230L100.4 225.4L100.4 234.6Z"/><path class="g" d="M180 230L259.6 230" stroke-width="1.2"/><path class="g f" stroke="none" d="M270.6 230L259.6 234.6L259.6 225.4Z"/><circle class="k f" cx="180" cy="80.2" r="5"/><circle class="k f" cx="180" cy="211.8" r="5"/><circle class="k f" cx="89.4" cy="146" r="5"/><circle class="k f" cx="270.6" cy="146" r="5"/><text class="k" x="190" y="42.2" text-anchor="start"><tspan class="i">W</tspan></text><text class="a" x="210.6" y="137" text-anchor="end"><tspan class="i">F</tspan></text><text class="a" x="149.4" y="137" text-anchor="start"><tspan class="i">F</tspan></text><text class="x" x="129.4" y="165"><tspan class="i">θ</tspan></text><text class="k" x="234.3" y="107.1" text-anchor="start"><tspan class="i">a</tspan></text><text class="x" x="322" y="151" text-anchor="end"><tspan class="i">y</tspan></text><text class="x" x="180" y="250"><tspan class="i">x</tspan></text></svg>
+</div>
+<!--/fig--></figure>
+
+<div class="deriv" data-title="角度を、わずかに変えてみる">
+  <ol>
+    <li>\[\delta\X{y}&=2a\cos\X{\theta}\,\delta\X{\theta}\]<p><a data-m="derivative">微分</a>と同じ計算をする</p></li>
+    <li>\[\delta\X{x}&=-2a\sin\X{\theta}\,\delta\X{\theta}\]<p>負なので、縮む</p></li>
+  </ol>
+  <p> 重力は \(-W\delta\X{y}\)、ねじの力は、縮む向きに引くので \(-\A{F}\delta\X{x}\) の仕事をする。</p>
+  <ol>
+    <li>\[-W\cdot2a\cos\X{\theta}\,\delta\X{\theta}+\A{F}\cdot2a\sin\X{\theta}\,\delta\X{\theta}&=0\]<p>仮想仕事の合計が0</p></li>
+    <li>\[\A{F}&=\frac{W}{\tan\X{\theta}}\]<p>\(\delta\X{\theta}\) は0でないので、割ってよい</p></li>
+  </ol>
+</div>
+
+<p>低いとき（\(\X{\theta}\) が小さいとき）ほど、力は大きい。\(45^\circ\) なら \(\A{F}=W\) で、約3900 Nになる。それでも片手で回せるのは、ねじのおかげである。長さ20 cmのハンドルを1回まわすと、手は \(2\pi\times20\simeq126\) cm動き、ねじは2 mmだけ縮む。仕事が等しいので、手の力は \(3900\times2/1260\simeq6.2\) Nである。摩擦がなければ、水を640 g持つほどの力で足りる。</p>
+
+<div class="box"><span class="kind">よくある疑問</span>
+<h3>動いていないものを、動かして考えてよいのか</h3>
+<p>仮想変位は、実際に動かす操作ではなく、「この向きに動けるか」と「その向きに力がはたらいているか」を、一度に調べるための問いかけである。動ける向きのどれかで仕事が正になるなら、止まったものは、その向きに動き出してしまう。どの向きに問いかけても0と返ってくることが、つり合っているという意味なのである。</p></div>
+
+<h2 id="s4" data-s="4 動いているものを、つり合いとみなす"><span class="n">4</span>動いているものを、つり合いとみなす</h2>
+
+<p>動いているものでは、力の合計は0ではない。それでも、\(\A{\boldsymbol F}=m\A{\boldsymbol a}\) の右辺を左辺に移せば、「合計が0」の形にはなる。それなら、前の節の方法が、そのまま使えるのではないか。</p>
+
+<div class="deriv" data-title="運動方程式を、つり合いの形に書く">
+  <ol>
+    <li>\[\A{\boldsymbol F}_i+\A{\boldsymbol R}_i&=m_i\A{\boldsymbol a}_i\]</li>
+    <li>\[\A{\boldsymbol F}_i+\A{\boldsymbol R}_i-m_i\A{\boldsymbol a}_i&=\boldsymbol0\]<p>\(-m_i\boldsymbol a_i\) を、力の一つのように扱う</p></li>
+    <li>\[\sum_i(\A{\boldsymbol F}_i-m_i\A{\boldsymbol a}_i)\cdot\delta\X{\boldsymbol r}_i&=0\]<p>内積をとって足すと、束縛力は前と同じ理由で消える</p></li>
+  </ol>
+</div>
+
+<div class="key" data-eq="dalembert-principle"><b>ダランベールの原理</b>
+\[\sum_i(\A{\boldsymbol F}_i-m_i\A{\boldsymbol a}_i)\cdot\delta\X{\boldsymbol r}_i=0\]
+\(\A{\boldsymbol F}_i\) に、束縛力は含めない。加速度は、慣性系で測る。</div>
+
+<p><a data-w="dalembert">ダランベールの原理</a>は、運動方程式を移項しただけに見える。しかし、束縛力が消えているところが違う。\(-m\A{\boldsymbol a}\) は、物と一緒に動く人が感じる<a data-w="inertialforce">慣性力</a>にあたる。</p>
+
+<div class="box hist"><span class="kind">歴史</span>
+<h3>図のない力学の本</h3>
+<p>この考えの元は、フランスのダランベールが1743年に出した本にある。それを磨き上げたのがラグランジュで、1788年の『解析力学』の序文には、「この本には、図が一つもない」と誇らしげに書いた。力の矢印を描かなくても、計算の手順だけで力学の問題が解けるようになったからである。この部の名前も、この本に由来する。</p></div>
+
+<h3>動滑車で試す</h3>
+
+<p>天井に一端を留めた糸が、動く滑車を通って上へ戻り、天井の滑車を越えて、端のおもり \(m\) につながっている。動く滑車には、おもり \(M\) がつるされている。滑車と糸は軽く、摩擦もないとする。</p>
+
+<fieldset class="quiz guess"><legend>予想してみよう　\(m\) と \(M\) がちょうど同じ1 kgのとき、放すとどうなるだろうか。</legend>
+  <div class="opts">
+    <button>つり合って、動かない<span class="fb">同じ重さだから、という予想である。\(m\) が10 cm下がると、\(M\) は何 cm上がるだろうか。</span></button>
+    <button>\(m\) が下がり、\(M\) が上がる<span class="fb">動滑車は力を2倍にする、と覚えている人の予想である。どれだけの加速度になるだろうか。</span></button>
+    <button>\(M\) が下がり、\(m\) が上がる<span class="fb">\(M\) には滑車もついていて重そうだ、という予想である。ここでは、滑車の重さは無視している。</span></button>
+  </div>
+</fieldset>
+
+<figure class="sim wide" data-sim="pulleys">
+  <figcaption><b>動く滑車と、二つのおもり</b>質量を変えて、放す。糸の張力は、どこにも表示されない。</figcaption>
+  <ol class="try">
+    <li>どちらも1 kgのまま、放してみよう。予想は合っていたか。</li>
+    <li>つり合わせるには、\(M\) を \(m\) の何倍にすればよいか。</li>
+    <li>\(m\) と \(M\) を、どちらも2倍にすると、加速度は変わるか。</li>
+  </ol>
+</figure>
+
+<p>\(M\) をつるす糸は2本なので、\(m\) が \(\X{x}\) だけ下がると、\(M\) は \(\X{x}/2\) だけ上がる。自由度は1である。</p>
+
+<div class="deriv" data-title="張力を書かずに、加速度を求める">
+  <ol>
+    <li>\[\delta\X{x}\ (\text{下へ}),&\qquad\tfrac12\delta\X{x}\ (\text{上へ})\]<p>\(m\) と \(M\) の仮想変位</p></li>
+    <li>\[(mg-m\A{\ddot x})\,\delta\X{x}-\left(Mg+\tfrac12M\A{\ddot x}\right)\tfrac12\delta\X{x}&=0\]<p>ダランベールの原理。\(M\) は上へ動くので、重力の仕事は負</p></li>
+    <li>\[\left(m+\tfrac14M\right)\A{\ddot x}&=\left(m-\tfrac12M\right)g\]<p>\(\delta\X{x}\) で割り、整理する</p></li>
+  </ol>
+</div>
+
+<p>\(m=M=1\) kgなら、\(\A{\ddot x}=0.5g/1.25=0.4g\)、およそ3.9 m/s²で \(m\) が下がる。つり合うのは \(M=2m\) のときである。両方の質量を2倍にしても、左辺と右辺が2倍になるだけなので、加速度は変わらない。</p>
+
+<p>左辺の \(M\) に、\(1/4\) がかかっていることに注意しよう。重さの係数は \(1/2\) だった。動く距離が半分で、加速度も半分なので、2回分が効いて \(1/4\) になる。次の節で、この \(1/4\) がどこから来たのかが、はっきりする。</p>
+
+<h2 id="s5" data-s="5 自分で選んだ座標で、書いてしまう"><span class="n">5</span>自分で選んだ座標で、書いてしまう</h2>
+
+<p>ダランベールの原理は便利だが、加速度 \(\A{\boldsymbol a}_i\) を、いちいち選んだ座標で書き直さなければならない。角度を使うと、<a data-ch="cm-01#s6">極座標の加速度</a>のような長い式になる。座標を選んだら、<strong>加速度を計算せずに、すぐ運動方程式を書ける</strong>方法はないだろうか。</p>
+
+<p>動滑車の \(m+\frac14M\) に、手がかりがある。運動エネルギーを \(\X{x}\) で書くと、</p>
+
+\[T=\frac12m\V{\dot x^2}+\frac12M\left(\frac{\V{\dot x}}2\right)^2=\frac12\left(m+\frac14M\right)\V{\dot x^2}\]
+
+<p>となり、同じ \(m+\frac14M\) が現れる。慣性の項は、運動エネルギーから作れるのではないか。</p>
+
+<h3>慣性の項を、運動エネルギーから作る</h3>
+
+<p>質点が一つで、位置が一つの座標 \(\X{q}\) で決まる場合を考える。仮想変位は \(\delta\X{\boldsymbol r}=\dfrac{\partial\X{\boldsymbol r}}{\partial\X{q}}\delta\X{q}\) となる（時刻を止めて考えるので、\(t\) の変化の項はない）。だから、書き直したいのは、\(m\A{\boldsymbol a}\cdot\dfrac{\partial\X{\boldsymbol r}}{\partial\X{q}}\) という量である。準備として、二つの関係を確かめておく。速度は、<a data-m="multichain">多変数の連鎖律</a>から</p>
+
+\[\V{\boldsymbol v}=\frac{\partial\X{\boldsymbol r}}{\partial\X{q}}\V{\dot q}+\frac{\partial\X{\boldsymbol r}}{\partial t}\]
+
+<p>となる。\(\X{\boldsymbol r}\) が \(\V{\dot q}\) を含まないことに注意して、この式を \(\V{\dot q}\) や \(\X{q}\) で偏微分すると、</p>
+
+<div class="deriv" data-title="準備の二つの関係">
+  <ol>
+    <li>\[\frac{\partial\V{\boldsymbol v}}{\partial\V{\dot q}}&=\frac{\partial\X{\boldsymbol r}}{\partial\X{q}}\]<p>\(\V{\dot q}\) の係数を読むだけ。\(\X{q}\) と \(\V{\dot q}\) は、別々の変数とみなす</p></li>
+    <li>\[\frac{\partial\V{\boldsymbol v}}{\partial\X{q}}&=\frac{\partial^2\X{\boldsymbol r}}{\partial\X{q^2}}\V{\dot q}+\frac{\partial^2\X{\boldsymbol r}}{\partial\X{q}\,\partial t}\]<p>\(\V{\dot q}\) は止めたまま、\(\X{q}\) で偏微分する。偏微分の順番は、入れかえてよい</p></li>
+    <li>\[&=\dv{}{t}\frac{\partial\X{\boldsymbol r}}{\partial\X{q}}\]<p>\(\partial\X{\boldsymbol r}/\partial\X{q}\) も \(\X{q}\) と \(t\) の関数なので、これを連鎖律で時間微分したものと同じ</p></li>
+  </ol>
+</div>
+
+<p>これを使うと、加速度を含む量が、運動エネルギー \(T=\frac12m\V{\boldsymbol v}\cdot\V{\boldsymbol v}\) の微分だけで書ける。</p>
+
+<div class="deriv" data-title="加速度を、運動エネルギーに置きかえる">
+  <ol>
+    <li>\[m\A{\boldsymbol a}\cdot\frac{\partial\X{\boldsymbol r}}{\partial\X{q}}&=\dv{}{t}\left(m\V{\boldsymbol v}\cdot\frac{\partial\X{\boldsymbol r}}{\partial\X{q}}\right)-m\V{\boldsymbol v}\cdot\dv{}{t}\frac{\partial\X{\boldsymbol r}}{\partial\X{q}}\]<p><a data-m="product">積の微分</a>を逆に使う</p></li>
+    <li>\[&=\dv{}{t}\left(m\V{\boldsymbol v}\cdot\frac{\partial\V{\boldsymbol v}}{\partial\V{\dot q}}\right)-m\V{\boldsymbol v}\cdot\frac{\partial\V{\boldsymbol v}}{\partial\X{q}}\]<p>準備の二つの関係を入れる</p></li>
+    <li>\[&=\dv{}{t}\frac{\partial T}{\partial\V{\dot q}}-\frac{\partial T}{\partial\X{q}}\]<p>\(\frac12m\V{\boldsymbol v}\cdot\V{\boldsymbol v}\) の微分になっている</p></li>
+  </ol>
+</div>
+
+<p>一方、力の側は \(\A{\boldsymbol F}\cdot\dfrac{\partial\X{\boldsymbol r}}{\partial\X{q}}\) である。これを<a data-w="genforce">一般化力</a>といい、\(\A{Q}\) と書く。二つを、ダランベールの原理に入れよう。</p>
+
+<div class="deriv" data-title="一つの座標の運動方程式">
+  <ol>
+    <li>\[\left(\A{Q}-m\A{\boldsymbol a}\cdot\frac{\partial\X{\boldsymbol r}}{\partial\X{q}}\right)\delta\X{q}&=0\]<p>ダランベールの原理</p></li>
+    <li>\[\dv{}{t}\frac{\partial T}{\partial\V{\dot q}}-\frac{\partial T}{\partial\X{q}}&=\A{Q}\]<p>\(\delta\X{q}\) は勝手に選べるので、かっこの中が0</p></li>
+    <li>\[&=-\nabla U\cdot\frac{\partial\X{\boldsymbol r}}{\partial\X{q}}\]<p>力がポテンシャル \(U\) から決まるとき。\(\A{\boldsymbol F}=-\nabla U\)（<a data-m="grad">勾配</a>）</p></li>
+    <li>\[&=-\frac{\partial U}{\partial\X{q}}\]<p><a data-m="multichain">連鎖律</a>を逆に読む</p></li>
+  </ol>
+</div>
+
+<p>\(U\) は、速度を含まない。だから \(L=T-U\) とおけば、\(T\) と \(U\) を一つにまとめられる。質点や座標がいくつあっても、計算は同じである。式は、座標の数だけできる。</p>
+
+<div class="anat" data-eq="lagrange-equation"><b>ラグランジュ方程式</b>
+  <div class="big">\(\T{p}{\dv{}{t}\frac{\partial L}{\partial\V{\dot q_j}}}-\T{f}{\frac{\partial L}{\partial\X{q_j}}}=0,\qquad\T{l}{L=T-U}\)</div>
+  <ul>
+    <li><button data-t="p"><b>動きの勢いが変わる速さ</b>ふつうの座標なら、\(\partial L/\partial\V{\dot x}=m\V{\dot x}\) で、運動量になる</button></li>
+    <li><button data-t="f"><b>力にあたるもの</b>ふつうの座標なら、\(-\partial U/\partial\X{x}\) で、力になる</button></li>
+    <li><button data-t="l"><b>ラグランジアン</b>運動エネルギーと位置エネルギーの「差」。和ではない</button></li>
+  </ul>
+</div>
+
+<p>\(L\) を<a data-w="lagrangian">ラグランジアン</a>、この式を<a data-w="lagrangeeq">ラグランジュ方程式</a>という。使える条件は、束縛力の仮想仕事が0であること、残りの力が \(U\) から決まること、座標を互いに独立に動かせることの三つである。</p>
+
+<h3>使ってみる</h3>
+
+<p>動滑車では、\(U=-mg\X{x}+\frac12Mg\X{x}\) なので、</p>
+
+<div class="deriv" data-title="動滑車を、もう一度">
+  <ol>
+    <li>\[L&=\frac12\left(m+\frac14M\right)\V{\dot x^2}+\left(m-\frac12M\right)g\X{x}\]</li>
+    <li>\[\left(m+\frac14M\right)\A{\ddot x}&=\left(m-\frac12M\right)g\]<p>\(\partial L/\partial\V{\dot x}\) を時間で微分し、\(\partial L/\partial\X{x}\) と等しいとおく</p></li>
+  </ol>
+</div>
+
+<p>前の節の式が、力の矢印を一本も描かずに出てきた。\(1/4\) は、速さが半分で、エネルギーが速さの2乗だから生じたのである。</p>
+
+<p>振り子でも試そう。棒の長さを \(l\)、角度を \(\X{\theta}\) とすると、速さは \(l\V{\dot \theta}\)、高さは \(-l\cos\X{\theta}\) である。</p>
+
+<div class="deriv" data-title="振り子の運動方程式">
+  <ol>
+    <li>\[L&=\frac12ml^2\V{\dot \theta^2}+mgl\cos\X{\theta}\]</li>
+    <li>\[\dv{}{t}\left(ml^2\V{\dot \theta}\right)&=-mgl\sin\X{\theta}\]<p>左辺は \(\partial L/\partial\V{\dot \theta}\) の時間微分、右辺は \(\partial L/\partial\X{\theta}\)</p></li>
+    <li data-eq="pendulum-equation">\[\A{\ddot \theta}&=-\frac gl\sin\X{\theta}\]</li>
+  </ol>
+</div>
+
+<p>\(ml^2\V{\dot \theta}\) は角運動量、\(-mgl\sin\X{\theta}\) は重力のトルクである。角度を座標に選んだら、「力＝質量×加速度」が、ひとりでに「<a data-ch="cm-05">トルク＝角運動量の変わる速さ</a>」に変わった。式の形は、どちらも<a data-eq="lagrange-equation"></a>のままである。</p>
+
+<p>この二つの例では、第2項の \(\partial T/\partial\X{q}\) が0だった。0にならない例として、平面を動く質点を、中心からの距離 \(\X{r}\) と方角 \(\X{\theta}\) で表してみる。\(T=\frac m2\left(\V{\dot r^2}+\X{r^2}\V{\dot \theta^2}\right)\) なので、\(\X{r}\) の方程式は</p>
+
+\[m\A{\ddot r}-m\X{r}\V{\dot \theta^2}=-\frac{\partial U}{\partial\X{r}}\]
+
+<p>となる。極座標の加速度に現れた \(-\X{r}\V{\dot \theta^2}\) が、\(\partial T/\partial\X{r}\) として、ひとりでに出てきた。</p>
+
+<fieldset class="quiz"><legend>確認　長さの座標 \(\X{x}\) の代わりに角度 \(\X{\theta}\) を使うと、\(\dfrac{\partial L}{\partial\V{\dot \theta}}\) の単位は、どうなるか。</legend>
+  <div class="opts">
+    <button>運動量と同じ、kg·m/s<span class="fb">\(\X{x}\) を使ったときの単位である。\(\V{\dot \theta}\) の単位は1/sで、m/sではない。</span></button>
+    <button data-ok>角運動量と同じ、kg·m²/s<span class="fb">\(L\) の単位Jを、1/sで割ると、J·s＝kg·m²/s になる。座標の選び方で、意味も単位も変わるが、方程式の形は変わらない。</span></button>
+    <button>力と同じ、N<span class="fb">力にあたるのは、\(\partial L/\partial\X{\theta}\) のほうである。これも、角度を使うと、トルクになる。</span></button>
+  </div>
+</fieldset>
+
+<h2 id="s6" data-s="6 使えるとき、使えないとき"><span class="n">6</span>使えるとき、使えないとき</h2>
+
+<p>これほど強力なら、いつでも使えるように思える。しかし、導くときに使った条件を外すと、式は成り立たなくなる。どこで気をつければよいだろうか。</p>
+
+<h3>摩擦や抵抗があるとき</h3>
+
+<p>動摩擦力は、動く向きと反対にはたらくので、仮想変位に対して仕事をする。消えてくれないし、\(U\) からも作れない。このときは、右辺に一般化力を残せばよい。</p>
+
+<div class="key" data-eq="generalized-force"><b>ポテンシャルで表せない力があるとき</b>
+\[\dv{}{t}\frac{\partial L}{\partial\V{\dot q_j}}-\frac{\partial L}{\partial\X{q_j}}=\A{Q_j},\qquad\A{Q_j}=\sum_i\A{\boldsymbol F}_i\cdot\frac{\partial\X{\boldsymbol r}_i}{\partial\X{q_j}}\]
+\(\A{Q_j}\) には、\(U\) に含めなかった力だけを入れる。</div>
+
+<p>たとえば、振り子のおもりに、速度に比例する抵抗 \(-cl\V{\dot \theta}\) がはたらくなら、\(\A{Q}=-cl\V{\dot \theta}\times l=-cl^2\V{\dot \theta}\) で、</p>
+
+\[ml^2\A{\ddot \theta}=-mgl\sin\X{\theta}-cl^2\V{\dot \theta}\]
+
+<p>となる。</p>
+
+<p>動摩擦力では、もうひと手間かかる。乾いた面の摩擦力は、垂直抗力に比例する。その垂直抗力は、消してしまった束縛力なので、別に求め直さなければならない。求め方は、<a data-ch="am-02#s6">次の章</a>で扱う。</p>
+
+<h3>束縛そのものが動くとき</h3>
+
+<p>エレベーターの床に置いた箱では、床が押す力は、実際には仕事をしている。箱は、床と一緒に上がるからである。しかし、仮想変位は、<strong>時刻を止めて</strong>考える。その瞬間の床の上で箱が動ける向きは、床に沿った向きだけなので、仮想仕事は、やはり0になる。\(\X{\boldsymbol r}\) の式に時刻 \(t\) が入っていてもよいように導いたのは、このためである。</p>
+
+<h3>座標を減らせない束縛</h3>
+
+<p>机の上で、硬貨を立てたまま、滑らせずに転がす。硬貨の状態は、触れている点の位置二つ、転がった角度、向きの四つの数で決まる。滑らないという条件は、触れている点の速度を、転がる速さと結びつける。</p>
+
+<p>ところが、この条件では、座標の数を減らせない。硬貨を転がして一回りさせ、同じ場所、同じ向きに戻してみよう。通った道の長さが硬貨の周のちょうど整数倍でないかぎり、模様の角度は、出発したときと違っている。道を変えれば、どんな角度にもできる。つまり、位置と向きを決めても、転がった角度は一つに決まらない。条件は、<strong>動ける向き</strong>を縛っているのに、<strong>行ける場所</strong>は縛っていないのである。</p>
+
+<p>座標の間の等式で書ける条件を<a data-w="holonomic">ホロノミック</a>な束縛という。座標の間の等式に直せない条件は、非ホロノミックな束縛という。硬貨の条件は、その例である。一直線に転がる円柱なら、転がった距離と角度が比例するので、ホロノミックになる。滑らずに転がるときの静止摩擦力は、触れている点が動かないので仕事をせず、束縛力として消える。車の縦列駐車ができるのは、車輪が横に滑らないという条件が、非ホロノミックだからである。真横へは一瞬も動けないのに、切り返せば真横の場所へ行ける。</p>
+
+<fieldset class="quiz"><legend>確認　次のうち、独立な座標を選んでラグランジュ方程式を立てる、この章の方法が、そのままでは使えないものはどれか。</legend>
+  <div class="opts">
+    <button>一定の速さで長さを縮めている振り子<span class="fb">糸の長さは、時刻の決まった関数である。\(\X{\boldsymbol r}\) に \(t\) が入るだけで、座標は角度一つでよい。</span></button>
+    <button>斜面を、滑らずに真下へ転がる円柱<span class="fb">転がった距離と角度が比例するので、座標は一つに減らせる。</span></button>
+    <button data-ok>氷の上で、刃の向きにしか進めないスケート靴<span class="fb">横へは滑れないが、向きを変えれば、どこへでも行ける。速度の条件を座標の条件に直せないので、非ホロノミックである。</span></button>
+  </div>
+</fieldset>
+
+<h2 id="s7" data-s="7 この先へ続く道"><span class="n">7</span>この先へ続く道</h2>
+
+<ol class="ladder">
+  <li><div class="w">座標を自由に選んで、難しい動きを解く<a data-ch="am-02">解析力学 第2章</a></div><div><p>回る輪の上の玉も、首を振るこまも、同じ手順で解ける。慣性力は、座標を選ぶだけで現れる。</p></div></li>
+  <li><div class="w">なぜ、和ではなく差なのか<a data-ch="am-03">解析力学 第3章</a></div><div><p>\(T-U\) という不思議な組み合わせに、時間を通して足し合わせると、意味が見えてくる。</p></div></li>
+  <li><div class="w">熱いものにも、同じ考えを使う<a data-ch="td-05">熱力学 第5章</a></div><div><p>「わずかに変えてみて、変わらなければつり合い」という考えは、温度や体積のつり合いにも使える。</p></div></li>
+  <li><div class="w">粒の代わりに、場を座標にする<a data-ch="qf-02">場の量子論 第2章</a></div><div><p>空間の各点の値を一般化座標とみなせば、電磁場も、同じ形の方程式に従う。</p></div></li>
+</ol>
+
+<h2 id="s8" data-s="8 まとめ"><span class="n">8</span>まとめ</h2>
+<div class="scroll"><table style="min-width:600px">
+  <thead><tr><th>何を表すか</th><th>式</th><th>本文</th><th>覚え方</th></tr></thead>
+  <tbody>
+    <tr><td>自由度</td><td>\((\text{座標の数})-(\text{独立な条件の数})\)</td><td><a data-eq="degrees-freedom"></a></td><td>自由に動かせる向きの数</td></tr>
+    <tr><td>仮想仕事の原理</td><td>\(\sum\A{\boldsymbol F}_i\cdot\delta\X{\boldsymbol r}_i=0\)</td><td><a data-eq="virtual-work"></a></td><td>動ける向きに問いかけて、仕事が0ならつり合い</td></tr>
+    <tr><td>ダランベールの原理</td><td>\(\sum(\A{\boldsymbol F}_i-m_i\A{\boldsymbol a}_i)\cdot\delta\X{\boldsymbol r}_i=0\)</td><td><a data-eq="dalembert-principle"></a></td><td>慣性力を足せば、動きもつり合いになる</td></tr>
+    <tr><td>ラグランジュ方程式</td><td>\(\dv{}{t}\dfrac{\partial L}{\partial\V{\dot q_j}}-\dfrac{\partial L}{\partial\X{q_j}}=0\)、\(L=T-U\)</td><td><a data-eq="lagrange-equation"></a></td><td>どの座標でも、同じ形</td></tr>
+    <tr><td>ポテンシャルで表せない力</td><td>右辺に \(\A{Q_j}\)</td><td><a data-eq="generalized-force"></a></td><td>消えない力は、右辺に残す</td></tr>
+    <tr><td>振り子</td><td>\(\A{\ddot \theta}=-\dfrac gl\sin\X{\theta}\)</td><td><a data-eq="pendulum-equation"></a></td><td>角度で書けば、張力は現れない</td></tr>
+  </tbody></table></div>
+
+<h3 id="conv">記号の約束</h3>
+<p>同じ内容でも、本によって文字の決め方や符号が違う。ほかの本やAIの説明と式が食い違ったら、まずこの表を見よう。</p>
+<div class="scroll"><table class="conv" style="min-width:600px">
+  <thead><tr><th>記号</th><th>この章での意味</th><th>ほかの本では</th></tr></thead>
+  <tbody>
+    <tr><td>\(L\)</td><td>ラグランジアン \(T-U\)</td><td>力学の部では角運動量を表した。この部では、角運動量は、そのつど断って別の文字で書く</td></tr>
+    <tr><td>\(T\)</td><td>運動エネルギー</td><td>\(K\) とも書く。周期や温度の \(T\) とは別</td></tr>
+    <tr><td>\(U\)</td><td>位置エネルギー（ポテンシャル）</td><td>\(V\) と書く本が多い</td></tr>
+    <tr><td>\(\X{q_j}\)、\(\V{\dot q_j}\)</td><td>一般化座標と、その時間微分</td><td>\(\partial L/\partial\V{\dot q}\) では、\(\V{\dot q}\) を \(\X{q}\) と独立な変数として扱う</td></tr>
+    <tr><td>\(\delta\X{\boldsymbol r}\)</td><td>時刻を止めて考える仮想変位</td><td>実際の変位 \(\dd\X{\boldsymbol r}\) と区別しない本もある</td></tr>
+    <tr><td>\(\A{Q_j}\)</td><td>一般化力。単位は、座標によって変わる</td><td>熱量の \(Q\)、振動のQ値とは別</td></tr>
+    <tr><td>\(\A{\boldsymbol R}_i\)、\(\A{\boldsymbol N}\)</td><td>束縛力（\(\boldsymbol N\) は、面や針金が押す力）</td><td>力学の部では、\(\boldsymbol R\) は重心の位置、\(\boldsymbol N\) はトルクも表した。質点の数 \(N\) とも別</td></tr>
+    <tr><td>\(\A{\boldsymbol F}_i\)、\(\A{F}\)</td><td>太字は、束縛力以外の力。細字は、ジャッキのねじの力</td><td></td></tr>
+    <tr><td>\(\A{\boldsymbol a}\)、\(a\)</td><td>太字は加速度、細字はジャッキの腕の長さ</td><td></td></tr>
+    <tr><td>\(\X{x}\)</td><td>横の座標、ジャッキの左右の間隔、おもり \(m\) が下がった長さ（図と本文で、そのつど決める）</td><td></td></tr>
+    <tr><td>\(\X{\theta}\)</td><td>ジャッキでは水平から、振り子では真下から測った角度</td><td></td></tr>
+  </tbody></table></div>
+
+<h2 id="discuss" data-s="AIと議論する">AIと議論して、理解を確かめる</h2>
+<p>わかったつもりかどうかは、自分の言葉で説明してみるとわかる。ふだん使っているAIに、議論の相手になってもらおう。下のボタンを押すと、選んだ節の本文、記号の約束、進め方の指示をまとめた文章がコピーされる。このページから外へは、何も送られない。</p>
+<section class="ai" data-ai="discuss">
+  <ul>
+    <li data-sec="s1">部品の間の力を調べなくても、ジャッキのねじの力がわかるのはなぜか。</li>
+    <li data-sec="s2">同じ動きを表すのに、一般化座標の選び方がいくつもあってよいのはなぜか。よい選び方とは、どんな選び方か。</li>
+    <li data-sec="s3">束縛力が仕事をしないのは、いつでも正しいか。仕事をする束縛の例を考えよう。</li>
+    <li data-sec="s4">ダランベールの原理は、運動方程式を移項しただけに見える。それでも役に立つのは、なぜか。</li>
+    <li data-sec="s5">動滑車で、重さの係数は1/2なのに、慣性の係数が1/4になるのはなぜか。</li>
+    <li data-sec="s6">硬貨を転がすときの「滑らない」という条件で、座標の数を減らせないのはなぜか。一直線に転がる円柱とは、どこが違うか。</li>
+    <li>この章でいちばん大切だと思う考えを一つ選び、なぜ大切なのかを説明しよう。</li>
+  </ul>
+</section>
+<p class="skip">AIの説明が、いつも正しいとは限らない。式や数値が教科書と食い違ったら、<a href="#conv">記号の約束</a>の違いなのか、どちらかの誤りなのかを、自分で確かめよう。AIを使わない場合も、上の問いに紙の上で答えてみるだけで、あやしい所が見つかる。</p>
+
+<nav class="next" aria-label="次に進む">
+  <a href="../problems/am-01.html"><b>問題を解く</b>「束縛と一般化座標」11題。数学の準備運動つき</a>
+  <a href="../outline.html#ca-04"><b>数学を固める</b>多変数の微分（準備中）</a>
+  <a href="../outline.html#am-02"><b>次の章</b>ラグランジュ方程式を使う（準備中）</a>
+</nav>
+
+</main>
+</div>
+<script src="../assets/vendor/katex/katex.min.js"></script>
+<script src="../assets/js/tb.js"></script>
+<script src="../data/catalog.js"></script>
+<script src="../data/math-cards.js"></script>
+<script src="../data/terms.js"></script>
+<script src="../data/prompts.js"></script>
+<script src="../assets/js/ai.js"></script>
+<script src="../assets/js/sims.js"></script>
+</body>
+</html>

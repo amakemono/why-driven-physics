@@ -136,5 +136,11 @@ Object.assign(TB.cards, {
   loglaw: { t: '対数と指数の微分関係', ch: 'de-02', k: '対数微分', g: String.raw`
     \[\frac{\dot E}{E}=\dv{}{t}\ln E\]
     <p>「割合の変化」どうしが比例していれば、もとの量はべき乗の関係になる。
-    \(\dfrac{\dot E}{E}=\alpha\dfrac{\dot k}{k}\) なら \(E\propto k^{\alpha}\)。</p>` }
+    \(\dfrac{\dot E}{E}=\alpha\dfrac{\dot k}{k}\) なら \(E\propto k^{\alpha}\)。</p>` },
+
+  /* 解析力学 第1章で足したカード */
+  multichain: { t: '多変数の連鎖律', ch: 'ca-04', k: '全微分 合成関数', g: String.raw`
+    \[\dv{}{t}f(x(t),y(t),t)=\frac{\partial f}{\partial x}\dot x+\frac{\partial f}{\partial y}\dot y+\frac{\partial f}{\partial t}\]
+    <p>関数の中の変数がどれも時間で変わるときは、一つずつ動かした変化を、すべて足す。最後の項は、\(f\) の式に時刻がじかに入っているときだけ現れる。</p>
+    <p>たとえば \(f=x^2y\) なら、\(\dot f=2xy\,\dot x+x^2\dot y\)。</p>` }
 });
