@@ -52,6 +52,7 @@ function scan(name, s, dir) {
   def.forEach((d, i) => { if (def.indexOf(d) !== i) err(name, '式の名前が重なっている', d); if (!ref.has(d)) note(name, '名前をつけたのに引用していない式', d); if (!/^[a-z0-9]+(-[a-z0-9]+)+$/.test(d) && !oldNames.includes(d)) note(name, '式の名前は「もの-何」の形に', d); });
   for (const m of s.matchAll(/data-ch="([a-z]{2}-\d\d)(?:#(\w+))?"/g)) { const c = ch.get(m[1]); if (!c) err(name, '章がない', m[1]); else if (m[2] && c.ready && !ids[c.file].has(m[2])) err(name, '章の中の位置がない', m[0]); }
   for (const m of s.matchAll(/data-ch="([a-z]{2}-\d\d)[^"]*">([^<]+?) 第(\d+)章</g)) { const c = ch.get(m[1]); if (c && (c.p.t !== m[2] || c.no !== +m[3])) err(name, '章のリンクの文字と台帳が違う', m[0]); }
+  for (const m of s.matchAll(/href="(?:\.\.\/physics\/|\.\.\/math\/)?([a-z]{2}-\d\d)\.html"><b>次の章<\/b>([^<]+)</g)) { const c = ch.get(m[1]); if (!c || !m[2].includes(c.t)) err(name, '「次の章」の題と、開くページが違う', `${m[1]} ${m[2]}`); }
   for (const m of s.matchAll(/href="([^"$]+)"/g)) {
     if (/^https?:/.test(m[1])) { err(name, '外部へのリンク', m[1]); continue; }
     const [f, h] = m[1].split('#'), t = f ? path.posix.normalize(dir + '/' + f) : name;
