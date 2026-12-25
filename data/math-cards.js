@@ -120,6 +120,12 @@ Object.assign(TB.cards, {
     <p>一つの焦点から測った距離 \(r\) を、方角 \(\theta\) で表した式。\(0\le e\lt1\) なら楕円、\(e=1\) なら放物線、\(e\gt1\) なら双曲線になる。</p>
     <p>楕円では、最も近い所が \(\dfrac{\ell}{1+e}\)、最も遠い所が \(\dfrac{\ell}{1-e}\)。足すと \(2a\)、かけると \(b^2\) なので、\(a=\dfrac{\ell}{1-e^2}\)、\(b=a\sqrt{1-e^2}\)。</p>` },
 
+  /* 力学 第10章で足したカード */
+  symdiag: { t: '対称行列の対角化', ch: 'la-04', k: '固有値 固有ベクトル 直交', g: String.raw`
+    <p>実数の対称行列 \(A\)（\(A_{ij}=A_{ji}\)）には、互いに垂直な固有ベクトルが、次元の数だけある。</p>
+    \[A\,\boldsymbol e_i=\lambda_i\,\boldsymbol e_i\]
+    <p>それらを座標の軸に選ぶと、行列は対角形になり、対角線には固有値 \(\lambda_i\) が並ぶ。たとえば \(\begin{pmatrix}2&1\\1&2\end{pmatrix}\) は、斜め45°の軸を選ぶと \(\begin{pmatrix}3&0\\0&1\end{pmatrix}\) になる。</p>` },
+
   loglaw: { t: '対数と指数の微分関係', ch: 'de-02', k: '対数微分', g: String.raw`
     \[\frac{\dot E}{E}=\dv{}{t}\ln E\]
     <p>「割合の変化」どうしが比例していれば、もとの量はべき乗の関係になる。

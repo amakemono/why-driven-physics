@@ -1296,6 +1296,71 @@
     }).draw();
   };
 
+  /* ===== 力学 第10章「剛体の運動」 ===== */
+  /* 立体を描くための簡単な投影。x は右、z は上、y は奥（少し見下ろす） */
+  TB.v3 = { X: (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], D: (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], add: (a, b, k = 1) => a.map((q, i) => q + b[i] * k), mul: (a, k) => a.map((q) => q * k), len: (a) => Math.hypot(...a), pr: (p, e = .34) => [p[0], p[2] * cos(e) + p[1] * sin(e)] };
+  /* こま（先端を固定）。軸の向き e と、その速さ u を運動方程式で進める。ω3 は一定。円板（半径3 cm、支点から4 cm） */
+  TB.topStep = (s, w, h) => { const { X, D, add, mul } = TB.v3, I3 = 4.5e-4, I1 = 1.825e-3, gl = .392, f = ([e, u]) => { const N = mul(X(e, [0, 0, -1]), gl), a = mul(X(add(N, u, -I3 * w), e), 1 / I1); return [u, add(a, e, -D(u, u))]; }, st = (k, q) => [add(s[0], k[0], q), add(s[1], k[1], q)], a = f(s), b = f(st(a, h / 2)), c = f(st(b, h / 2)), d = f(st(c, h)), z = [0, 1].map((i) => s[i].map((q, j) => q + h / 6 * (a[i][j] + 2 * b[i][j] + 2 * c[i][j] + d[i][j]))); const l = TB.v3.len(z[0]); z[0] = mul(z[0], 1 / l); return z; };
+  S.top = (fig) => {
+    const { cvs, P, ctls, read } = build(fig, 2), { X, add, mul, pr } = TB.v3, RAD = PI / 180, SL = 5; for (const q of cvs) q.style.height = '370px'; let s, t = 0, spin = 0, tr = [], hist = [], down = false, az = 0, last = 0, run = false;
+    const n = slider(ctls, 'こまの回転（毎秒）', 0, 80, 1, 40, (q) => q + ' 回', () => back()), th = slider(ctls, '最初の傾き', 5, 45, 1, 25, (q) => q + '°', () => back()), W = () => 2 * PI * n.v; buttons(ctls, [['手を離す', () => { back(); run = true; L.set(true); }, 'main'], ['止める・続ける', () => { if (!down) { run = !run; L.set(run); } }]]);
+    const back = () => { s = [[sin(th.v * RAD), 0, cos(th.v * RAD)], [0, 0, 0]]; t = 0; tr = []; hist = [[0, th.v]]; down = false; az = 0; last = 0; run = false; info(); L?.set(false); };
+    const tilt = () => Math.acos(min(1, s[0][2])) / RAD, info = () => { const T = W() ? 2 * PI * 4.5e-4 * W() / .392 : 0; read.innerHTML = `時刻 <b>${fx(t)} 秒</b>　傾き <b>${fx(tilt(), 0)}°</b>　${down ? '<b>倒れた</b>' : abs(az) > .4 ? `首振り一周にかかる時間 <b>${fx(2 * PI * t / abs(az), 2)} 秒</b>（速く回るときの公式では ${fx(T, 2)} 秒）` : '首振りを測っている'}`; };
+    const frame = (dt) => {
+      if (dt && run) { const k = Math.ceil(dt / SL / .0002), h = dt / SL / k; for (let i = 0; i < k && !down; i++) { s = TB.topStep(s, W(), h); t += h; if (s[0][2] < .28) down = true; } spin += W() * dt / SL; const q = atan2(s[0][1], s[0][0]); let d = q - last; if (d > PI) d -= 2 * PI; if (d < -PI) d += 2 * PI; az += d; last = q; tr.push(s[0]); if (tr.length > 700) tr.shift(); hist.push([t, tilt()]); if (hist.length > 3000) hist.shift(); info(); if (down || t > 4) { run = false; L.set(false); } }
+      const a = P[0].begin(), g = a.g, e = s[0], k = max(1, min(a.w, a.h) * .125), cx = a.w / 2, cy = a.h * .84, p = (v) => { const q = pr(v); return [cx + q[0] * k, cy - q[1] * k]; }, el = (c, u, w, r, fill, line) => { g.beginPath(); for (let i = 0; i <= 48; i++) { const z = i / 48 * 2 * PI, q = p(add(add(c, u, r * cos(z)), w, r * sin(z))); g[i ? 'lineTo' : 'moveTo'](...q); } if (fill) { g.fillStyle = fill; g.fill(); } if (line) { g.strokeStyle = line; g.lineWidth = 1.6; g.stroke(); } };
+      el([0, 0, 0], [1, 0, 0], [0, 1, 0], 4.2, C.soft); let u = X(e, [0, 1, 0]); u = mul(u, 1 / TB.v3.len(u)); const w = X(e, u), u1 = add(mul(u, cos(spin)), w, sin(spin)), w1 = X(e, u1), c0 = mul(e, 2.6), tip = mul(e, 5), H = 5.6;
+      g.strokeStyle = C.shu; g.lineWidth = 1.8; g.beginPath(); tr.forEach((q, i) => g[i ? 'lineTo' : 'moveTo'](...p(mul(q, 5)))); g.stroke(); const lo = add(c0, e, -.28), hi = add(c0, e, .28);
+      const line = (A, B, c, l) => a.seg(...p(A), ...p(B), c, l); line([0, 0, 0], c0, C.ink2, 5); el(lo, u, w, 2.1, C.rule, C.ink2); for (let j = -3; j <= 3; j++) el(add(c0, e, j * .08), u, w, 2.1, C.rule, C.rule); el(hi,  u, w, 2.1, C.raise, C.ink2); for (let i = 0; i < 4; i++) { const z = i * PI / 2; g.beginPath(); g.moveTo(...p(hi)); for (let j = 0; j <= 8; j++) { const y = z + j / 8 * PI / 4; g.lineTo(...p(add(add(hi, u1, 2.1 * cos(y)), w1, 2.1 * sin(y)))); } g.closePath(); g.fillStyle = C.x; g.globalAlpha = .55; g.fill(); g.globalAlpha = 1; } line(hi, tip, C.ink2, 5); a.dot(...p(tip), 5, C.shu);
+      if (n.v) { const l = 1 + 2.2 * n.v / 80, A = p(tip), B = p(mul(e, 5 + l)); a.arrow(...A, ...B, C.volt, 3.4); a.text('角運動量', 6, 5, C.volt, 'left', 'top', '700'); } { const N = X(e, [0, 0, -1]), A = p(tip), B = p(add(tip, N, 3.4)); a.arrow(...A, ...B, C.a, 3.4); a.text('重力のトルク', n.v ? 66 : 6, 5, C.a, 'left', 'top', '700'); }
+      const b = P[1].begin(), tm = max(1, Math.ceil(t * 2) / 2); b.view(36, 28, b.w - 50, b.h - 76, [0, tm], [0, 90]); b.axes({ xt: [0, tm / 2, tm], xf: (q) => fx(q, 2), yt: [0, 15, 30, 45, 60, 75, 90], xl: '時間（秒）' }); b.text('軸の傾き（度）', b.vx - 28, 4, C.ink, 'left', 'top', '700'); b.path(hist, C.shu, 2.4);
+    };
+    let L; back(); L = loop(cvs[0], frame, false); L.draw(); if (!calm) { run = true; L.set(true); }
+  };
+
+  /* 坂を転がる競争 */
+  S.roll = (fig) => {
+    const { cvs, P, ctls, read } = build(fig, 2), IT = [['滑る箱', 0], ['球', .4], ['円柱', .5], ['輪', 1]], RAD = PI / 180, D = 2; for (const q of cvs) q.style.height = '370px'; let t = 0;
+    const A = slider(ctls, '坂の傾き', 5, 40, 1, 15, (q) => q + '°', () => back()), R = slider(ctls, '半径（箱は大きさ）', 3, 9, 1, 6, (q) => q + ' cm', () => back()), M = slider(ctls, '質量', .5, 5, .5, 1, (q) => fx(q, 1) + ' kg', () => back()); buttons(ctls, [['転がす', () => { t = 0; L.set(true); }, 'main']]);
+    const ac = (c) => 9.8 * sin(A.v * RAD) / (1 + c), T = (c) => sqrt(2 * D / ac(c)), back = () => { t = 0; info(); L?.set(false); L?.draw(); }, info = () => { read.innerHTML = '着くまでの時間：' + IT.map(([n, c]) => `${n} <b>${fx(T(c))} 秒</b>`).join('　'); };
+    const frame = (dt) => {
+      if (dt) { t += dt * .7; if (t > T(1) + .1) { t = T(1) + .1; L.set(false); return; } }
+      const a = P[0].begin(), g = a.g, th = A.v * RAD, k = min((a.w - 40) / 2.25, 400), rr = R.v * 1.7, lane = (a.h - 26) / 4;
+      IT.forEach(([n, c], i) => { const s = min(D, .5 * ac(c) * t * t), f = min(.34, th * .5), y0 = 20 + lane * i + 24, x0 = 20, L0 = (a.w - 44), dx = L0, dy = min(lane * .42, L0 * Math.tan(f)), ux = dx / Math.hypot(dx, dy), uy = dy / Math.hypot(dx, dy), l = Math.hypot(dx, dy), q = .04 + .92 * s / D, bx = x0 + dx * q, by = y0 + dy * q, r = min(rr, lane * .3); a.seg(x0, y0, x0 + dx, y0 + dy, C.ink2, 2); a.text(n, x0 + dx, y0 + dy - lane * .42 - 6, C.ink, 'right', 'bottom', '700'); const px = bx + uy * r, py = by - ux * r, z = s * k / 200 / (R.v / 100) * .5;
+        g.save(); g.translate(px, py); if (!c) { g.rotate(atan2(dy, dx)); g.fillStyle = C.ink2; g.fillRect(-r, -r, 2 * r, 2 * r); } else { g.rotate(s / (R.v / 100)); g.beginPath(); g.arc(0, 0, r, 0, 7); g.fillStyle = c === 1 ? C.raise : c === .5 ? C.x : C.shu; g.fill(); g.lineWidth = c === 1 ? 4 : 1.5; g.strokeStyle = c === 1 ? C.v : C.ink; g.stroke(); g.strokeStyle = c === 1 ? C.v : C.raise; g.lineWidth = 2; g.beginPath(); g.moveTo(-r * .85, 0); g.lineTo(r * .85, 0); g.stroke(); } g.restore(); });
+      const b = P[1].begin(), E = M.v * 9.8 * D * sin(th); b.view(14, 30, b.w - 28, b.h - 78, [0, 4], [0, 1.02]); b.text('着いたときの運動エネルギー', 6, 4, C.ink, 'left', 'top', '700'); b.seg(b.vx, b.Y(0), b.vx + b.vw, b.Y(0), C.ink2);
+      IT.forEach(([n, c], i) => { const x = b.X(i + .15), w = b.X(i + .85) - x, f = 1 / (1 + c); b.text(n, x + w / 2, b.vy + b.vh + 6, C.ink2, 'center', 'top'); b.g.fillStyle = C.v; b.g.globalAlpha = .85; b.g.fillRect(x, b.Y(f), w, b.Y(0) - b.Y(f)); b.g.fillStyle = C.volt; if (c) b.g.fillRect(x, b.Y(1), w, b.Y(f) - b.Y(1)); b.g.globalAlpha = 1; b.text(fx(f * 100, 0) + '%', x + w / 2, b.Y(f / 2), C.raise, 'center', 'middle', '700'); if (c) b.text(fx((1 - f) * 100, 0) + '%', x + w / 2, b.Y((1 + f) / 2), C.raise, 'center', 'middle', '700'); }); b.text('■ 前へ進む', 6, b.h - 2, C.v, 'left', 'bottom', '700'); b.text('■ 回転', 84, b.h - 2, C.volt, 'left', 'bottom', '700'); b.text(`合計 ${fx(E, 1)} J`, b.w - 6, b.h - 2, C.ink, 'right', 'bottom');
+    };
+    let L; back(); L = loop(cvs[0], frame, false); L.draw(); if (!calm) L.set(true);
+  };
+
+  /* トルクのない直方体の回転。オイラーの方程式と、向き（3本の軸）を同時に進める */
+  TB.box = { d: [1.6, .8, .16], I: [.8 ** 2 + .16 ** 2, 1.6 ** 2 + .16 ** 2, 1.6 ** 2 + .8 ** 2] };
+  TB.spinStep = (s, h) => { const I = TB.box.I, { X, add, mul } = TB.v3, f = ({ w, A }) => { const W = [0, 1, 2].map((j) => A[0][j] * w[0] + A[1][j] * w[1] + A[2][j] * w[2]); return { w: [(I[1] - I[2]) * w[1] * w[2] / I[0], (I[2] - I[0]) * w[2] * w[0] / I[1], (I[0] - I[1]) * w[0] * w[1] / I[2]], A: A.map((q) => X(W, q)) }; }, st = (k, q) => ({ w: add(s.w, k.w, q), A: s.A.map((z, i) => add(z, k.A[i], q)) }), a = f(s), b = f(st(a, h / 2)), c = f(st(b, h / 2)), d = f(st(c, h)), z = (p, i) => (q, j) => q + h / 6 * (a[p][j] + 2 * b[p][j] + 2 * c[p][j] + d[p][j]);
+    const A = s.A.map((v, i) => v.map((q, j) => q + h / 6 * (a.A[i][j] + 2 * b.A[i][j] + 2 * c.A[i][j] + d.A[i][j]))), e0 = mul(A[0], 1 / TB.v3.len(A[0])), e2 = X(e0, A[1]), n2 = mul(e2, 1 / TB.v3.len(e2)); return { w: s.w.map(z('w')), A: [e0, X(n2, e0), n2] }; };
+  S.racket = (fig) => {
+    const { cvs, P, ctls, read } = build(fig, 2), W0 = 5, NM = ['縦長の軸', '横向きの軸', '画面に垂直な軸']; for (const q of cvs) q.style.height = '360px'; let ax = 1, s, t = 0, hist = [];
+    const e = slider(ctls, '最初に混ぜる、ほかの軸の回転', .1, 5, .1, 1, (q) => fx(q, 1) + '%', () => go()), bs = buttons(ctls, NM.map((n, i) => [n, () => { ax = i; go(); }])); buttons(ctls, [['もう一度回す', () => go(), 'main']]);
+    const go = () => { bs.forEach((b, i) => b.setAttribute('aria-pressed', i === ax)); const w = [0, 0, 0].map((_, i) => i === ax ? W0 : W0 * e.v / 100); const B = [[[0, 0, 1], [1, 0, 0], [0, 1, 0]], [[0, 1, 0], [0, 0, 1], [1, 0, 0]], [[1, 0, 0], [0, 1, 0], [0, 0, 1]]][ax]; s = { w, A: B.map((q) => [...q]) }; t = 0; hist = [[0, ...w]]; read.innerHTML = `「${NM[ax]}」のまわりに回す。慣性モーメントは、三つの中で <b>${['最も小さい', '真ん中', '最も大きい'][ax]}</b>`; L?.set(true); };
+    const frame = (dt) => {
+      if (dt) { const n = Math.ceil(dt / .004); for (let i = 0; i < n; i++) s = TB.spinStep(s, dt / n); t += dt; hist.push([t, ...s.w]); if (t > 12) { L.set(false); return; } }
+      const a = P[0].begin(), g = a.g, k = max(1, min(a.w, a.h) * .46), el = .42, vw = [0, -cos(el), sin(el)], p = (v) => [a.w / 2 + v[0] * k, a.h / 2 - (v[2] * cos(el) + v[1] * sin(el)) * k], { d } = TB.box, at = (x, y, z) => [0, 1, 2].map((j) => s.A[0][j] * x * d[0] / 2 + s.A[1][j] * y * d[1] / 2 + s.A[2][j] * z * d[2] / 2);
+      a.seg(...p([0, 0, -.98]), ...p([0, 0, .98]), C.rule, 1.4); const F = [[2, 1, C.x], [2, -1, C.v], [0, 1, C.ink2], [0, -1, C.ink2], [1, 1, C.ink2], [1, -1, C.ink2]];
+      for (const [i, q, col] of F) { const n = TB.v3.mul(s.A[i], q); if (TB.v3.D(n, vw) <= 0) continue; const c = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([u, w]) => { const z = [0, 0, 0]; z[i] = q; z[(i + 1) % 3] = u; z[(i + 2) % 3] = w; return p(at(...z)); }); g.beginPath(); c.forEach((z, j) => g[j ? 'lineTo' : 'moveTo'](...z)); g.closePath(); g.fillStyle = col; g.globalAlpha = .9; g.fill(); g.globalAlpha = 1; g.strokeStyle = C.raise; g.lineWidth = 1.5; g.stroke(); if (i === 2) { const m = p(at(.72, 0, q)); a.dot(...m, 5, C.raise, C.raise); } }
+      a.text('表', 6, 5, C.x, 'left', 'top', '700'); a.text('裏', 26, 5, C.v, 'left', 'top', '700');
+      const b = P[1].begin(); b.view(30, 46, b.w - 44, b.h - 92, [0, 12], [-6, 6]); b.axes({ xt: [0, 3, 6, 9, 12], yt: [-5, 0, 5], xl: '時間（秒）' }); b.text('三つの軸のまわりの角速度（rad/s）', b.vx - 24, 4, C.ink, 'left', 'top', '700'); const col = [C.shu, C.a, C.volt]; let x = b.vx - 24; NM.forEach((n, i) => { b.text(n, x, 24, col[i], 'left', 'top', '700'); x += n.length * 13 + 10; b.path(hist.map((q) => [q[0], q[i + 1]]), col[i], i === ax ? 2.8 : 2); });
+    };
+    let L; go(); if (calm) for (let i = 0; i < 1800; i++) { s = TB.spinStep(s, .004); t += .004; hist.push([t, ...s.w]); } L = loop(cvs[0], frame);
+  };
+  S.heroTop = (cv) => {
+    const p = new Plot(cv), { X, add, mul, pr } = TB.v3; let t = 0; loop(cv, (dt) => {
+      t += dt; p.begin(); const { w: W, h: H, g } = p; if (!W) return; const k = H * .118, cx = W * .5, cy = H * .86, th = .42, az = t * .7, e = [sin(th) * cos(az), sin(th) * sin(az), cos(th)], q = (v) => { const z = pr(v, .4); return [cx + z[0] * k, cy - z[1] * k]; };
+      const ring = (c, u, w, r, f, l, wd = 2) => { g.beginPath(); for (let i = 0; i <= 60; i++) { const z = i / 60 * 2 * PI; g[i ? 'lineTo' : 'moveTo'](...q(add(add(c, u, r * cos(z)), w, r * sin(z)))); } if (f) { g.fillStyle = f; g.fill(); } if (l) { g.strokeStyle = l; g.lineWidth = wd; g.stroke(); } };
+      ring([0, 0, 0], [1, 0, 0], [0, 1, 0], 3.6, '#ffffff14'); g.save(); g.setLineDash([6, 6]); ring([0, 0, 5.4 * cos(th)], [1, 0, 0], [0, 1, 0], 5.4 * sin(th), null, '#ffb27a', 2.4); g.restore(); let u = X(e, [0, 1, 0]); u = mul(u, 1 / TB.v3.len(u)); const w = X(e, u), s = t * 9, u1 = add(mul(u, cos(s)), w, sin(s)), w1 = X(e, u1), c = mul(e, 2.7);
+      p.seg(...q([0, 0, 0]), ...q(c), '#ffffff', 6); for (let j = -7; j <= 5; j++) ring(add(c, e, j * .05), u, w, 2.2, '#8fa3d8'); ring(add(c, e, .3), u, w, 2.2, '#ffffff'); for (let i = 0; i < 3; i++) { g.beginPath(); g.moveTo(...q(add(c, e, .3))); for (let j = 0; j <= 8; j++) { const z = i * 2 * PI / 3 + j / 8 * 1.05; g.lineTo(...q(add(add(add(c, e, .3), u1, 2.2 * cos(z)), w1, 2.2 * sin(z)))); } g.closePath(); g.fillStyle = '#e8502f'; g.fill(); } p.seg(...q(add(c, e, .3)), ...q(mul(e, 5.4)), '#ffffff', 6); p.dot(...q(mul(e, 5.4)), 6, '#ffb27a', '#ffffff');
+    }).draw();
+  };
+
   /* ===== 扉絵 ===== */
   S.heroSpring = (cv) => {          // 記録紙に描かれる、おもりの揺れ
     const p = new Plot(cv); let t = 0; const w = '#ffffff';

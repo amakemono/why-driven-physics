@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>剛体の運動（力学 第10章）</title>
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+</head>
+<body data-vol="physics" data-ch="cm-10">
+<div class="hero"><div class="in">
+  <div>
+    <p class="where"><a href="../outline.html#cm">物理編 ・ 第1部 力学</a> ・ 第10章</p>
+    <h1>剛体の運動</h1>
+    <p class="ask">回るこまは、なぜ倒れないのか</p>
+    <p class="lead">止まったこまは、すぐに倒れる。同じこまを勢いよく回すと、傾いたまま、いつまでも立っている。重力は、どちらのこまも同じように引いているのに、なぜ結果が違うのか。形のあるものの回転を調べると、角運動量が「向きをもつ矢印」であることが、このふしぎの鍵だとわかる。坂を転がる玉から、宙返りするスマートフォン、地球の首振りまで、同じ考えで読み解こう。</p>
+  </div>
+  <canvas data-sim="heroTop" role="img" aria-label="傾いたまま首を振りながら回るこまと、その軸の先が描く円"></canvas>
+</div></div>
+
+<div class="page">
+<nav class="toc"></nav>
+<main class="text">
+
+<section class="goals">
+  <div><h2>この章でできるようになること</h2>
+    <ul>
+      <li>慣性モーメントを計算し、回りにくさが質量の配置で決まることを説明できる</li>
+      <li>坂を転がるものの速さを、形の違いから予想できる</li>
+      <li>回るこまが倒れずに首を振る理由を、角運動量の向きの変化から説明できる</li>
+      <li>角速度と角運動量の向きが、一般には一致しないことを説明できる</li>
+      <li>どの軸のまわりの回転が安定で、どれが不安定かを判断できる</li>
+    </ul></div>
+  <div><h2>先に知っておくこと</h2>
+    <ul>
+      <li>物理：<a data-ch="cm-05">運動量と角運動量</a>、<a data-ch="cm-08">非慣性系</a>（回る座標）、<a data-ch="cm-09">多体系と衝突</a>（重心）</li>
+      <li>数学：<a data-ch="la-01">ベクトルの外積</a>、<a data-ch="la-04">固有値と対角化</a>（第5節で使う）。読みながら必要な所だけ参照してもよい</li>
+    </ul></div>
+</section>
+
+<h2 id="s1" data-s="1 倒れそうで、倒れない"><span class="n">1</span>倒れそうで、倒れない</h2>
+
+<p>机の上に、こまを傾けて置く。手を離せば、すぐに倒れる。では、勢いよく回してから、同じ角度に傾けて離すとどうなるか。こまは倒れず、軸の先が、ゆっくりと円を描き始める。</p>
+
+<p>重力が引く強さも、傾きも、同じである。違うのは、回っていることだけだ。回っているものを、重力は倒せないのだろうか。</p>
+
+<fieldset class="quiz guess"><legend>予想してみよう　回るこまの軸の先は、ゆっくり円を描く。こまの回転をもっと速くすると、この円を一周する時間は、どうなるだろうか。</legend>
+  <div class="opts">
+    <button>短くなる<span class="fb">速く回るほど、すべてが速くなる、という予想である。軸の先を動かしているのは、こまの回転だろうか、重力だろうか。</span></button>
+    <button>変わらない<span class="fb">重力の強さは同じだから、という予想である。では、回っていないこまでは、円を描かないのはなぜか。</span></button>
+    <button>長くなる<span class="fb">回転が、向きの変わりにくさを生む、という予想である。どのくらい長くなるだろうか。</span></button>
+  </div>
+</fieldset>
+
+<figure class="sim wide" data-sim="top">
+  <figcaption><b>傾けたこまから、手を離す</b>こまの動きを、運動方程式から計算し、5倍ゆっくり見せている。赤い線は軸の先の道筋。右は、軸の傾きの変化。90°に近づくと、床に触れて倒れる。</figcaption>
+  <ol class="try">
+    <li>回転を0にして、手を離そう。</li>
+    <li>回転を毎秒10回、25回、50回と上げよう。どこから倒れなくなるか。</li>
+    <li>倒れないとき、回転を2倍にすると、円を一周する時間はどう変わるか。</li>
+  </ol>
+</figure>
+
+<p>回転がある速さを超えると、こまは倒れなくなる。軸の先は、細かく揺れながら、円を描いて進む。そして、回転が速いほど、<strong>ゆっくり</strong>一周する。</p>
+
+<p>どうして、下へ引かれているのに、横へ動くのだろうか。この問いに答えるには、形のあるものの回転を、式で表せるようにしなければならない。<a data-w="rigidbody">剛体</a>、つまり、力を加えても形が変わらないものを考えて、次の問いを順に解いていく。</p>
+
+<ul class="asks">
+  <li><b>回しにくさは、何で決まるのか</b><a href="#s2">第2節</a></li>
+  <li><b>坂を転がる競争では、どんな形が勝つのか</b><a href="#s3">第3節</a></li>
+  <li><b>回るこまは、なぜ倒れないのか</b><a href="#s4">第4節</a></li>
+  <li><b>回転の軸と、角運動量の向きは、同じなのか</b><a href="#s5">第5節</a></li>
+  <li><b>投げ上げたスマートフォンが、勝手にひっくり返るのはなぜか</b><a href="#s6">第6節</a></li>
+  <li><b>地球も、首を振るのか</b><a href="#s7">第7節</a></li>
+</ul>
+
+<h2 id="s2" data-s="2 回しにくさを測る"><span class="n">2</span>回しにくさを測る</h2>
+
+<p>まず、決まった軸のまわりの回転から始めよう。ドアや、車輪の動きである。剛体なら、どの部分も、同じ角速度 \(\omega\) で回る。軸からの距離が \(\X{r_i}\) の部分は、速さ \(\V{v_i}=\X{r_i}\omega\) で動くので、軸のまわりの角運動量の合計は、</p>
+
+<div class="deriv" data-title="角運動量と運動エネルギーを足し合わせる">
+  <ol>
+    <li>\[L&=\sum_im_i\X{r_i}\V{v_i}\]<p><a data-ch="cm-05#s5">角運動量</a></p></li>
+    <li>\[&=\left(\sum_im_i\X{r_i^2}\right)\omega\]</li>
+  </ol>
+  <p>運動エネルギーも、同じ形にまとまる。</p>
+  <ol>
+    <li>\[K&=\sum_i\frac12m_i\V{v_i^2}\]</li>
+    <li>\[&=\frac12\left(\sum_im_i\X{r_i^2}\right)\omega^2\]</li>
+  </ol>
+</div>
+
+<p>となる。どちらにも、同じかっこが現れた。これを<a data-w="inertiamoment">慣性モーメント</a>という。</p>
+
+<div class="anat" data-eq="moment-inertia"><b>慣性モーメントと、軸のまわりの運動方程式</b>
+  <div class="big">\(\T{i}{I=\sum_im_i\X{r_i^2}},\qquad\T{l}{L=I\omega},\qquad\T{e}{I\dv{\omega}{t}=N}\)</div>
+  <ul>
+    <li><button data-t="i"><b>慣性モーメント［kg·m²］</b>軸のまわりの、回しにくさ。質量に、軸からの距離の2乗をかけて足す</button></li>
+    <li><button data-t="l"><b>角運動量</b>質量×速度の、回転版</button></li>
+    <li><button data-t="e"><b>運動方程式</b>\(m\A{a}=\A{F}\) の、回転版。\(N\) はトルク</button></li>
+  </ul>
+</div>
+
+<p>質量が「動かしにくさ」だったように、慣性モーメントは「回しにくさ」を表す。大きな違いは、<strong>軸からの距離が、2乗で効く</strong>ことである。同じ質量でも、外側に集まっていれば回しにくく、軸の近くに集まっていれば回しやすい。スケーターが腕を縮めると速く回ったのは、\(I\) が小さくなったからだった。そして、同じものでも、<strong>どの軸のまわりかで、値が変わる</strong>。</p>
+
+<h3>円板の場合</h3>
+
+<p>円板を、細い輪に分けて足そう。半径 \(\X{r}\) と \(\X{r}+\dd\X{r}\) の間の輪の質量は、全体の \(\dfrac{2\pi\X{r}\,\dd\X{r}}{\pi R^2}\) 倍である。</p>
+
+<div class="deriv" data-title="円板の慣性モーメント">
+  <ol>
+    <li>\[I&=\int_0^R\X{r}^2\cdot\frac{2M\X{r}}{R^2}\,\dd\X{r}\]</li>
+    <li>\[&=\frac{2M}{R^2}\cdot\frac{R^4}4\]</li>
+    <li>\[&=\frac12MR^2\]</li>
+  </ol>
+</div>
+
+<div class="scroll"><table style="min-width:480px">
+  <thead><tr><th>形と軸</th><th>\(I\)</th><th>覚え方</th></tr></thead>
+  <tbody>
+    <tr><td>細い輪（中心軸）</td><td>\(MR^2\)</td><td>全部が縁にある</td></tr>
+    <tr><td>円板・円柱（中心軸）</td><td>\(\frac12MR^2\)</td><td>輪の半分</td></tr>
+    <tr><td>球（中心を通る軸）</td><td>\(\frac25MR^2\)</td><td>軸の近くに多い</td></tr>
+    <tr><td>細い棒（中心、棒に垂直）</td><td>\(\frac1{12}M\ell^2\)</td><td>端をもつと4倍になる</td></tr>
+  </tbody></table></div>
+
+<h3>軸をずらすと</h3>
+
+<p>棒の端を軸にして回すと、中心で回すより、ずっと回しにくい。重心を通る軸から、平行に \(h\) だけずらした軸のまわりの慣性モーメントは、簡単な式で書ける。</p>
+
+<div class="deriv" data-title="平行にずらした軸のまわりの慣性モーメント">
+  <p>重心から見た位置を \((\X{x_i},\X{y_i})\) とし、ずらした軸を \((h,0)\) に置く。</p>
+  <ol>
+    <li>\[I&=\sum_im_i\left\{(\X{x_i}-h)^2+\X{y_i^2}\right\}\]</li>
+    <li>\[&=\sum_im_i(\X{x_i^2}+\X{y_i^2})-2h\sum_im_i\X{x_i}+Mh^2\]</li>
+    <li>\[&=I_{\mathrm G}+Mh^2\]<p>重心を原点にとったので、\(\sum_im_i\X{x_i}=0\)</p></li>
+  </ol>
+</div>
+
+<div class="key" data-eq="parallel-axis"><b>平行軸の定理</b>
+\[I=I_{\mathrm G}+Mh^2\]
+<p>\(I_{\mathrm G}\) は、重心を通る軸のまわりの値。重心を通るとき、最も小さい。</p></div>
+
+<p>棒の端では \(\frac1{12}M\ell^2+M\left(\frac\ell2\right)^2=\frac13M\ell^2\) となり、確かに4倍になる。</p>
+
+<div class="box"><span class="kind">身のまわりで</span>
+<h3>生卵とゆで卵を見分ける</h3>
+<p>二つの卵を、机の上で回してみる。ゆで卵は、中身も一緒に回るので、よく回る。生卵は、殻だけが先に回り、中身はなかなかついてこない。</p>
+<p>もっとはっきりするのは、回っている卵を指で押さえ、すぐに離したときである。ゆで卵は止まったままになる。生卵は、また回り出す。殻は止まっても、中身が角運動量をもち続けていたのである。生卵は、剛体ではない。</p></div>
+
+<h2 id="s3" data-s="3 坂を転がる競争"><span class="n">3</span>坂を転がる競争</h2>
+
+<p>輪と、円柱と、球を、同じ坂の上から同時に転がす。どれが先に着くだろうか。重いほうか、大きいほうか。</p>
+
+<figure class="sim wide" data-sim="roll">
+  <figcaption><b>坂を転がる競争</b>滑る箱（摩擦なし）、球、円柱、輪が、同じ高さから出発する。右は、着いたときの運動エネルギーの内訳。</figcaption>
+  <ol class="try">
+    <li>どの順番で着くか。</li>
+    <li>半径や質量を変えると、順番は変わるか。</li>
+    <li>右の図で、いちばん遅いものは、何にエネルギーを使っているか。</li>
+  </ol>
+</figure>
+
+<p>順番は、いつも箱、球、円柱、輪になる。質量も、半径も、関係ない。理由は、エネルギーの使い道にある。</p>
+
+<p>滑らずに転がるとき、1回転で円周の長さだけ進むので、\(\V{v}=R\omega\) である。前の章で見たように、運動エネルギーは、重心の運動の分と、重心のまわりの回転の分に分かれる。\(I=cMR^2\) と書くと（輪は \(c=1\)、円柱は \(\frac12\)、球は \(\frac25\)）、</p>
+
+<div class="deriv" data-title="高さ h を転がり降りたときの速さ">
+  <ol>
+    <li>\[Mgh&=\frac12M\V{v}^2+\frac12I\omega^2\]<p>接点は滑らないので、摩擦力は仕事をしない</p></li>
+    <li>\[&=\frac12M\V{v}^2(1+c)\]<p>\(\omega=\V{v}/R\)。\(R\) が消える</p></li>
+    <li>\[\V{v}&=\sqrt{\frac{2gh}{1+c}}\]</li>
+  </ol>
+</div>
+
+<div class="key" data-eq="rolling-speed"><b>転がり降りる速さ</b>
+\[\V{v}=\sqrt{\frac{2gh}{1+c}},\qquad I=cMR^2\]
+<p>滑り降りる場合は \(c=0\)。質量と半径によらず、形だけで決まる。</p></div>
+
+<p>輪は、回転にエネルギーの半分を使うので、前へ進む分が減って遅くなる。逆に、転がる速さを比べれば、割らずに中身を調べられる。見た目が同じ二つの玉で、中が空洞のほうは、質量が外側にあるので、遅く着く。</p>
+
+<h2 id="s4" data-s="4 こまは、なぜ倒れないのか"><span class="n">4</span>こまは、なぜ倒れないのか</h2>
+
+<p>扉の問いに答えよう。鍵は、角運動量がベクトルだということである。<a data-ch="cm-05#s5">トルクが変えるもの</a>を、もう一度書く。</p>
+
+<div data-eq="torque-vector">\[\dv{\boldsymbol L}{t}=\boldsymbol N,\qquad\text{短い時間に}\ \ \dd\boldsymbol L=\boldsymbol N\,\dd t\]</div>
+
+<p>角運動量は、<strong>トルクの向きへ</strong>変わる。では、こまにはたらくトルクは、どちらを向くか。軸の先端が床に触れている点を中心にとると、重心の位置 \(\X{\boldsymbol r}\) は、軸に沿って斜め上を向く。重力は真下を向く。<a data-m="cross">外積</a> \(\X{\boldsymbol r}\times M\boldsymbol g\) は、その両方に垂直なので、<strong>水平で、しかも、こまが倒れこむ向きに対して真横</strong>を向く。</p>
+
+<p>ここで、二つの場合を比べよう。</p>
+
+<ul>
+  <li><strong>回っていないこま</strong>：最初の \(\boldsymbol L\) は0。横向きの \(\boldsymbol L\) が、どんどん増える。横向きの軸のまわりに回るとは、つまり、倒れることである。</li>
+  <li><strong>速く回るこま</strong>：最初から、軸に沿った大きな \(\boldsymbol L\) がある。そこに、横向きの小さな変化が加わる。矢印は、長さをほとんど変えずに、<strong>向きだけを横へ変える</strong>。軸も一緒に、横へ動く。</li>
+</ul>
+
+<p>つまり、重力は、どちらのこまにも、同じように効いている。同じトルクが、\(\boldsymbol L\) をもたないこまでは倒れる動きになり、大きな \(\boldsymbol L\) をもつこまでは、横への首振りになる。この首振りを<a data-w="precession">歳差運動</a>という。</p>
+
+<p>これは、円運動とよく似ている。止まったものを横から引けば、引いた向きへ動く。速く進んでいるものを横から引き続けると、近づいてこないで、曲がって円を描く。\(\boldsymbol L\) を速度に、トルクを力に置きかえれば、こまの話になる。</p>
+
+<h3>首を振る速さ</h3>
+
+<div class="deriv" data-title="首振りの角速度を求める">
+  <p>軸の傾きを \(\X{\theta}\)、支えた点から重心までの長さを \(\ell\) とする。トルクの大きさは</p>
+  <ol>
+    <li>\[N&=Mg\ell\sin\X{\theta}\]</li>
+  </ol>
+  <p>である。\(\boldsymbol L\) の先は、水平な、半径 \(L\sin\X{\theta}\) の円を描く。角速度 \(\Omega\) で回るとすると、矢印の先が動く速さは</p>
+  <ol>
+    <li>\[\left|\dv{\boldsymbol L}{t}\right|&=\Omega\,L\sin\X{\theta}\]</li>
+  </ol>
+  <p>二つは等しい。\(L\simeq I\omega\) を入れる。</p>
+  <ol>
+    <li>\[\Omega&=\frac{Mg\ell}{I\omega}\]<p>\(\sin\X{\theta}\) が消えた</p></li>
+  </ol>
+</div>
+
+<div class="key" data-eq="precession-rate"><b>歳差運動の角速度</b>
+\[\Omega=\frac{Mg\ell}{I\omega}\]
+<p>速く回るこまほど、ゆっくり首を振る。傾きにはよらない。自転が、首振りよりずっと速いときに成り立つ。</p></div>
+
+<p>最初の実験で、回転を速くするほど一周が長くなったことが、説明できた。摩擦で回転が遅くなると、首振りは速く、大きくなり、最後には倒れる。</p>
+
+<aside class="mnote"><b>細かい揺れは、どこから来るのか</b><p>手を離した瞬間、軸はまだ横へ動いていない。首を振り始めるには、エネルギーが要る。そのぶん、こまは、ほんの少しだけ倒れて高さを失う。行きすぎては戻ることを繰り返すので、細かい揺れになる。これを章動という。回転が速ければ、揺れはとても小さく、すぐに摩擦で消える。</p></aside>
+
+<fieldset class="quiz"><legend>確認　片方の端をひもでつるした、水平な軸のまわりで、車輪が速く回っている。車輪は落ちずに、ひものまわりを水平に回り始めた。車輪の回転の向きを逆にすると、どうなるか。</legend>
+  <div class="opts">
+    <button>落ちる<span class="fb">角運動量の大きさは同じである。同じトルクで、向きだけが変わる。</span></button>
+    <button data-ok>ひものまわりを、反対の向きに回る<span class="fb">\(\boldsymbol L\) が逆を向くのに、トルクは同じ向き。矢印の先が同じ横向きへ動くと、軸は反対の向きに回る。</span></button>
+    <button>同じ向きに回る<span class="fb">紙に、上から見た \(\boldsymbol L\) と、\(\dd\boldsymbol L=\boldsymbol N\,\dd t\) を描いてみよう。</span></button>
+  </div>
+</fieldset>
+
+<div class="box warn"><span class="kind">よくある誤解</span>
+<h3>自転車が倒れないのは、車輪がこまになっているから？</h3>
+<p>車輪の角運動量は、確かに少し手伝っている。だが、主な理由ではない。車輪の角運動量は小さく、人の体重が生むトルクに比べて、効き目が弱い。自転車が安定するのは、傾いた側へハンドルが切れ、車輪が、倒れる体の下へ回りこむからである。逆に回る車輪をつけて、角運動量を打ち消した自転車でも、ちゃんと走れることが、実験で確かめられている。</p></div>
+
+<p class="skip">こまの話は、ここでひと区切りである。次の二つの節では、軸が自由に動く場合の、より一般的な扱いを学ぶ。急ぐときは、第7節へ進んでもよい。</p>
+
+<h2 id="s5" data-s="5 回転の軸と、角運動量の向き"><span class="n">5</span>回転の軸と、角運動量の向き</h2>
+
+<p>ここまで、\(\boldsymbol L\) は回転の軸に沿うとしてきた。いつでも、そうだろうか。</p>
+
+<p>軽い棒の両端に、同じおもりをつける。この棒を、斜めに傾けたまま、鉛直な軸のまわりに回してみよう。それぞれのおもりの角運動量 \(\X{\boldsymbol r}\times m\V{\boldsymbol v}\) は、棒に垂直な向きになる。二つを足しても、やはり棒に垂直で、鉛直ではない。<strong>回転の軸は鉛直なのに、角運動量は斜めを向く</strong>のである。しかも、棒と一緒に、ぐるぐる向きを変える。向きが変わるなら、トルクが要る。軸受けが、たえず横から押さえていなければならない。重さの偏った車輪が、走ると震えるのは、このためである。</p>
+
+<p>一般の場合を計算しよう。剛体の各部分の速度は \(\V{\boldsymbol v}=\boldsymbol\omega\times\X{\boldsymbol r}\) である。</p>
+
+<div class="deriv" data-title="角運動量を、角速度で表す">
+  <ol>
+    <li>\[\boldsymbol L&=\sum_im_i\X{\boldsymbol r_i}\times(\boldsymbol\omega\times\X{\boldsymbol r_i})\]</li>
+    <li>\[&=\sum_im_i\left\{\X{r_i^2}\,\boldsymbol\omega-(\X{\boldsymbol r_i}\cdot\boldsymbol\omega)\,\X{\boldsymbol r_i}\right\}\]<p>外積の公式 \(\boldsymbol a\times(\boldsymbol b\times\boldsymbol c)=(\boldsymbol a\cdot\boldsymbol c)\boldsymbol b-(\boldsymbol a\cdot\boldsymbol b)\boldsymbol c\)</p></li>
+  </ol>
+  <p>たとえば、\(x\) 成分は次のようになる。</p>
+  <ol>
+    <li>\[L_x&=\sum_im_i(\X{y_i^2}+\X{z_i^2})\,\omega_x-\sum_im_i\X{x_iy_i}\,\omega_y-\sum_im_i\X{x_iz_i}\,\omega_z\]</li>
+  </ol>
+</div>
+
+<p>\(L_x\) が、\(\omega_x\) だけでなく、\(\omega_y\) や \(\omega_z\) にも左右される。係数を並べると、行列になる。</p>
+
+<div class="key" data-eq="inertia-tensor"><b>慣性テンソル</b>
+\[\boldsymbol L=\mathsf I\,\boldsymbol\omega,\qquad\mathsf I=\sum_im_i\begin{pmatrix}\X{y_i^2}+\X{z_i^2}&-\X{x_iy_i}&-\X{x_iz_i}\\-\X{x_iy_i}&\X{z_i^2}+\X{x_i^2}&-\X{y_iz_i}\\-\X{x_iz_i}&-\X{y_iz_i}&\X{x_i^2}+\X{y_i^2}\end{pmatrix}\]
+<p>対角線に並ぶのは、それぞれの軸のまわりの慣性モーメント。</p></div>
+
+<p>この行列を<a data-w="inertiatensor">慣性テンソル</a>という。9個の数が並んでいるが、左上と右下を結ぶ線に関して対称なので、独立な値は6個である。</p>
+
+<h3>うまい軸を選ぶ</h3>
+
+<p>線形代数によれば、対称な行列は、<a data-m="symdiag">うまい向きの軸を選べば、必ず対角形になる</a>。つまり、<strong>どんなに複雑な形でも、互いに垂直な三本の軸があって、そのまわりの回転では、\(\boldsymbol L\) と \(\boldsymbol\omega\) の向きが一致する</strong>。これを<a data-w="principalaxis">慣性主軸</a>という。主軸を使えば、</p>
+
+<div data-eq="principal-form">\[L_1=I_1\omega_1,\qquad L_2=I_2\omega_2,\qquad L_3=I_3\omega_3\]</div>
+
+<p>と、三つの数だけで済む。じゃがいもの形をした小惑星でも、回転に関しては、三つの数で完全に表せるのである。形に対称性があれば、主軸は見ただけでわかる。直方体なら、面に垂直な三本の軸である。車輪のつりあいを調整するとは、小さなおもりをつけて、車軸を主軸に一致させることなのである。</p>
+
+<h2 id="s6" data-s="6 勝手にひっくり返る、スマートフォン"><span class="n">6</span>勝手にひっくり返る、スマートフォン</h2>
+
+<p>スマートフォンを、投げて受け止めてみよう（ベッドの上で、ケースをつけて）。軸の選び方は三通りある。縦長の軸のまわりにくるくる回す。画面に垂直な軸のまわりに、円盤のように回す。どちらも、きれいに回る。ところが、三つめの、<strong>横向きの軸のまわりに縦回転させる</strong>と、一回転する間に、なぜか横にもひねりが入り、裏返って戻ってくる。何度やっても、うまくいかない。</p>
+
+<figure class="sim wide" data-sim="racket">
+  <figcaption><b>三つの軸のまわりに、回して投げる</b>重心と一緒に動いて見た、直方体の回転。表は青、裏は橙。右は、直方体の三つの軸のまわりの角速度。最初に、ほんの少しだけ、ほかの軸の回転を混ぜてある。</figcaption>
+  <ol class="try">
+    <li>「縦長の軸」と「画面に垂直な軸」のまわりに回そう。</li>
+    <li>「横向きの軸」のまわりに回すと、何が起こるか。</li>
+    <li>最初のずれを小さくすると、ひっくり返らなくなるだろうか。</li>
+  </ol>
+</figure>
+
+<p>1985年、宇宙ステーションで、ソ連のジャニベコフは、ねじから外れて飛んでいくちょうナットが、数秒ごとにくるりと向きを変えることに気づいた。重力のない所で、誰も触れていないのに、いつまでも繰り返す。「テニスラケットの定理」ともよばれる、この現象を解き明かそう。</p>
+
+<h3>体と一緒に回る座標で見る</h3>
+
+<p>主軸は、体に張りついている。そこで、<a data-ch="cm-08#s4">回る座標</a>に乗って考える。回る座標で測ったベクトルの変化には、座標が回る分 \(\boldsymbol\omega\times\) が加わるのだった。トルクがなければ、</p>
+
+<div class="deriv" data-title="トルクのない剛体の運動方程式">
+  <ol>
+    <li>\[\left(\dv{\boldsymbol L}{t}\right)_{\text{体から見た変化}}+\boldsymbol\omega\times\boldsymbol L&=\boldsymbol0\]</li>
+  </ol>
+  <p>主軸を使って、第1成分を書く。</p>
+  <ol>
+    <li>\[I_1\dv{\omega_1}{t}+(\omega_2L_3-\omega_3L_2)&=0\]</li>
+    <li>\[I_1\dv{\omega_1}{t}&=(I_2-I_3)\,\omega_2\omega_3\]<p>\(L_2=I_2\omega_2\)、\(L_3=I_3\omega_3\)</p></li>
+  </ol>
+</div>
+
+<div class="key" data-eq="euler-equations"><b>オイラーの方程式（トルクのない場合）</b>
+\[I_1\dot\omega_1=(I_2-I_3)\omega_2\omega_3,\quad I_2\dot\omega_2=(I_3-I_1)\omega_3\omega_1,\quad I_3\dot\omega_3=(I_1-I_2)\omega_1\omega_2\]
+<p>番号を順に送れば、三つとも同じ形。</p></div>
+
+<p>右辺が0でないので、力がはたらかなくても、角速度は変わりうる。</p>
+
+<h3>真ん中の軸だけが、不安定</h3>
+
+<p>ほとんど第1の軸のまわりに回っていて、\(\omega_2\) と \(\omega_3\) がごくわずかだとしよう。このとき \(\omega_1\) はほぼ一定である。\(\omega_2\) の式をもう一度微分する。</p>
+
+<div class="deriv" data-title="わずかなずれは、育つか">
+  <ol>
+    <li>\[I_2\ddot\omega_2&=(I_3-I_1)\,\omega_1\dot\omega_3\]</li>
+    <li>\[&=(I_3-I_1)\,\omega_1\cdot\frac{(I_1-I_2)\,\omega_1\omega_2}{I_3}\]</li>
+    <li data-eq="wobble-growth">\[\ddot\omega_2&=-\frac{(I_1-I_2)(I_1-I_3)}{I_2I_3}\,\omega_1^2\,\omega_2\]</li>
+  </ol>
+</div>
+
+<p><a data-ch="cm-06">振動</a>の章で見た形である。右辺の係数が負なら、ずれは小さく振れるだけで、育たない。正なら、<a data-ch="cm-04#s6">山の頂上に置いた球</a>のように、指数関数で育つ。</p>
+
+<ul>
+  <li>\(I_1\) が最大か最小なら、\((I_1-I_2)(I_1-I_3)\gt 0\)。安定。</li>
+  <li>\(I_1\) が真ん中なら、\((I_1-I_2)(I_1-I_3)\lt0\)。<strong>不安定</strong>。</li>
+</ul>
+
+<p>横向きの軸の慣性モーメントは、三つの中の真ん中である。どんなに上手に投げても、わずかなずれが必ず育ち、ひっくり返る。ずれを小さくしても、始まるのが少し遅れるだけである。</p>
+
+<fieldset class="quiz"><legend>確認　宇宙に浮かべた、水の入った細長い人工衛星を、長い軸（慣性モーメントが最小）のまわりに回した。力もトルクもはたらかない。長い時間がたつと、どうなるか。中の水は、揺れて熱を出す。</legend>
+  <div class="opts">
+    <button>いつまでも、長い軸のまわりに回り続ける<span class="fb">剛体なら、そうなる。だが、水が揺れると、エネルギーが失われる。角運動量は失われない。</span></button>
+    <button data-ok>最後には、長い軸を横にして、慣性モーメントが最大の軸のまわりに回る<span class="fb">角運動量 \(L\) が同じなら、エネルギー \(L^2/2I\) が最も小さいのは、\(I\) が最大のとき。1958年、アメリカ最初の人工衛星で、実際に起きた。</span></button>
+    <button>止まる<span class="fb">トルクがはたらかなければ、角運動量は変わらない。回転を止めることはできない。</span></button>
+  </div>
+</fieldset>
+
+<h2 id="s7" data-s="7 地球も、首を振っている"><span class="n">7</span>地球も、首を振っている</h2>
+
+<p>地球は、毎日1回まわる、巨大なこまである。<a data-ch="cm-08#s3">遠心力の節</a>で見たように、赤道が少しふくらんでいる。そして、軸は23.4°傾いている。</p>
+
+<p>太陽や月は、ふくらんだ部分の、近い側を、遠い側より強く引く。このわずかな差が、傾いた軸を起こそうとするトルクになる。こまなら、起きる代わりに、首を振る。地球の軸も、26000年かけて、大きな円を描いている。</p>
+
+<p>このことは、紀元前2世紀に、ギリシャのヒッパルコスが、150年前の星の記録と自分の観測を比べて見つけた。春分の日の太陽の位置が、星座に対して、少しずつずれていたのである。1年に0.014°という、わずかな動きだった。</p>
+
+<p>軸の先がたまたま近くにあるので、いまの北極星は、北を教えてくれる。ピラミッドが建てられたころは、別の星が北極星だった。12000年後には、七夕の織姫星（ベガ）が、北の空で動かない星になる。</p>
+
+<div class="scroll"><table style="min-width:520px">
+  <thead><tr><th>首を振るもの</th><th>倒そうとする（起こそうとする）もの</th><th>一周の時間</th></tr></thead>
+  <tbody>
+    <tr><td>おもちゃのこま</td><td>重力</td><td>約1秒</td></tr>
+    <tr><td>地球の軸</td><td>太陽と月が、赤道のふくらみを引く力の差</td><td>26000年</td></tr>
+    <tr><td>水素の原子核（1テスラの磁場の中）</td><td>磁場が、小さな磁石を引く力</td><td>約4300万分の1秒</td></tr>
+  </tbody></table></div>
+
+<p>三つめは、病院で体の中を写すMRIの原理である。原子核も角運動量をもち、磁場の中で首を振る。その速さを電波で聞きとれば、磁場の強さと、水のある場所がわかる。こまの式は、\(10^{-8}\) 秒から \(10^{12}\) 秒まで、20桁も違う時間で成り立っている。</p>
+
+<p>机の上のこまが倒れないのは、魔法でも、重力に逆らう力でもない。角運動量という矢印が、トルクの向きへ動く。その一つの規則だけで、こまは立ち、星空は回っていく。</p>
+
+<h2 id="s8" data-s="8 この先へ続く道"><span class="n">8</span>この先へ続く道</h2>
+
+<ol class="ladder">
+  <li><div class="w">三つの角度で、こまを解く<a data-ch="am-01">解析力学 第1章</a></div><div><p>軸の揺れまで含めた正確な動きを、座標の選び方だけで導く。</p></div></li>
+  <li><div class="w">うまい軸を探す計算<a data-ch="la-04">線形代数 第4章</a></div><div><p>慣性主軸を見つける方法は、振動の型や、量子力学のエネルギーを求める計算と同じである。</p></div></li>
+  <li><div class="w">ひっくり返りを、地図で見る<a data-ch="am-05">解析力学 第5章</a></div><div><p>角運動量の先が動く道を描くと、真ん中の軸だけが「峠」になっている。</p></div></li>
+  <li><div class="w">原子の角運動量<a data-ch="qm-09">量子力学 第9章</a></div><div><p>回転が、とびとびの値しかとれなくなる。分子の慣性モーメントは、吸う光の色からわかる。</p></div></li>
+  <li><div class="w">回っていないのに、角運動量をもつ<a data-ch="qm-11">量子力学 第11章</a></div><div><p>電子は、こまのように首を振る。だが、小さな球が回っているのではない。</p></div></li>
+</ol>
+
+<h2 id="s9" data-s="9 まとめ"><span class="n">9</span>まとめ</h2>
+<div class="scroll"><table style="min-width:600px">
+  <thead><tr><th>何を表すか</th><th>式</th><th>本文</th><th>覚え方</th></tr></thead>
+  <tbody>
+    <tr><td>慣性モーメント</td><td>\(I=\sum m_ir_i^2,\ \ L=I\omega,\ \ I\dot\omega=N\)</td><td><a data-eq="moment-inertia"></a></td><td>軸から遠い質量が、2乗で効く</td></tr>
+    <tr><td>平行軸の定理</td><td>\(I=I_{\mathrm G}+Mh^2\)</td><td><a data-eq="parallel-axis"></a></td><td>重心を通る軸が、最も回しやすい</td></tr>
+    <tr><td>転がる速さ</td><td>\(v=\sqrt{2gh/(1+c)}\)</td><td><a data-eq="rolling-speed"></a></td><td>質量も半径も関係ない。形だけ</td></tr>
+    <tr><td>トルクと角運動量の向き</td><td>\(\mathrm d\boldsymbol L=\boldsymbol N\,\mathrm dt\)</td><td><a data-eq="torque-vector"></a></td><td>矢印は、トルクの向きへ動く</td></tr>
+    <tr><td>歳差運動</td><td>\(\Omega=Mg\ell/I\omega\)</td><td><a data-eq="precession-rate"></a></td><td>速く回るほど、ゆっくり首を振る</td></tr>
+    <tr><td>慣性テンソル</td><td>\(\boldsymbol L=\mathsf I\,\boldsymbol\omega\)</td><td><a data-eq="inertia-tensor"></a></td><td>軸と角運動量の向きは、ふつう一致しない</td></tr>
+    <tr><td>慣性主軸</td><td>\(L_i=I_i\omega_i\)</td><td><a data-eq="principal-form"></a></td><td>うまい三本の軸なら、三つの数で済む</td></tr>
+    <tr><td>オイラーの方程式</td><td>\(I_1\dot\omega_1=(I_2-I_3)\omega_2\omega_3\) ほか</td><td><a data-eq="euler-equations"></a></td><td>体と一緒に回って見た式</td></tr>
+    <tr><td>わずかなずれの育ち方</td><td>\(\ddot\omega_2\propto-(I_1-I_2)(I_1-I_3)\,\omega_2\)</td><td><a data-eq="wobble-growth"></a></td><td>真ん中の軸だけが、ひっくり返る</td></tr>
+  </tbody></table></div>
+
+<h3 id="conv">記号の約束</h3>
+<p>同じ内容でも、本によって文字の決め方や符号が違う。ほかの本やAIの説明と式が食い違ったら、まずこの表を見よう。</p>
+<div class="scroll"><table class="conv" style="min-width:600px">
+  <thead><tr><th>記号</th><th>この章での意味</th><th>ほかの本では</th></tr></thead>
+  <tbody>
+    <tr><td>\(I\)</td><td>慣性モーメント</td><td>\(J\) と書く本もある。電流の \(I\) とは別のもの</td></tr>
+    <tr><td>\(\mathsf I\)</td><td>慣性テンソル（3行3列の行列）</td><td>\(\boldsymbol I\)、\(I_{ij}\) とも書く</td></tr>
+    <tr><td>\(I_{\mathrm G}\)</td><td>重心を通る軸のまわりの慣性モーメント</td><td>\(I_{\mathrm{cm}}\) とも書く</td></tr>
+    <tr><td>\(\omega\)</td><td>自転の角速度</td><td></td></tr>
+    <tr><td>\(\Omega\)</td><td>首振り（歳差運動）の角速度</td><td>前の章では、回る座標の角速度だった</td></tr>
+    <tr><td>\(\ell\)</td><td>支えた点から重心までの長さ</td><td>\(h\)、\(a\) とも書く</td></tr>
+    <tr><td>\(c\)</td><td>\(I=cMR^2\) の係数。形で決まる数</td><td>\(\beta\) や \(k^2/R^2\) と書く本もある</td></tr>
+    <tr><td>\(N\)、\(\boldsymbol N\)</td><td>トルク</td><td>\(\tau\) とも書く</td></tr>
+    <tr><td>番号 1, 2, 3</td><td>体に張りついた慣性主軸</td><td>空間に固定した \(x,y,z\) とは別のもの</td></tr>
+  </tbody></table></div>
+
+<h2 id="discuss" data-s="AIと議論する">AIと議論して、理解を確かめる</h2>
+<p>わかったつもりかどうかは、自分の言葉で説明してみるとわかる。ふだん使っているAIに、議論の相手になってもらおう。下のボタンを押すと、選んだ節の本文、記号の約束、進め方の指示をまとめた文章がコピーされる。このページから外へは、何も送られない。</p>
+<section class="ai" data-ai="discuss">
+  <ul>
+    <li data-sec="s1">止まったこまは倒れ、回るこまは倒れない。重力のはたらき方に、違いはあるのか。</li>
+    <li data-sec="s2">同じ質量なのに、回しやすいものと回しにくいものがあるのはなぜか。身のまわりの例を挙げよう。</li>
+    <li data-sec="s3">坂を転がる競争で、質量も半径も結果に関係しないのはなぜか。</li>
+    <li data-sec="s4">下へ引かれているこまが、下ではなく横へ動く。円運動と比べて説明しよう。</li>
+    <li data-sec="s4">自転車が倒れないのは、車輪がこまになっているから、という説明は、どこが不十分か。</li>
+    <li data-sec="s5">回転の軸と、角運動量の向きが違うとは、どういうことか。例を使って説明しよう。</li>
+    <li data-sec="s6">スマートフォンを縦回転させると、必ずひっくり返るのはなぜか。</li>
+    <li data-sec="s7">地球の軸が首を振ることは、こまの首振りと、どこが同じで、どこが違うか。</li>
+    <li>この章でいちばん大切だと思う考えを一つ選び、なぜ大切なのかを説明しよう。</li>
+  </ul>
+</section>
+<p class="skip">AIの説明が、いつも正しいとは限らない。式や数値が教科書と食い違ったら、<a href="#conv">記号の約束</a>の違いなのか、どちらかの誤りなのかを、自分で確かめよう。AIを使わない場合も、上の問いに紙の上で答えてみるだけで、あやしい所が見つかる。</p>
+
+<nav class="next" aria-label="次に進む">
+  <a href="../problems/cm-10.html"><b>問題を解く</b>「剛体の運動」11題。数学の準備運動つき</a>
+  <a href="../outline.html#la-04"><b>数学を固める</b>固有値と対角化（準備中）</a>
+  <a href="../outline.html#cm-11"><b>次の章</b>次元解析とスケーリング（準備中）</a>
+</nav>
+
+</main>
+</div>
+<script src="../assets/vendor/katex/katex.min.js"></script>
+<script src="../assets/js/tb.js"></script>
+<script src="../data/catalog.js"></script>
+<script src="../data/math-cards.js"></script>
+<script src="../data/terms.js"></script>
+<script src="../data/prompts.js"></script>
+<script src="../assets/js/ai.js"></script>
+<script src="../assets/js/sims.js"></script>
+</body>
+</html>
