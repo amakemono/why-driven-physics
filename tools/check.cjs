@@ -27,8 +27,12 @@ for (const [id, s] of Object.entries(TB.sets)) for (const d of ['problems', 'sol
 /* 数式：書き誤りと、標準のTeXに直しても表示が変わらないこと */
 const dec = (s) => s.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
 const seen = (h) => h.replace(/<span class="katex-mathml">[\s\S]*?<\/math><\/span>/, '').replace(/<[^>]+>/g, '').replace(/\s+/g, '');
+/* 分母が積なのに、かっこがない割り算（1/2m は、1/(2m) とも m/2 とも読める） */
+const ATOM = String.raw`(?:\\[XVA]\{(?:[^{}]|\{[^{}]*\})*\}|\\(?:alpha|beta|gamma|delta|epsilon|varepsilon|eta|theta|kappa|lambda|mu|nu|rho|sigma|tau|phi|varphi|omega|Omega|pi|ell|hbar|Theta|varTheta)(?![a-zA-Z])|[A-Za-z])(?:[_^](?:\{(?:[^{}]|\{[^{}]*\})*\}|\\[a-zA-Z]+(?![a-zA-Z])|\w))*`;
+const SLASH = new RegExp(String.raw`/(?:\d+(?:\.\d+)?\s*${ATOM}|${ATOM}\s*${ATOM})`);
 function math(name, src, big) {
   const t = dec(src.trim()), rows = /\\begin/.test(t) || !t.includes('&') ? [t] : [t.slice(0, t.indexOf('&')), '{}' + t.slice(t.indexOf('&') + 1)];
+  const sl = t.replace(/\\(?:mathrm|mathsf|text)\s*\{[^{}]*\}/g, '').match(SLASH); if (sl) err(name, '割り算の分母にかっこがない（1/2m ではなく 1/(2m)）', sl[0], '：', t.slice(0, 60));
   for (const r of rows) {
     tex++;
     try {

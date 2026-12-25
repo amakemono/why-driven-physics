@@ -346,7 +346,7 @@
   </ol>
 </figure>
 
-<p>抵抗が強すぎると、なぜかえって遅くなるのか。抵抗は、行き過ぎる勢いを奪うだけではない。<strong>つり合いの位置へ戻る動きも、同じようにじゃまする</strong>からである。はちみつの中で、ばねに引かれるおもりを思い浮かべよう。揺れはしないが、じりじりとしか戻れない。根にも、それが現れている。\(\gamma\) が \(\omega_0\) よりずっと大きいと、二つの根のうち0に近いほうは、およそ \(-\omega_0^2/2\gamma\) になる。抵抗を2倍にすると、戻るのにかかる時間も、およそ2倍に延びるのである。</p>
+<p>抵抗が強すぎると、なぜかえって遅くなるのか。抵抗は、行き過ぎる勢いを奪うだけではない。<strong>つり合いの位置へ戻る動きも、同じようにじゃまする</strong>からである。はちみつの中で、ばねに引かれるおもりを思い浮かべよう。揺れはしないが、じりじりとしか戻れない。根にも、それが現れている。\(\gamma\) が \(\omega_0\) よりずっと大きいと、二つの根のうち0に近いほうは、およそ \(-\omega_0^2/(2\gamma)\) になる。抵抗を2倍にすると、戻るのにかかる時間も、およそ2倍に延びるのである。</p>
 
 <div class="box"><span class="kind">身のまわりで</span>
 <h3>止まり方を設計する</h3>
@@ -427,7 +427,7 @@
 <p>揺れの大きさを表す<a data-eq="resonance-amp"></a>は複雑に見える。しかし、押す速さを三つに分けて考えると、それぞれに簡単な意味がある。</p>
 <ul>
   <li><strong>ゆっくり押す</strong>（\(\omega\ll\omega_0\)）　外力は復元力とつり合う。\(\X x\simeq \A F/k\) で、揺れは力と同じ向きになる。</li>
-  <li><strong>速すぎる</strong>（\(\omega\gg\omega_0\)）　外力は慣性に使われる。\(\X x\simeq-\A F/m\omega^2\) で、揺れは力と逆向きになり、小さい。</li>
+  <li><strong>速すぎる</strong>（\(\omega\gg\omega_0\)）　外力は慣性に使われる。\(\X x\simeq-\A F/(m\omega^2)\) で、揺れは力と逆向きになり、小さい。</li>
   <li><strong>ちょうど</strong>（\(\omega=\omega_0\)）　復元力と慣性が打ち消し合い、外力の相手は抵抗だけになる。だから、抵抗が小さいほど揺れは大きい。これが、共振のしくみである。</li>
 </ul>
 <p>大阪のビルには、その後、揺れに抵抗する装置（ダンパー）が数多くとりつけられた。地震の揺れの周期は変えられない。だが、\(\gamma\) を大きくすれば、共振の山を低くすることはできる。</p>
@@ -442,7 +442,7 @@
 <p>まず、幅から調べよう。弱い減衰の振動子が受けとる仕事率を、押す速さ \(\omega\) の関数として描くと、共振点を頂上とする山になる。</p>
 <div data-eq="resonance-width">\[\avg{P}\propto\frac{1}{(\omega-\omega_0)^2+\gamma^2},\qquad \Delta\omega=2\gamma=\frac{\omega_0}{Q}\]</div>
 <p>分母は、共振点で最も小さく \(\gamma^2\) になり、そこから \(\gamma\) だけ離れると \(2\gamma^2\) になる。つまり、頂上から左右に \(\gamma\) ずつ離れた所で、高さが半分になる。その間の幅が \(\Delta\omega=2\gamma\) である。</p>
-<p>次に、寿命である。押すのをやめて放っておくと、エネルギーは \(\ee^{-2\gamma t}\) で減っていく。\(1/\ee\)（約37%）に減るまでの時間を寿命 \(\tau\) とよぶと、\(\tau=1/2\gamma\) になる。幅も寿命も、同じ \(\gamma\) で決まっていた。二つをかけると、\(\gamma\) が消える。</p>
+<p>次に、寿命である。押すのをやめて放っておくと、エネルギーは \(\ee^{-2\gamma t}\) で減っていく。\(1/\ee\)（約37%）に減るまでの時間を寿命 \(\tau\) とよぶと、\(\tau=1/(2\gamma)\) になる。幅も寿命も、同じ \(\gamma\) で決まっていた。二つをかけると、\(\gamma\) が消える。</p>
 <div class="key" data-eq="width-lifetime"><b>共振の幅と、寿命</b>
 \[\Delta\omega\cdot\tau=1\]</div>
 
@@ -521,7 +521,7 @@
     <tr><td>運動方程式</td><td>\(m\ddot x=-kx\)</td><td><a data-eq="harmonic-eom"></a></td><td>復元力はずれに比例し、向きは逆</td></tr>
     <tr><td>角振動数と周期</td><td>\(\omega_0=\sqrt{k/m},\ \ T=2\pi/\omega_0\)</td><td><a data-eq="harmonic-period"></a></td><td>固いほど速く、重いほど遅い。振幅によらない（等時性）</td></tr>
     <tr><td>エネルギー</td><td>\(E=\frac12kA^2\)</td><td><a data-eq="harmonic-energy"></a></td><td>振幅の2乗。平均すると運動とばねで半分ずつ</td></tr>
-    <tr><td>減衰</td><td>\(\ee^{-\gamma t}\)、\(\ Q=\omega_0/2\gamma\)</td><td><a data-eq="q-value"></a></td><td>およそ \(Q\) 回揺れて止まる</td></tr>
+    <tr><td>減衰</td><td>\(\ee^{-\gamma t}\)、\(\ Q=\omega_0/(2\gamma)\)</td><td><a data-eq="q-value"></a></td><td>およそ \(Q\) 回揺れて止まる</td></tr>
     <tr><td>共振</td><td>\(\delta=90°\)、\(\ \Delta\omega=2\gamma\)</td><td><a data-eq="resonance-width"></a></td><td>力と速度がそろう。長持ちするほど鋭い</td></tr>
     <tr><td>谷底のばね定数</td><td>\(k=U''(x_0)\)</td><td><a data-eq="valley-spring"></a></td><td>安定な谷の底は放物線</td></tr>
   </tbody></table></div>
@@ -540,7 +540,7 @@
     <tr><td>\(\omega\)</td><td>外から押す力の角振動数（第6節）</td><td>\(\Omega\) や \(\omega_{\mathrm d}\) とも書く</td></tr>
     <tr><td>\(\omega_1\)</td><td>減衰振動の揺れの速さ \(\sqrt{\omega_0^2-\gamma^2}\)</td><td>\(\omega'\) や \(\omega_{\mathrm d}\) とも書く</td></tr>
     <tr><td>\(\gamma\)</td><td>抵抗力を \(-2m\gamma\dot x\) と書く。振幅は \(\ee^{-\gamma t}\)、エネルギーは \(\ee^{-2\gamma t}\) に比例して減る</td><td>抵抗力を \(-m\gamma\dot x\) と書く本では、\(\gamma\) の値がこの章の2倍になる。そのとき \(Q=\omega_0/\gamma\)</td></tr>
-    <tr><td>\(\tau\)</td><td>寿命 \(1/2\gamma\)。<strong>エネルギー</strong>が \(1/\ee\) になるまでの時間</td><td><strong>振幅</strong>が \(1/\ee\) になる時間 \(1/\gamma\) を指す本もある</td></tr>
+    <tr><td>\(\tau\)</td><td>寿命 \(1/(2\gamma)\)。<strong>エネルギー</strong>が \(1/\ee\) になるまでの時間</td><td><strong>振幅</strong>が \(1/\ee\) になる時間 \(1/\gamma\) を指す本もある</td></tr>
     <tr><td>\(\delta\)</td><td>押す力からの揺れの<strong>遅れ</strong>。\(x=|X|\cos(\omega t-\delta)\)、\(0\le\delta\le\pi\)</td><td>\(\cos(\omega t+\delta)\) と書く本では、負の値になる</td></tr>
     <tr><td>\(X\)</td><td>複素数の振幅。時間は \(\ee^{+\ii\omega t}\) で表し、最後に実部をとる</td><td>\(\ee^{-\ii\omega t}\) を使う分野（量子力学や光学）では、\(\ii\) の符号がすべて逆になる</td></tr>
   </tbody></table></div>
