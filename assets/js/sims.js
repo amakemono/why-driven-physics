@@ -1379,6 +1379,64 @@
     }).draw();
   };
 
+  /* ===== 力学 第12章「剛体のつり合いと振り子」 ===== */
+  /* やじろべえ：体20 gの粒（指先の3 cm上）と、15 cmの腕の先のおもり30 gが二つ。長さはcm。l は重心が指先の下にある距離 */
+  TB.yaji = (al) => { const M = 80, l = (60 * 15 * sin(al) - 60) / M, I = 60 * 225 + 20 * 9; return { l, I, w2: M * 980 * l / I }; };
+  const drawYaji = (p, cx, cy, k, th, al, c) => {          // 指先 (cx,cy)、1 cm = k px、傾き th（反時計回りが正）
+    const g = p.g, q = (x, y) => [cx + (x * cos(th) - y * sin(th)) * k, cy - (x * sin(th) + y * cos(th)) * k], h = [0, 5.2]; g.lineCap = 'round';
+    for (const s of [-1, 1]) { const w = [s * 15 * cos(al), -15 * sin(al)]; g.strokeStyle = c.line; g.lineWidth = max(2, k * .3); g.beginPath(); g.moveTo(...q(0, 0)); g.lineTo(...q(...w)); g.stroke(); p.dot(...q(...w), 1.5 * k, c.w, c.ring); }
+    p.seg(...q(0, 0), ...q(0, 3), c.line, k * .9); g.lineCap = 'butt'; p.dot(...q(0, 3), 1.15 * k, c.body, c.ring); p.dot(...q(...h), 1.25 * k, c.body, c.ring); return q;
+  };
+  S.yajirobe = (fig) => {
+    const { cvs, P, ctls, read } = build(fig, 2), cv = cvs[0], RAD = PI / 180, TM = 6; let th = 12 * RAD, w = 0, t = 0, run = false, hist = [], down = false, held = false, tried = false;
+    const al = slider(ctls, '腕の垂れ', -10, 70, 1, 30, (q) => q + '°', () => put(12)); buttons(ctls, [['傾けて放す', () => { tried = true; put(12); go(); }, 'main'], ['止める・続ける', () => { if (!down && t < TM && hist.length) { run = !run; L.set(run); } }]]);
+    const info = () => { const { l } = TB.yaji(al.v * RAD); read.innerHTML = `傾き <b>${fx(th / RAD, 0)}°</b>　時刻 <b>${fx(t, 1)} 秒</b>　${down ? '<b>落ちた</b>' : run || t > 0 ? '指先の上にある' : '人形をつまんで傾けられる'}`; };
+    const put = (d) => { th = d * RAD; w = 0; t = 0; hist = [[0, d]]; down = false; run = false; info(); L?.set(false); }, go = () => { run = true; L.set(true); };
+    const frame = (dt) => {
+      if (dt && run && !held) { const { w2 } = TB.yaji(al.v * RAD), n = 10, h = dt / n; for (let i = 0; i < n && !down; i++) { w -= w2 * sin(th) * h / 2; th += w * h; w -= w2 * sin(th) * h / 2; t += h; if (abs(th) > 80 * RAD) down = true; } hist.push([t, th / RAD]); info(); if (down || t >= TM) { run = false; L.set(false); } }
+      const a = P[0].begin(); if (!a.w) return; const g = a.g, k = max(1, min(a.w / 37, a.h / 37)), cx = a.w / 2, cy = a.h * .46; g.fillStyle = C.soft; g.strokeStyle = C.ink2; g.lineWidth = 1.6; const f = k * 1.1; g.beginPath(); g.moveTo(cx - f, a.h + 4); g.lineTo(cx - f, cy + f); g.arc(cx, cy + f, f, PI, 0); g.lineTo(cx + f, a.h + 4); g.closePath(); g.fill(); g.stroke();
+      drawYaji(a, cx, cy, k, th, al.v * RAD, { line: C.ink, w: C.shu, body: C.x, ring: C.raise }); if (!tried && !run) a.text('つまんで傾ける', cx, 6, C.ink, 'center', 'top', '700');
+      const b = P[1].begin(); b.view(44, 28, b.w - 58, b.h - 76, [0, TM], [-80, 80]); b.axes({ xt: [0, 2, 4, 6], yt: [-80, -40, 0, 40, 80], yf: (q) => fx(q, 0) + '°', xl: '時刻（秒）' }); b.text('傾き', b.vx - 34, 4, C.x, 'left', 'top', '700'); b.path([[0, 0], [TM, 0]], C.ink2, 1.2); b.path(hist, C.x, 2.6); const z = hist.at(-1); b.dot(b.X(z[0]), b.Y(max(-80, min(80, z[1]))), 6, C.x);
+    };
+    let from = 0; drag(cv, (px, py, ty) => { const p = P[0], q = atan2(p.h * .46 - py, px - p.w / 2); if (ty === 'pointerdown') { put(th / RAD); held = tried = true; from = q - th; } let d = q - from; d = atan2(sin(d), cos(d)); put(max(-60, min(60, d / RAD))); }, () => { held = false; go(); });
+    let L; put(12); L = loop(cv, frame, false);
+  };
+  S.heroYajirobe = (cv) => { const p = new Plot(cv); let t = 0; loop(cv, (dt) => { t += dt; p.begin(); const { w: W, h: H, g } = p; if (!W) return; const k = min(W / 38, H / 26), cx = W / 2, cy = H * .5, f = k; g.fillStyle = '#ffffff22'; g.beginPath(); g.moveTo(cx - f, H); g.lineTo(cx - f, cy + f); g.arc(cx, cy + f, f, PI, 0); g.lineTo(cx + f, H); g.closePath(); g.fill(); drawYaji(p, cx, cy, k, .3 * cos(sqrt(TB.yaji(PI / 6).w2) * t), PI / 6, { line: '#ffffff', w: '#e8502f', body: '#ffb27a', ring: '#ffffff' }); }).draw(); };
+
+  /* はしご：人60 kg、はしご15 kg、壁はなめらか */
+  TB.ladder = (th, s) => (7.5 + 60 * s) / 75 / Math.tan(th);
+  S.ladder = (fig) => {
+    const { cvs, P, ctls, read } = build(fig, 2), RAD = PI / 180;
+    const s = slider(ctls, '人の位置（下の端が0、上の端が100）', 0, 100, 1, 20, (q) => q + '%', () => up()), th = slider(ctls, 'はしごと床の角度', 50, 80, 1, 65, (q) => q + '°', () => up()), mu = slider(ctls, '床との静止摩擦係数', .1, .8, .05, .35, (q) => fx(q), () => up());
+    const up = () => { const r = TB.ladder(th.v * RAD, s.v / 100), N = 75 * 9.8; read.innerHTML = `床が押し上げる力 <b>${fx(N, 0)} N</b>　壁の力と摩擦力 <b>${fx(r * N, 0)} N</b>　必要な摩擦力は、垂直抗力の <b>${fx(r)}</b> 倍　${r > mu.v ? '<b>滑る</b>' : '滑らない'}`; L?.draw(); };
+    const frame = () => {
+      const a = P[0].begin(); if (!a.w) return; const g = a.g, q = th.v * RAD, r = TB.ladder(q, s.v / 100), bad = r > mu.v, F = a.h * .26, len = min(a.h * .66, a.w * .62), y0 = a.h - F * .62 - 26, wx = a.w * .62 + len * .1, x0 = wx - len * cos(q), at = (u) => [x0 + len * u * cos(q), y0 - len * u * sin(q)];
+      a.seg(8, y0, a.w - 8, y0, C.ink2, 2); a.seg(wx, y0, wx, 10, C.ink2, 2); g.fillStyle = C.soft; g.fillRect(wx, 10, a.w - 8 - wx, y0 - 10);
+      const ux = sin(q) * 5, uy = cos(q) * 5; for (const z of [-1, 1]) a.seg(x0 + ux * z, y0 + uy * z, at(1)[0] + ux * z, at(1)[1] + uy * z, C.ink, 2); for (let i = 1; i < 12; i++) { const c = at(i / 12); a.seg(c[0] - ux, c[1] - uy, c[0] + ux, c[1] + uy, C.ink, 1.6); }
+      const m = at(s.v / 100), c = at(.5), K = F / 735; a.dot(...m, 9, C.x); a.arrow(...m, m[0], m[1] + 588 * K, C.a, 3); a.arrow(...c, c[0], c[1] + 147 * K, C.a, 3); a.text('人の重さ', m[0] + 13, m[1] + 12, C.a, 'left', 'middle', '700');
+      a.arrow(x0, y0 + F * .62, x0, y0 + 2, C.a, 3); a.text('床が押し上げる力', x0 + 9, y0 + F * .62, C.a, 'left', 'middle', '700'); const h = max(3, r * 735 * K); a.arrow(x0, y0, x0 + h, y0, C.a, 3); a.text('摩擦力', x0 - 9, y0 + 14, C.a, 'right', 'middle', '700'); const t = at(1); a.arrow(t[0], t[1], t[0] - h, t[1], C.a, 3); a.text('壁の力', t[0] - h - 5, t[1] - 4, C.a, 'right', 'middle', '700'); if (bad) a.text('足もとが滑る', 12, 8, C.ng, 'left', 'top', '700');
+      const b = P[1].begin(); b.view(40, 30, b.w - 54, b.h - 78, [0, 100], [0, .8]); b.axes({ xt: [0, 25, 50, 75, 100], yt: [0, .2, .4, .6, .8], yf: (v) => fx(v, 1), xl: '人の位置（%）' }); b.text('必要な摩擦力 ÷ 垂直抗力', b.vx - 30, 4, C.a, 'left', 'top', '700'); b.path([[0, mu.v], [100, mu.v]], C.ink2, 1.6, [6, 5]); b.text('出せる限界', b.vx + 5, b.Y(mu.v) - 4, C.ink2, 'left', 'bottom'); b.fn((v) => TB.ladder(q, v / 100), 0, 100, C.a, 2.6); b.dot(b.X(s.v), b.Y(r), 6.5, bad ? C.ng : C.a);
+    };
+    let L; up(); L = loop(cvs[0], frame, false);
+  };
+
+  /* 1 mの一様な棒の支点を動かす。h は支点から重心までの距離（m） */
+  TB.rodT = (h) => 2 * PI * sqrt((1 / 12 + h * h) / (9.8 * h));
+  S.pivotrod = (fig) => {
+    const { cvs, P, ctls, read } = build(fig, 2), cv = cvs[0]; let th = .2, w = 0, t = 0, tried = false, seen = new Map(), last = 0, T = null;
+    const h = slider(ctls, '支点から重心までの距離', 5, 50, 1, 50, (q) => q + ' cm', () => { tried = true; reset(); }), [pb] = buttons(ctls, [['', (b) => L.toggle(b)], ['記録を消す', () => { seen.clear(); L.draw(); }]]);
+    const info = () => { read.innerHTML = `支点から重心まで <b>${h.v} cm</b>　測った周期 <b>${T ? fx(T) + ' 秒' : '測っている（1往復待つ）'}</b>`; };
+    const reset = () => { th = .2; w = 0; t = 0; last = 0; T = null; info(); L?.draw(); };
+    const step = (dt) => { const H = h.v / 100, W2 = 9.8 * H / (1 / 12 + H * H), n = 16, e = dt / n; for (let i = 0; i < n; i++) { const o = th; w -= W2 * sin(th) * e / 2; th += w * e; w -= W2 * sin(th) * e / 2; t += e; if (o < 0 && th >= 0) { const z = t - e * th / (th - o); if (last && !T) { T = z - last; seen.set(h.v, T); info(); } last = z; } } };
+    const geo = (a) => ({ k: max(1, (a.h - 40) / 1.55), cx: a.w * .5, cy: a.h * .4 });
+    const frame = (dt) => {
+      if (dt) step(dt); const a = P[0].begin(); if (!a.w) return; const g = a.g, { k, cx, cy } = geo(a), H = h.v / 100, q = (d) => [cx + d * k * sin(th), cy + d * k * cos(th)]; g.lineCap = 'round'; a.seg(...q(H - .5), ...q(H + .5), C.ink, 13); a.seg(...q(H - .5), ...q(H + .5), C.soft, 9); g.lineCap = 'butt'; a.dot(...q(H), 7, C.shu); a.text('重心', q(H)[0] + 14, q(H)[1], C.shu, 'left', 'middle', '700'); a.dot(cx, cy, 7, C.x); a.text('支点', cx - 14, cy, C.x, 'right', 'middle', '700'); if (!tried) a.text('棒をつまんで上下に', 8, 6, C.ink, 'left', 'top', '700');
+      const b = P[1].begin(); b.view(40, 30, b.w - 54, b.h - 78, [0, 50], [1.2, 3]); b.axes({ xt: [0, 10, 20, 30, 40, 50], yt: [1.5, 2, 2.5, 3], yf: (v) => fx(v, 1), xl: '支点から重心まで（cm）' }); b.text('周期（秒）', b.vx - 30, 4, C.x, 'left', 'top', '700'); if (seen.size > 3) b.fn((v) => TB.rodT(v / 100), 5, 50, C.rule, 2); for (const [x, y] of seen) b.dot(b.X(x), b.Y(y), x === h.v ? 6.5 : 4.5, C.x); if (T) { b.path([[0, T], [50, T]], C.ink2, 1.2, [6, 5]); }
+    };
+    let y0 = 0, h0 = 0; drag(cv, (px, py, ty) => { if (ty === 'pointerdown') { y0 = py; h0 = h.v; } tried = true; const n = max(5, min(50, Math.round(h0 + (py - y0) / geo(P[0]).k * 100))); if (n !== h.v || ty === 'pointerdown') { h.v = n; reset(); } });
+    let L; reset(); L = loop(cv, frame); if (calm) { while (!T) step(.02); info(); } pb.textContent = L.label();
+  };
+
   /* ===== 力学 第11章「次元解析とスケーリング」 ===== */
   /* 火の玉の半径（ミリ秒, m）。公開された連続写真から、テイラーが読みとった値 */
   TB.trinity = [[.1, 11.1], [.24, 19.9], [.38, 25.4], [.52, 28.8], [.66, 31.9], [.8, 34.2], [.94, 36.3], [1.08, 38.9], [1.22, 41], [1.36, 42.8], [1.5, 44.4], [1.65, 46], [1.79, 46.9], [1.93, 48.7], [3.26, 59], [3.53, 61.1], [3.8, 62.9], [4.07, 64.3], [4.34, 65.6], [4.61, 67.3], [15, 106.5], [25, 130], [34, 145], [53, 175], [62, 185]];
