@@ -279,7 +279,7 @@
     TB.page && TB.page();           // 各ページが本文を組み立てる場合
     TB.deriv(D); TB.render(D.body); numbers(); TB.toc(); anatomy(); quiz();
     TB.sims && TB.sims(); TB.ai && TB.ai();
-    D.body.append(el(`<footer class="foot">構想確認用サンプル（2026年12月）。数式表示：KaTeX（MITライセンス）</footer>`));
+    D.body.append(el(`<footer class="foot">この本はAIを使って執筆しており、間違いを含む可能性があります。<a href="${TB.base}outline.html#ai">AIと作り、AIと学ぶ</a><br>数式表示：KaTeX（MITライセンス）</footer>`));
     if (location.hash) { const t = D.getElementById(decodeURIComponent(location.hash.slice(1))); if (t) { if (t.tagName === 'DETAILS') t.open = true; t.scrollIntoView({ behavior: 'instant' }); } }
     D.documentElement.dataset.ready = '1';
   });
