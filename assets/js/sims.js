@@ -1571,6 +1571,39 @@
     let L; back(); L = loop(cvs[0], frame); run = L.on; pb.textContent = run ? '止める' : '動かす';
   };
 
+  /* ########## 解析力学 第3章 ########## */
+  /* 道の作用：ボール0.10 kg、0秒と1秒で手の高さ。折れ線（点は0.1秒ごと） */
+  TB.pathS = (y, m = .1, h = .1) => { let s = 0; for (let i = 1; i < y.length; i++) s += m * (y[i] - y[i - 1]) ** 2 / (2 * h) - m * 9.8 * (y[i] + y[i - 1]) / 2 * h; return s; };
+  S.pathact = (fig) => {
+    const { cvs, P, ctls, read } = build(fig, 2), N = 10, YM = 3; let y, log, best, t = -1, moved = false, thrown = false;
+    buttons(ctls, [['ボールを投げる', () => { thrown = true; t = 0; L.set(true); info(); }, 'main'], ['点を平らにもどす', () => { reset(); }], ['まん中を高く', () => { y = y.map((_, i) => 9.6 * (i / N) * (1 - i / N)); put(); L.draw(); }]]);
+    const reset = () => { y = Array(N + 1).fill(0); log = []; t = -1; thrown = moved = false; put(); L?.set(false); }, put = () => { const s = TB.pathS(y); log.push(s); if (log.length > 400) log.shift(); best = min(...log); info(); };
+    const info = () => { const s = TB.pathS(y); read.innerHTML = `いまの道の「差の合計」 <b>${fx(s, 3)} J·s</b>　これまでの最小 <b>${fx(best, 3)} J·s</b>${thrown && t < 0 ? `　実際のボールの道 <b>${fx(-.1 * 96.04 / 24 * .99, 3)} J·s</b>（折れ線で計算）` : ''}`; };
+    const V = (p) => p.view(40, 30, p.w - 56, p.h - 78, [0, 1], [-.4, YM]);
+    const frame = (dt) => {
+      if (dt && t >= 0) { t += dt; if (t >= 1) { t = -1; L.set(false); info(); } }
+      const a = P[0].begin(); if (!a.w) return; V(a); a.axes({ xt: [0, .25, .5, .75, 1], yt: [0, 1, 2, 3], xf: (v) => fx(v), xl: '時刻（秒）' }); a.text('高さ（m）', 8, 4, C.x, 'left', 'top', '700'); a.path([[0, 0], [1, 0]], C.ink2, 1.2);
+      const B = (s) => 4.9 * s * (1 - s); if (thrown) a.fn(B, 0, t < 0 ? 1 : t, C.shu, 3); a.path(y.map((v, i) => [i / N, v]), C.x, 2.6); y.forEach((v, i) => (i && i < N ? a.dot(a.X(i / N), a.Y(v), 7, C.x) : a.dot(a.X(i / N), a.Y(v), 6, C.ink))); if (t >= 0) a.dot(a.X(t), a.Y(B(t)), 9, C.shu); if (thrown) a.text('実際のボール', a.vx + a.vw, 4, C.shu, 'right', 'top', '700'); else if (!moved) a.text('点をつまんで上下に動かす', a.vx + a.vw / 2, a.Y(1.6), C.ink, 'center', 'middle', '700');
+      const b = P[1].begin(); b.view(48, 30, b.w - 62, b.h - 66, [0, max(60, log.length)], [-.5, .5]); b.axes({ yt: [-.4, -.2, 0, .2, .4], yf: (v) => fx(v, 1) }); b.text('「差の合計」の移り変わり（J·s）', 8, 4, C.ink, 'left', 'top', '700'); b.path(log.map((v, i) => [i, v]), C.ink, 2.2); b.path([[0, best], [max(60, log.length), best]], C.x, 1.4, [5, 5]); b.dot(b.X(log.length - 1), b.Y(max(-.5, min(.5, log.at(-1)))), 6, C.ink); b.text('これまでの最小', b.vx + b.vw - 4, b.Y(best) - 5, C.x, 'right', 'bottom');
+    };
+    let k = 0; drag(cvs[0], (px, py, ty) => { const p = P[0]; V(p); if (ty === 'pointerdown') k = max(1, min(N - 1, Math.round((px - p.vx) / p.vw * N))); moved = true; if (t >= 0) { t = -1; L.set(false); } y[k] = max(-.4, min(YM, -.4 + (p.vy + p.vh - py) / p.vh * (YM + .4))); put(); L.draw(); });
+    let L; reset(); L = loop(cvs[0], frame, false);
+  };
+  /* 調和振動子の、止まっている道からのずれ。m=1, ω0=π（半周期を1とする） */
+  TB.oscS = (a, n, T) => a * a * T / 4 * PI * PI * (n * n / T / T - 1);
+  S.actcurve = (fig) => {
+    const { cvs, P, ctls, read } = build(fig, 2); let n = 1; const T = slider(ctls, '時間（半周期＝1）', .4, 1.8, .05, .6, (v) => fx(v), () => up()), A = slider(ctls, 'ずらす大きさ a', -1, 1, .05, .5, (v) => fx(v), () => up());
+    const bs = buttons(ctls, [['山が一つ', () => { n = 1; mk(); }], ['山と谷', () => { n = 2; mk(); }]]), mk = () => { bs.forEach((b, i) => b.setAttribute('aria-pressed', i + 1 === n)); up(); };
+    const up = () => { const s = TB.oscS(A.v, n, T.v), q = abs(TB.oscS(1, n, T.v)) < 1e-9; read.innerHTML = `止まっている道と比べた作用の増減 <b>${q ? '0（変わらない）' : fx(s) + (s > 1e-9 ? '（増える）' : s < -1e-9 ? '（減る）' : '')}</b>`; L?.draw(); };
+    const frame = () => {
+      const a = P[0].begin(); if (!a.w) return; a.view(40, 30, a.w - 56, a.h - 78, [0, 1.8], [-1.2, 1.2]); a.axes({ xt: [0, .5, 1, 1.5], yt: [-1, 0, 1], xf: (v) => fx(v, 1), xl: '時刻（半周期＝1）' }); a.text('おもりの位置', 8, 4, C.x, 'left', 'top', '700'); a.path([[0, 0], [T.v, 0]], C.ink, 3); a.fn((t) => A.v * sin(n * PI * t / T.v), 0, T.v, C.shu, 2.6, [7, 4]); a.dot(a.X(0), a.Y(0), 6, C.ink); a.dot(a.X(T.v), a.Y(0), 6, C.ink); a.text('止まっている道', a.vx + 8, a.vy + a.vh - 24, C.ink, 'left', 'bottom'); a.text('ずらした道', a.vx + 8, a.vy + a.vh - 6, C.shu, 'left', 'bottom');
+      const b = P[1].begin(), F = (x) => TB.oscS(x, n, T.v), R = 6; b.view(40, 30, b.w - 56, b.h - 78, [-1, 1], [-R, R]); b.axes({ xt: [-1, 0, 1], yt: [-5, 0, 5], xf: (v) => fx(v, 0), xl: 'ずらす大きさ a' }); b.text('作用の増減', 8, 4, C.ink, 'left', 'top', '700'); b.path([[-1, 0], [1, 0]], C.ink2, 1.2); b.fn(F, -1, 1, C.ink, 2.6); const y = F(A.v); if (abs(y) <= R) b.dot(b.X(A.v), b.Y(y), 7, C.shu); else b.text('枠の外', b.X(A.v), b.vy + 4, C.shu, 'center', 'top', '700'); b.dot(b.X(0), b.Y(0), 5, C.ink);
+    };
+    let L; mk(); L = loop(cvs[0], frame, false);
+  };
+  S.heroPaths = (cv) => { const p = new Plot(cv); let t = 0; loop(cv, (dt) => { t += dt; p.begin(); const { w: W, h: H, g } = p; if (!W) return; const x0 = W * .08, x1 = W * .92, y0 = H * .84, B = (s) => H * .6 * 4 * s * (1 - s), D = [[.5, 0], [-.45, .2], [.25, -.5], [-.2, .55], [.1, .75], [-.65, -.3], [.75, .35], [-.35, -.6]], at = (s, d, k) => [x0 + (x1 - x0) * s, y0 - B(s) - k * H * .32 * (d[0] * sin(PI * s) + d[1] * sin(2 * PI * s))];
+    D.forEach((d, i) => { const k = .8 + .2 * sin(.6 * t + i * 1.3); g.strokeStyle = '#ffffff50'; g.lineWidth = 1.5; g.beginPath(); for (let j = 0; j <= 60; j++) g[j ? 'lineTo' : 'moveTo'](...at(j / 60, d, k)); g.stroke(); }); g.strokeStyle = '#ffb27a'; g.lineWidth = 4; g.beginPath(); for (let j = 0; j <= 60; j++) g[j ? 'lineTo' : 'moveTo'](...at(j / 60, [0, 0], 0)); g.stroke(); const s = (t / 3) % 1; p.dot(...at(s, [0, 0], 0), 11, '#e8502f', '#fff'); p.dot(x0, y0, 7, '#fff', '#fff'); p.dot(x1, y0, 7, '#fff', '#fff'); }).draw(); };
+
   /* ===== 扉絵 ===== */
   S.heroSpring = (cv) => {          // 記録紙に描かれる、おもりの揺れ
     const p = new Plot(cv); let t = 0; const w = '#ffffff';

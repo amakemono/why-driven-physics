@@ -142,5 +142,11 @@ Object.assign(TB.cards, {
   multichain: { t: '多変数の連鎖律', ch: 'ca-04', k: '全微分 合成関数', g: String.raw`
     \[\dv{}{t}f(x(t),y(t),t)=\frac{\partial f}{\partial x}\dot x+\frac{\partial f}{\partial y}\dot y+\frac{\partial f}{\partial t}\]
     <p>関数の中の変数がどれも時間で変わるときは、一つずつ動かした変化を、すべて足す。最後の項は、\(f\) の式に時刻がじかに入っているときだけ現れる。</p>
-    <p>たとえば \(f=x^2y\) なら、\(\dot f=2xy\,\dot x+x^2\dot y\)。</p>` }
+    <p>たとえば \(f=x^2y\) なら、\(\dot f=2xy\,\dot x+x^2\dot y\)。</p>` },
+
+  /* 解析力学 第3章で足したカード */
+  byparts: { t: '部分積分', ch: 'ca-03', k: '積の微分 積分', g: String.raw`
+    \[\int_a^bf\,\dot g\,\dd t=\Bigl[fg\Bigr]_a^b-\int_a^b\dot f\,g\,\dd t\]
+    <p>積の微分 \((fg)'=\dot fg+f\dot g\) を積分し、移項したもの。微分の印を、一方からもう一方へ移せる。そのとき符号が変わり、両端の値が残る。</p>
+    <p>\(g\) が両端で0なら、両端の項は消える。</p>` }
 });

@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>最小作用の原理（解析力学 第3章）</title>
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+</head>
+<body data-vol="physics" data-ch="am-03">
+<div class="hero"><div class="in">
+  <div>
+    <p class="where"><a href="../outline.html#am">物理編 ・ 第2部 解析力学</a> ・ 第3章</p>
+    <h1>最小作用の原理</h1>
+    <p class="ask">粒子は、どうやって「最適な道」を知るのか</p>
+    <p class="lead">投げたボールは、無数にありえた道の中から、ただ一つの道を通る。その道には、ある量がいちばん小さくなる、という目印がついている。力も加速度も使わないのに、運動方程式とまったく同じ答えが出る。まるで、ボールが先を見通して道を選んでいるかのようである。本当に、そうなのだろうか。</p>
+  </div>
+  <canvas data-sim="heroPaths" role="img" aria-label="同じ点から同じ点へ向かう、たくさんの細い道の中で、一本だけが太く光り、球がその上を通る図"></canvas>
+</div></div>
+
+<div class="page">
+<nav class="toc"></nav>
+<main class="text">
+
+<section class="goals">
+  <div><h2>この章でできるようになること</h2>
+    <ul>
+      <li>作用とは何かを、道全体に一つの数をつけることとして説明できる</li>
+      <li>道の上の点を一つずらす計算から、運動方程式を導ける</li>
+      <li>変分を使って、オイラー–ラグランジュ方程式を導ける</li>
+      <li>どの座標でも同じ形の方程式になる理由を、作用を使って説明できる</li>
+      <li>作用が最小ではなく停留になる例を挙げ、見分けられる</li>
+      <li>粒子が先を知らなくても、この原理が成り立つ理由を説明できる</li>
+    </ul></div>
+  <div><h2>先に知っておくこと</h2>
+    <ul>
+      <li>物理：<a data-ch="am-01#s5">ラグランジュ方程式</a>、<a data-ch="cm-04"></a>（運動エネルギーとポテンシャル）、<a data-ch="cm-06"></a>（ばねの振動）</li>
+      <li>数学：<a data-ch="ca-03"></a>（<a data-m="integral">積分</a>）、<a data-ch="ca-04"></a>（<a data-m="partial">偏微分</a>）。読みながら必要な所だけ参照してもよい</li>
+    </ul></div>
+</section>
+
+<h2 id="s1" data-s="1 ありえた道を、全部比べる"><span class="n">1</span>ありえた道を、全部比べる</h2>
+
+<p>ボールを真上に投げたら、ちょうど1秒後に、手に戻ってきた。途中の1秒間、ボールはどこにいたのだろうか。</p>
+
+<p>出発と到着の時刻と場所だけなら、いろいろな道がありうる。すぐに高く上がり、しばらく宙で止まってから、急いで戻る道。まったく上がらず、手の中にいた道。ここで「道」とは、通った場所だけでなく、<strong>いつそこにいたか</strong>まで含めた、動き方の全体をいう。実際のボールは、その中の一本しか通らない。<strong>その一本には、ほかの道にはない目印があるのだろうか。</strong></p>
+
+<p>この問いは、18世紀から人々をとらえてきた。光は、たいてい、進むのにかかる時間がいちばん短い道を通る。それなら、物の動きも、何かがいちばん小さくなる道を通っているのではないか。もしそうなら、力や加速度を一瞬ごとに追いかける代わりに、道全体を見渡す、まったく別の力学ができる。</p>
+
+<fieldset class="quiz guess"><legend>予想してみよう　縦軸を高さ、横軸を時刻にして、道をグラフに描く。二つのエネルギーから作った次の量のうち、実際の道で最も小さくなるのは、どれだろうか。</legend>
+  <div class="opts">
+    <button>運動エネルギーと位置エネルギーの和を、1秒間足し合わせたもの<span class="fb">和はエネルギーで、大切な量である。ただ、手の中で止まっている道なら、この量は0になる。実際の道は、それより小さいだろうか。</span></button>
+    <button>運動エネルギーから位置エネルギーを引いた差を、1秒間足し合わせたもの<span class="fb"><a data-ch="am-01">第1章</a>で出てきた \(L=T-U\) である。差をとることに、意味があるのだろうか。</span></button>
+    <button>運動エネルギーだけを、1秒間足し合わせたもの<span class="fb">なるべく動かないのが得、という予想である。それなら、ボールは手の中から動かないことになる。</span></button>
+  </div>
+</fieldset>
+
+<figure class="sim wide" data-sim="pathact">
+  <figcaption><b>道を手で変えて、いちばん小さい道を探す</b>ボールは0.10 kg。横軸は時刻、縦軸は高さ。0秒と1秒の点は、手の高さに固定してある。途中の点を上下につまむと、「差の合計」（運動エネルギーから位置エネルギーを引いたものを、時間で足し合わせた値）が計算される。</figcaption>
+  <ol class="try">
+    <li>点を動かして、「差の合計」がなるべく小さくなる道を探そう。どんな形になるか。</li>
+    <li>高く上げすぎると、値が増えるのはなぜか。低すぎるときは、どうか。</li>
+    <li>「ボールを投げる」を押し、実際の動きと、自分で見つけた道を重ねてみよう。</li>
+  </ol>
+</figure>
+
+<p>小さくなる道を探していくと、実際のボールの道に近づいていく。この「差の合計」を<a data-w="action">作用</a>といい、\(S\) と書く。</p>
+
+<div class="key" data-eq="action-definition"><b>作用</b>
+\[S=\int_{t_1}^{t_2}L\,\dd t,\qquad L=T-U\]
+道を一本決めると、一つの数が決まる。単位はJ·s。</div>
+
+<h3>高すぎても、低すぎても</h3>
+
+<p>どうして、途中に「ちょうどよい」高さがあるのか。道を \(\X{x}=ct(\tau-t)\) という形に限って、計算してみよう。\(\X{x}\) は手の高さから上向きに測り、\(U=mg\X{x}\) とする。\(\tau\) は手に戻るまでの時間で、\(c\) が大きいほど、高く上がる。</p>
+
+<div class="deriv" data-title="高さを変えると、作用はどう変わるか">
+  <ol>
+    <li>\[\V{\dot x}&=c(\tau-2t)\]<p>\(\X{x}\) を時間で微分する</p></li>
+    <li>\[\int_0^\tau\frac12m\V{\dot x^2}\,\dd t&=\frac{mc^2\tau^3}6\]<p>運動エネルギーの分。\(c\) の2乗で増える</p></li>
+    <li>\[\int_0^\tau mg\X{x}\,\dd t&=\frac{mgc\tau^3}6\]<p>位置エネルギーの分。\(c\) に比例する</p></li>
+    <li>\[S&=\frac{m\tau^3}6\left(c^2-gc\right)\]<p>引き算する</p></li>
+  </ol>
+</div>
+
+<p>高く上がるほど、第2項が効いて、\(S\) は小さくなる。しかし、高く上がって時間どおりに戻るには、速く動かなければならない。すると、第1項が急に増える。<strong>高い所で長くすごしたいが、急ぐのは避けたい。</strong> その釣り合いのとれた所が、\(c=g/2\) である。\(\X{x}=\frac g2t(\tau-t)\) を2回微分すると \(\A{\ddot x}=-g\) で、確かに自由落下の式になっている。\(m=0.10\) kg、\(\tau=1.0\) sなら、最小の値は \(-mg^2\tau^3/24=-0.40\) J·sである。</p>
+
+<p>しかし、これは、ある形の道の中で比べただけである。ほかのどんな形の道と比べても、小さいのだろうか。なぜ、差でなければならないのだろうか。</p>
+
+<ul class="asks">
+  <li><b>なぜ、和ではなく差なのか</b><a href="#s2">第2節</a></li>
+  <li><b>無数にある道を、どうやって一度に比べるのか</b><a href="#s3">第3節</a></li>
+  <li><b>作用は、本当にいつも最小になるのか</b><a href="#s4">第4節</a></li>
+  <li><b>ボールは、先を知っているのか</b><a href="#s5">第5節</a></li>
+  <li><b>作用は、一通りに決まるのか</b><a href="#s6">第6節</a></li>
+</ul>
+
+<h2 id="s2" data-s="2 点を、一つだけずらす"><span class="n">2</span>点を、一つだけずらす</h2>
+
+<p>無数の道を比べるのは大変だが、図でしたように、点を一つだけ動かして比べることなら、すぐできる。本当の道の作用がいちばん小さいなら、どの点を一つだけ動かしても、それより小さくはならないはずである。この条件だけから、何がわかるだろうか。</p>
+
+<p>時間を短い間隔 \(h\) で区切り、道を折れ線で表す。隣り合う三つの時刻での高さを \(\X{a}\)、\(\X{x}\)、\(\X{b}\) とし、真ん中の \(\X{x}\) だけを動かす。</p>
+
+<figure class="fig" data-fig="threepoint"><figcaption><b>真ん中の点だけを、上下に動かす</b>変わるのは、前後の二つの区間の傾き（速さ）と、真ん中の点での位置エネルギーだけである。</figcaption>
+<!--fig-->
+<div class="stage">
+<svg viewBox="0 0 400 250" role="img" aria-label="時刻が等間隔に並ぶ三つの点a、x、bを結ぶ折れ線。真ん中の点xだけを上下に動かす" style="max-width:460px"><path class="g" d="M30 214L373 214" stroke-width="1.3"/><path class="g f" stroke="none" d="M384 214L373 218.6L373 209.4Z"/><path class="g" d="M40 224L40 35" stroke-width="1.3"/><path class="g f" stroke="none" d="M40 24L44.6 35L35.4 35Z"/><path class="g" d="M80 210L80 218" stroke-width="1.3"/><path class="g" d="M200 210L200 218" stroke-width="1.3"/><path class="g" d="M320 210L320 218" stroke-width="1.3"/><path class="g" d="M80 168L200 122L320 112" stroke-width="1.6" stroke-dasharray="5 4"/><path class="x" d="M80 168L200 74L320 112" stroke-width="2.8"/><path class="g" d="M140 200L91 200" stroke-width="1.2"/><path class="g f" stroke="none" d="M80 200L91 195.4L91 204.6Z"/><path class="g" d="M140 200L189 200" stroke-width="1.2"/><path class="g f" stroke="none" d="M200 200L189 204.6L189 195.4Z"/><path class="g" d="M260 200L211 200" stroke-width="1.2"/><path class="g f" stroke="none" d="M200 200L211 195.4L211 204.6Z"/><path class="g" d="M260 200L309 200" stroke-width="1.2"/><path class="g f" stroke="none" d="M320 200L309 204.6L309 195.4Z"/><path class="s" d="M214 80L214 61" stroke-width="2.2"/><path class="s f" stroke="none" d="M214 50L218.6 61L209.4 61Z"/><path class="s" d="M214 80L214 99" stroke-width="2.2"/><path class="s f" stroke="none" d="M214 110L209.4 99L218.6 99Z"/><circle class="x f" cx="80" cy="168" r="6"/><circle class="x f" cx="320" cy="112" r="6"/><circle class="s f" cx="200" cy="74" r="7"/><text class="g" x="384" y="234" text-anchor="end">時刻</text><text class="g" x="48" y="30" text-anchor="start">高さ</text><text class="k" x="140" y="194"><tspan class="i">h</tspan></text><text class="k" x="260" y="194"><tspan class="i">h</tspan></text><text class="x" x="66" y="162"><tspan class="i">a</tspan></text><text class="s" x="186" y="68"><tspan class="i">x</tspan></text><text class="x" x="334" y="108"><tspan class="i">b</tspan></text></svg>
+</div>
+<!--/fig--></figure>
+
+<p>作用の中で、\(\X{x}\) が関係するのは、前後の区間の運動エネルギーと、この点での位置エネルギーの三つである。</p>
+
+\[S=\frac m2\left(\frac{\X{x}-\X{a}}h\right)^2h+\frac m2\left(\frac{\X{b}-\X{x}}h\right)^2h-U(\X{x})h+(\X{x}\ \text{によらない分})\]
+
+<div class="deriv" data-title="真ん中の点を動かして、いちばん小さくする">
+  <ol>
+    <li>\[\dv S{\X{x}}&=m\frac{\X{x}-\X{a}}h-m\frac{\X{b}-\X{x}}h-U'(\X{x})h\]<p>\(\X{x}\) で微分する</p></li>
+    <li>\[0&=m\frac{\X{x}-\X{a}}h-m\frac{\X{b}-\X{x}}h-U'(\X{x})h\]<p>最小なら、微分は0</p></li>
+    <li>\[\frac mh\left(\frac{\X{b}-\X{x}}h-\frac{\X{x}-\X{a}}h\right)&=-U'(\X{x})\]<p>\(h\) で割り、移項する</p></li>
+  </ol>
+</div>
+
+<p>左辺のかっこの中は、「後の区間の速度」から「前の区間の速度」を引いたものである。それを \(h\) で割れば、加速度になる。右辺は力である。間隔 \(h\) を縮めていくと、</p>
+
+\[m\A{\ddot x}=-U'(\X{x})\]
+
+<p>となる。<strong>道の上の点をわずかにずらしても作用が変わらない（微分が0）、という条件が、その点での運動方程式そのものだった。</strong></p>
+
+<p>これで、差でなければならない理由もわかる。\(T\) の項は、速度の変化に「−」をつけたものを生み、\(U\) の項は \(U'\) を生む。和をとると、\(m\A{\ddot x}=+U'\) となり、力の向きが逆の世界になってしまう。慣性の分と力の分が釣り合うには、二つの符号が反対でなければならないのである。</p>
+
+<fieldset class="quiz"><legend>確認　力がはたらかないとき（\(U=0\)）、作用を最小にする \(\X{x}\) は、どこにあるか。\(\X{a}\) と \(\X{b}\) は、違う高さとする。</legend>
+  <div class="opts">
+    <button>\(\X{a}\) と同じ高さ<span class="fb">前の区間では動かずにすむが、後の区間で急がなければならない。速さの2乗を足すので、急ぐと損をする。</span></button>
+    <button data-ok>\(\X{a}\) と \(\X{b}\) の、ちょうど真ん中<span class="fb">二つの区間の速度が等しくなる。力がなければ等速で進む、という慣性の法則が出てきた。</span></button>
+    <button>どこでも同じ<span class="fb">着くまでの平均の速度は、どの道でも同じである。だが、速さの2乗の平均は、速さにむらがあるほど大きくなる。</span></button>
+  </div>
+</fieldset>
+
+<h2 id="s3" data-s="3 道を、丸ごと少しだけ変える"><span class="n">3</span>道を、丸ごと少しだけ変える</h2>
+
+<p>点を一つずつずらす計算は、わかりやすいが、変数が増えたり、座標を変えたりするたびに、やり直しになる。道を滑らかな曲線のまま、まとめて動かせないだろうか。</p>
+
+<p>関数の最小を探すときは、\(x\) をわずかに動かしても値が（1次の範囲で）変わらない所を探した。同じことを、道に対して行う。本当の道を \(\X{q}(t)\) とし、それに、わずかなずれを加えた道</p>
+
+\[\X{q}(t)+\epsilon\,\eta(t)\]
+
+<p>と比べる。\(\eta(t)\) は、ずれの形を表す好きな関数、\(\epsilon\) は小さな数である。出発点と到着点は変えないので、\(\eta(t_1)=\eta(t_2)=0\) とする。</p>
+
+<figure class="fig" data-fig="variation"><figcaption><b>本当の道と、少しずらした道</b>二つの道の差が \(\epsilon\,\eta(t)\) である。両端では、差が0になる。</figcaption>
+<!--fig-->
+<div class="stage">
+<svg viewBox="0 0 400 240" role="img" aria-label="同じ両端をもつ、本当の道q(t)と、少しずらした道。縦の差がεη(t)" style="max-width:460px"><path class="g" d="M30 212L373 212" stroke-width="1.3"/><path class="g f" stroke="none" d="M384 212L373 216.6L373 207.4Z"/><path class="g" d="M40 222L40 31" stroke-width="1.3"/><path class="g f" stroke="none" d="M40 20L44.6 31L35.4 31Z"/><path class="g" d="M60 176L60 212" stroke-width="1" stroke-dasharray="3 4"/><path class="g" d="M322 136L322 212" stroke-width="1" stroke-dasharray="3 4"/><path class="x" d="M60 176L64.4 171L68.7 166L73.1 161.1L77.5 156.2L81.8 151.5L86.2 146.8L90.6 142.3L94.9 137.9L99.3 133.6L103.7 129.4L108 125.4L112.4 121.6L116.8 117.9L121.1 114.4L125.5 111.1L129.9 107.9L134.2 104.9L138.6 102.2L143 99.6L147.3 97.2L151.7 95L156.1 93L160.4 91.3L164.8 89.7L169.2 88.3L173.5 87.2L177.9 86.2L182.3 85.5L186.6 84.9L191 84.6L195.4 84.5L199.7 84.5L204.1 84.7L208.5 85.1L212.8 85.7L217.2 86.5L221.6 87.4L225.9 88.5L230.3 89.8L234.7 91.1L239 92.7L243.4 94.3L247.8 96.1L252.1 98L256.5 100L260.9 102.1L265.2 104.2L269.6 106.5L274 108.8L278.3 111.2L282.7 113.6L287.1 116.1L291.4 118.5L295.8 121.1L300.2 123.6L304.5 126.1L308.9 128.6L313.3 131.1L317.6 133.6L322 136" stroke-width="3"/><path class="s" d="M60 176L64.4 172.9L68.7 170L73.1 167.5L77.5 165.3L81.8 163.3L86.2 161.7L90.6 160.2L94.9 158.9L99.3 157.8L103.7 156.7L108 155.8L112.4 154.9L116.8 154L121.1 153L125.5 151.9L129.9 150.8L134.2 149.5L138.6 148L143 146.3L147.3 144.5L151.7 142.5L156.1 140.3L160.4 137.9L164.8 135.3L169.2 132.7L173.5 129.9L177.9 127.1L182.3 124.2L186.6 121.4L191 118.6L195.4 115.9L199.7 113.4L204.1 111L208.5 108.9L212.8 107.1L217.2 105.5L221.6 104.3L225.9 103.4L230.3 102.9L234.7 102.7L239 102.9L243.4 103.5L247.8 104.4L252.1 105.7L256.5 107.2L260.9 109L265.2 111L269.6 113.2L274 115.5L278.3 117.9L282.7 120.3L287.1 122.7L291.4 125L295.8 127.2L300.2 129.3L304.5 131.1L308.9 132.8L313.3 134.1L317.6 135.2L322 136" stroke-width="1.8" stroke-dasharray="6 4"/><path class="s" d="M154.3 93.8L154.3 130.2" stroke-width="2"/><path class="s f" stroke="none" d="M154.3 141.2L149.7 130.2L158.9 130.2Z"/><circle class="k f" cx="60" cy="176" r="5"/><circle class="k f" cx="322" cy="136" r="5"/><text class="g" x="384" y="232" text-anchor="end">時刻 <tspan class="i">t</tspan></text><text class="g" x="48" y="28" text-anchor="start"><tspan class="i">q</tspan></text><text class="g" x="60" y="230"><tspan class="i">t</tspan><tspan class="r sub" dy="4">1</tspan><tspan dy="-4">​</tspan></text><text class="g" x="322" y="230"><tspan class="i">t</tspan><tspan class="r sub" dy="4">2</tspan><tspan dy="-4">​</tspan></text><text class="s" x="163.3" y="123.5" text-anchor="start"><tspan class="i">εη</tspan><tspan class="r">(</tspan><tspan class="i">t</tspan><tspan class="r">)</tspan></text><text class="x" x="206.7" y="72.9" text-anchor="start">本当の道 <tspan class="i">q</tspan><tspan class="r">(</tspan><tspan class="i">t</tspan><tspan class="r">)</tspan></text></svg>
+</div>
+<!--/fig--></figure>
+
+<p>このように、道全体をわずかに変えることを<a data-w="variation">変分</a>という。本当の道で作用が最小なら、\(\epsilon\) をどちらの向きに動かしても増えるので、\(\epsilon=0\) で、\(S\) の \(\epsilon\) についての微分は0になる。</p>
+
+<div class="deriv" data-title="変分から、方程式を取り出す">
+  <ol>
+    <li>\[\dv S\epsilon&=\int_{t_1}^{t_2}\left(\frac{\partial L}{\partial\X{q}}\eta+\frac{\partial L}{\partial\V{\dot q}}\dot\eta\right)\dd t\]<p><a data-m="multichain">連鎖律</a>。\(\epsilon=0\) での値。\(\X{q}\) は \(\eta\)、\(\V{\dot q}\) は \(\dot\eta\) の割合で変わる</p></li>
+    <li>\[&=\left[\frac{\partial L}{\partial\V{\dot q}}\eta\right]_{t_1}^{t_2}+\int_{t_1}^{t_2}\left(\frac{\partial L}{\partial\X{q}}-\dv{}{t}\frac{\partial L}{\partial\V{\dot q}}\right)\eta\,\dd t\]<p>第2項を<a data-m="byparts">部分積分</a>して、\(\dot\eta\) を \(\eta\) に直す</p></li>
+    <li>\[&=\int_{t_1}^{t_2}\left(\frac{\partial L}{\partial\X{q}}-\dv{}{t}\frac{\partial L}{\partial\V{\dot q}}\right)\eta\,\dd t\]<p>両端で \(\eta=0\)</p></li>
+  </ol>
+</div>
+
+<p>これが、<strong>どんな \(\eta\) を選んでも</strong> 0にならなければならない。もし、かっこの中が、ある時刻で正だったら、その時刻の近くだけで正になる \(\eta\) を選べば、積分は正になってしまう。負でも同じである。だから、かっこの中は、いつでも0でなければならない。</p>
+
+<p>\(S\) の変化のうち、\(\epsilon\) に比例する分（1次の変化）を、\(\delta S=\epsilon\,\dfrac{\dd S}{\dd\epsilon}\) と書く。\(\epsilon^2\) に比例する分は、\(\epsilon\) が小さければ、はるかに小さいので、数えない。</p>
+
+<div class="key" data-eq="least-action"><b>最小作用の原理と、オイラー–ラグランジュ方程式</b>
+\[\delta S=0\quad\Longleftrightarrow\quad\dv{}{t}\frac{\partial L}{\partial\V{\dot q_j}}-\frac{\partial L}{\partial\X{q_j}}=0\]
+\(\delta S\) は、両端の時刻と位置を変えずに道をわずかにずらしたときの、\(S\) の1次の変化。座標がいくつあっても、一つずつずらせば、同じ式が並ぶ。</div>
+
+<p>「⇔」の右から左も、同じ計算を逆にたどればわかる。かっこの中が0なら、どんな \(\eta\) でも、1次の変化は0である。</p>
+
+<p><a data-ch="am-01#s5">第1章</a>で、力のつり合いから長い計算で導いた<a data-w="lagrangeeq">ラグランジュ方程式</a>が、「道をずらしても作用が変わらない」という一言から出てきた。</p>
+
+<p>この原理が実際の運動を選ぶのは、<a data-ch="am-01#s6">第1章</a>と同じ条件のときである。束縛力が仕事をせず、残りの力が \(U\) から決まり、座標が互いに独立に動けるときに、\(L=T-U\) とすればよい。ふつうの摩擦があるときは、このままでは使えない。</p>
+
+<h3>どの座標でも、同じ形になる理由</h3>
+
+<p>前の章で残した疑問にも、答えが出る。どんな座標を選んでも、方程式が同じ形になるのは、なぜだったのか。</p>
+
+<p>作用は、<strong>道一本につき一つの数</strong>である。同じ道なら、縦と横の長さで表しても、距離と角度で表しても、\(T-U\) の値は変わらず、足し合わせた値も変わらない。「どの道で変化が0になるか」という問いに、座標の名前は出てこない。だから、どの座標を使っても、選ばれる道は同じである。</p>
+
+<p>しかも、上の計算では、\(\X{q}\) が長さなのか角度なのかを、一度も使わなかった。だから、どの座標でも、同じ計算から、同じ形の方程式が出る。座標を自由に選べるのは、作用の値が、座標の選び方によらないからである。</p>
+
+<fieldset class="quiz"><legend>確認　直交座標で書いた \(L\) と、極座標で書いた \(L\) では、式の見た目がまったく違う。それでも同じ道が選ばれるのは、なぜか。</legend>
+  <div class="opts">
+    <button>どちらの座標でも、\(L\) の式が同じになるから<span class="fb">式の見た目は違う。極座標では \(\X{r^2}\V{\dot \theta^2}\) のような項が現れる。</span></button>
+    <button data-ok>同じ道に対しては、どちらで計算しても、作用が同じ値になるから<span class="fb">見た目が違うだけで、同じ瞬間の \(T-U\) の値を表している。</span></button>
+    <button>近似として、だいたい同じになるから<span class="fb">近似ではない。座標の取りかえは、正確な書き換えである。</span></button>
+  </div>
+</fieldset>
+
+<h2 id="s4" data-s="4 最小とは限らない"><span class="n">4</span>最小とは限らない</h2>
+
+<p>ここまで「最小」といってきたが、使ったのは「微分が0」ということだけである。微分が0になるのは、谷の底だけではない。山の頂上でも、峠でも、0になる。本当の道は、いつも谷の底にあるのだろうか。</p>
+
+<p>ばねにつけたおもりで確かめよう。つり合いの位置にじっと止まっている道、\(\X{x}=0\) は、確かに運動方程式の解である。このとき \(S=0\) である。これを、出発から時間 \(\tau\) の間に、わずかに膨らんで戻る道 \(\X{x}=a\sin\dfrac{n\pi t}\tau\) と比べる（\(n=1,2,\dots\)）。</p>
+
+<div class="deriv" data-title="止まっている道から、少しずらす">
+  <ol>
+    <li>\[S&=\int_0^\tau\left(\frac12m\V{\dot x^2}-\frac12m\omega_0^2\X{x^2}\right)\dd t\]<p>\(\omega_0\) は揺れの<a data-w="omega">角振動数</a>。ばね定数は \(m\omega_0^2\)</p></li>
+    <li>\[&=\frac{ma^2}2\int_0^\tau\left(\frac{n^2\pi^2}{\tau^2}\cos^2\frac{n\pi t}\tau-\omega_0^2\sin^2\frac{n\pi t}\tau\right)\dd t\]</li>
+    <li data-eq="oscillator-action">\[&=\frac{ma^2\tau}4\left(\frac{n^2\pi^2}{\tau^2}-\omega_0^2\right)\]<p><a data-m="average">\(\cos^2\) と \(\sin^2\) の平均</a>は、半周期の整数倍でも、どちらも1/2</p></li>
+  </ol>
+</div>
+
+<p>かっこの中が正なら、ずらすと \(S\) は増え、止まっている道は谷の底にある。\(n=1\) では、\(\tau\lt\pi/\omega_0\)、つまり<strong>揺れの半周期より短い時間なら正</strong>になる。\(n\) が大きいほど、かっこの中は大きいので、ほかの \(n\) でも正である。ところが、それより長いと負になり、ずらしたほうが、作用は小さくなってしまう。</p>
+
+<figure class="sim wide" data-sim="actcurve">
+  <figcaption><b>ずらす形と時間を変えて、作用の増減を見る</b>止まっている道を、山が一つの形（\(n=1\)）か、山と谷が一つずつの形（\(n=2\)）に、少しずらす。もう一方のグラフは、ずらした大きさ \(a\) と作用の関係。時間は、揺れの半周期を1として表す。</figcaption>
+  <ol class="try">
+    <li>時間を0.6にして、二つの形を試そう。作用は、増えるか、減るか。</li>
+    <li>時間を1より長くすると、山が一つの形ではどうなるか。山と谷の形では、どうか。</li>
+    <li>時間がちょうど1のとき、山が一つの形にずらすと、作用はどうなるか。</li>
+  </ol>
+</figure>
+
+<p>半周期を超えると、ある形にずらせば減り、別の形にずらせば増える。止まっている道は、谷の底ではなく、<strong>峠</strong>にいる。それでも、1次の変化が0であることは変わらず、運動方程式の正しい解である。だから、正確には「作用が最小」ではなく、「作用が<a data-w="stationary">停留</a>する（わずかにずらしても、1次の範囲で変わらない）」と言う。</p>
+
+<p>時間が十分に短ければ、本当の道は、近くの道の中で、いつも最小になる。\(n^2\pi^2/\tau^2\) が大きくなり、運動エネルギーの分が勝つからである。長い時間の道でも、短く切り分ければ、どの一切れも最小になっている。</p>
+
+<p>投げたボールは、どうだろうか。一様な重力では、\(U\) が高さに比例するだけなので、本当の道から \(\eta(t)\) だけずらすと、作用は、ちょうど \(\int\frac12m\dot\eta^2\dd t\) だけ増える。これは負にならない。だから、ボールの道は、どんなに時間が長くても、すべての道の中で最小である。第1節の図で見つけたのは、本物の谷底だった。</p>
+
+<p>ちょうど半周期では、山が一つの形にずらしても、作用が変わらない。これは、つり合いの位置から出たおもりが、どんな振幅でも、半周期後には必ずつり合いの位置に戻るからである。両端を決めても、本当の道が一本に決まらず、無数にある。</p>
+
+<div class="box warn"><span class="kind">よくある誤解</span>
+<h3>自然は、作用を節約しているのか</h3>
+<p>「最小作用の原理」という名前から、自然が何かを節約しているように聞こえる。しかし、峠の例が示すように、最小でないこともある。大切なのは、節約ではなく、「わずかにずらしても変わらない」という条件のほうである。名前は歴史の名残で、停留作用の原理とよぶ人もいる。</p></div>
+
+<h2 id="s5" data-s="5 ボールは、先を知っているのか"><span class="n">5</span>ボールは、先を知っているのか</h2>
+
+<p>実際のところ、この原理に出会うと、落ち着かない気持ちになる人は多い。道の終わりまで見渡さなければ、作用は計算できない。それなら、ボールは、手を離れた瞬間に、1秒後の行き先まで知っていて、すべての道を比べて選んだことになるのではないか。</p>
+
+<p>この居心地の悪さは、もっともである。1744年から46年にかけて「自然は、最小の作用で事を行う」と唱えたフランスのモーペルテュイは、これこそ、賢い創造主がいる証拠だと考えた。（モーペルテュイの作用は、質量と速さと距離の積で、いまの \(S\) とは別の量だった。）同じ頃、オイラーが、数学として正確な形に整える。それをラグランジュが一般の座標に広げ、いまの形に仕上げたのは、1834年のハミルトンである。いまの形に整うまでに、90年かかった。</p>
+
+<p>答えは、第2節の計算にある。道全体の条件に見えたものは、点を一つずらす計算に分けると、<strong>一つ一つの点での条件</strong>になった。その点での条件とは、前後のわずかな間の速度の変化と、その場の力だけで決まる運動方程式である。ボールは、いまいる所の力に従っているだけで、先を知る必要はない。どの瞬間も運動方程式に従った結果、後から全体を見渡すと、作用が停留しているのである。</p>
+
+<div class="box"><span class="kind">よくある疑問</span>
+<h3>それなら、到着点を先に決めるのは、おかしくないか</h3>
+<p>確かに、投げる人が決めるのは、最初の位置と速度である。1秒後の場所は、投げた後にわかる。運動方程式は「最初の状態から、先を求める」問いに答え、最小作用の原理は「両端がわかっているとき、間を求める」問いに答える。問いの形は違うが、間をつなぐ道が満たす方程式は同じである。</p>
+<p>だから、実際の計算では、両端を決めたまま方程式を取り出し、解くときに、最初の位置と速度を入れればよい。</p></div>
+
+<p>それでも、「すべての道を試したかのように」見えるのは、ただの偶然なのだろうか。20世紀になって、思いがけない答えが見つかった。原子の世界の粒子のふるまいは、<strong>すべての道の分を足し合わせる</strong>と、正しく計算できるのである。それぞれの道は、作用の大きさで決まる向きをもつ矢印を運び、全部が足し合わされる。矢印の向きは、作用が \(\hbar=1.05\times10^{-34}\) J·s変わるごとに、1ラジアンずつ回る。</p>
+
+<p>投げたボールの道で、真ん中を1 nm（10億分の1 m）だけふくらませてみる。それだけで、作用は \(\hbar\) の \(2\times10^{15}\) 倍も変わる。道をほんの少し変えただけで、矢印は目まぐるしく回り、隣どうしで打ち消し合ってしまう。打ち消されずに残るのは、<strong>ずらしても作用が変わらない道</strong>の近くだけである。ふだんの世界で、作用が停留する道だけが見えるのは、このためである。「停留」が大切だった理由は、ここにある。くわしくは<a data-ch="qm-19"></a>の章で学ぶ。</p>
+
+<fieldset class="quiz"><legend>確認　飛んでいるボールの近くに、突然、横から風が吹く場所ができた。ボールは、そこへ着く前に、道を変え始めるか。</legend>
+  <div class="opts">
+    <button>変え始める。作用が最小の道を、前もって選んでいるから<span class="fb">全体の条件は、一つ一つの点での条件が集まったものである。風のない所の点では、条件は前と同じである。</span></button>
+    <button data-ok>変えない。風のある所に入ってから、曲がる<span class="fb">いまいる所の力だけで、次の動きが決まる。後から見渡せば、風も含めて作った作用が、停留している。（風の力が \(U\) で書けるとする。）</span></button>
+    <button>最初から、投げ直したように全部の道が変わる<span class="fb">出発の位置と速度が同じなら、風に出会うまでの道は同じである。</span></button>
+  </div>
+</fieldset>
+
+<h2 id="s6" data-s="6 作用は、一通りに決まるのか"><span class="n">6</span>作用は、一通りに決まるのか</h2>
+
+<p>\(L=T-U\) とすれば、正しい運動方程式が出る。では、同じ運動を表すラグランジアンは、これだけだろうか。答えは「ほかにもある」で、その自由は、次の章で大きな役割を果たす。</p>
+
+<p>位置と時刻の好きな関数 \(F(\X{q},t)\) を選び、その時間微分を \(L\) に加えてみる。</p>
+
+<div class="deriv" data-title="時間微分を加えても、運動は変わらない">
+  <ol>
+    <li>\[S'&=\int_{t_1}^{t_2}\left(L+\dv Ft\right)\dd t\]</li>
+    <li>\[&=S+F(\X{q_2},t_2)-F(\X{q_1},t_1)\]<p>微分したものを積分すると、両端の値の差になる</p></li>
+  </ol>
+</div>
+
+<p>両端の位置と時刻は、どの道でも同じである。だから、加わるのは、道によらない定数にすぎない。どの道で停留するかは、変わらない。（両端で決めてあるのは、位置と時刻だけである。速度は道によって違うので、\(F\) に速度を入れてはいけない。）</p>
+
+<div class="key" data-eq="gauge-freedom"><b>同じ運動を表すラグランジアン</b>
+\[L'=L+\dv{}{t}F(\X{q},t)\]
+\(L\) と \(L'\) は、同じ運動方程式を与える。\(F\) は、位置と時刻だけの関数とする。</div>
+
+<p>例として、速さ \(V\) で動く電車から、自由な粒を見る。電車で測った位置は \(\X{x'}=\X{x}-Vt\)、速さは \(\V{\dot x'}=\V{\dot x}-V\) である。第3節では、同じ \(T\) を別の座標で書き直した。ここでは、電車の人が、自分の測った速さで \(T\) を作り直す。すると、</p>
+
+<div class="deriv" data-title="動く人から見たラグランジアン">
+  <ol>
+    <li>\[L'&=\frac m2(\V{\dot x}-V)^2\]</li>
+    <li>\[&=\frac m2\V{\dot x^2}-mV\V{\dot x}+\frac m2V^2\]</li>
+    <li>\[&=L+\dv{}{t}\left(-mV\X{x}+\frac m2V^2t\right)\]<p>加わった分は、位置と時刻の関数の時間微分</p></li>
+  </ol>
+</div>
+
+<p>運動エネルギーの値は、見る人によって違う。それでも、差は時間微分の形なので、運動方程式は変わらない。<a data-ch="cm-02#s2">慣性系</a>どうしで力学の法則が同じ形になることが、作用の言葉では、このように現れる。</p>
+
+<h2 id="s7" data-s="7 この先へ続く道"><span class="n">7</span>この先へ続く道</h2>
+
+<ol class="ladder">
+  <li><div class="w">変えても同じなら、何かが保存する<a data-ch="am-04">解析力学 第4章</a></div><div><p>場所や時刻をずらしても作用が変わらないとき、そこから、運動量やエネルギーの保存が導かれる。</p></div></li>
+  <li><div class="w">光の道と、粒子の道<a data-ch="wv-06">波動と連続体 第6章</a></div><div><p>光は、かかる時間が停留する道を通る。粒子と光の、よく似た原理の関係は、<a data-ch="am-10">解析力学 第10章</a>で明らかになる。</p></div></li>
+  <li><div class="w">すべての道を、足し合わせる<a data-ch="qm-19">量子力学 第19章</a></div><div><p>停留する道だけが残る理由が、量子力学の計算になる。</p></div></li>
+  <li><div class="w">時空の中の、いちばん長い時間<a data-ch="gr-02">一般相対論入門 第2章</a></div><div><p>落ちるものは、自分の時計が進む時間が停留する道を通る。重力は、力としては現れない。</p></div></li>
+  <li><div class="w">場の法則を、作用から作る<a data-ch="qf-02">場の量子論 第2章</a></div><div><p>素粒子の理論は、作用を一つ書くことから始まる。</p></div></li>
+</ol>
+
+<h2 id="s8" data-s="8 まとめ"><span class="n">8</span>まとめ</h2>
+<div class="scroll"><table style="min-width:600px">
+  <thead><tr><th>何を表すか</th><th>式</th><th>本文</th><th>覚え方</th></tr></thead>
+  <tbody>
+    <tr><td>作用</td><td>\(S=\int_{t_1}^{t_2}(T-U)\,\dd t\)</td><td><a data-eq="action-definition"></a></td><td>道一本につき、一つの数</td></tr>
+    <tr><td>最小作用の原理</td><td>\(\delta S=0\)</td><td><a data-eq="least-action"></a></td><td>道をわずかにずらしても、変わらない</td></tr>
+    <tr><td>オイラー–ラグランジュ方程式</td><td>\(\dv{}{t}\dfrac{\partial L}{\partial\V{\dot q_j}}=\dfrac{\partial L}{\partial\X{q_j}}\)</td><td><a data-eq="least-action"></a></td><td>作用の値は座標によらないので、どの座標でも同じ形</td></tr>
+    <tr><td>止まっている道からのずれ</td><td>\(S=\dfrac{ma^2\tau}4\left(\dfrac{n^2\pi^2}{\tau^2}-\omega_0^2\right)\)</td><td><a data-eq="oscillator-action"></a></td><td>半周期を超えると、谷底が峠になる</td></tr>
+    <tr><td>ラグランジアンの自由</td><td>\(L'=L+\dv Ft\)</td><td><a data-eq="gauge-freedom"></a></td><td>両端で決まる分を足しても、同じ運動</td></tr>
+  </tbody></table></div>
+
+<h3 id="conv">記号の約束</h3>
+<p>同じ内容でも、本によって文字の決め方や符号が違う。ほかの本やAIの説明と式が食い違ったら、まずこの表を見よう。</p>
+<div class="scroll"><table class="conv" style="min-width:600px">
+  <thead><tr><th>記号</th><th>この章での意味</th><th>ほかの本では</th></tr></thead>
+  <tbody>
+    <tr><td>\(S\)</td><td>作用。単位はJ·s</td><td>\(I\)、\(W\) と書く本もある。面積やエントロピーの \(S\) とは別</td></tr>
+    <tr><td>\(\delta S\)</td><td>道をわずかにずらしたときの、1次の変化</td><td>\(\dd S\) と書くと、別の意味になる</td></tr>
+    <tr><td>\(\eta(t)\)、\(\epsilon\)</td><td>ずれの形と、ずれの大きさ</td><td>まとめて \(\delta q(t)=\epsilon\,\eta(t)\) と書く本が多い</td></tr>
+    <tr><td>\(\omega_0\)</td><td>揺れの角振動数</td><td></td></tr>
+    <tr><td>\(h\)、\(c\)</td><td>第2節の時間の間隔、第1節の道の高さを決める係数</td><td></td></tr>
+    <tr><td>\(F\)</td><td>第6節の、位置と時刻の好きな関数</td><td>第1章では力</td></tr>
+    <tr><td>\(V\)</td><td>電車の速さ</td><td>ポテンシャルを \(V\) と書く本もある</td></tr>
+    <tr><td>\(\tau\)</td><td>出発から到着までの時間</td><td>時定数の \(\tau\)（力学 第3章、第6章）とは別</td></tr>
+    <tr><td>\(\X{a},\ \X{b}\)</td><td>第2節で、前後の時刻の高さ。第4節の \(a\) は、ずれの大きさ</td><td></td></tr>
+    <tr><td>最小作用の原理</td><td>両端の時刻と位置を決めて比べる、ハミルトンの形</td><td>エネルギーを決めて比べる、モーペルテュイの形を指す本もある</td></tr>
+  </tbody></table></div>
+
+<h2 id="discuss" data-s="AIと議論する">AIと議論して、理解を確かめる</h2>
+<p>わかったつもりかどうかは、自分の言葉で説明してみるとわかる。ふだん使っているAIに、議論の相手になってもらおう。下のボタンを押すと、選んだ節の本文、記号の約束、進め方の指示をまとめた文章がコピーされる。このページから外へは、何も送られない。</p>
+<section class="ai" data-ai="discuss">
+  <ul>
+    <li data-sec="s1">高く上がりすぎても、低すぎても作用が大きくなるのはなぜか。二つのエネルギーの言葉で説明しよう。</li>
+    <li data-sec="s2">作用が \(T+U\) でなく \(T-U\) から作られるのはなぜか。和にすると、どんな世界になるか。</li>
+    <li data-sec="s3">どんな座標を選んでも、運動方程式が同じ形になるのはなぜか。</li>
+    <li data-sec="s4">「自然は、作用を最小にするように動く」という言い方は、どこが正しくて、どこが正しくないか。</li>
+    <li data-sec="s5">粒子は、先の行き先を知っていて道を選んでいるのか。そうでないなら、なぜ全体の条件が成り立つのか。</li>
+    <li data-sec="s6">運動エネルギーの値は見る人によって違うのに、作用から出る運動方程式が同じになるのはなぜか。</li>
+    <li>この章でいちばん大切だと思う考えを一つ選び、なぜ大切なのかを説明しよう。</li>
+  </ul>
+</section>
+<p class="skip">AIの説明が、いつも正しいとは限らない。式や数値が教科書と食い違ったら、<a href="#conv">記号の約束</a>の違いなのか、どちらかの誤りなのかを、自分で確かめよう。AIを使わない場合も、上の問いに紙の上で答えてみるだけで、あやしい所が見つかる。</p>
+
+<nav class="next" aria-label="次に進む">
+  <a href="../problems/am-03.html"><b>問題を解く</b>「最小作用の原理」10題。数学の準備運動つき</a>
+  <a href="../outline.html#vr-01"><b>数学を固める</b>汎関数とオイラー–ラグランジュ方程式（準備中）</a>
+  <a href="../outline.html#am-04"><b>次の章</b>対称性と保存則（準備中）</a>
+</nav>
+
+</main>
+</div>
+<script src="../assets/vendor/katex/katex.min.js"></script>
+<script src="../assets/js/tb.js"></script>
+<script src="../data/catalog.js"></script>
+<script src="../data/math-cards.js"></script>
+<script src="../data/terms.js"></script>
+<script src="../data/prompts.js"></script>
+<script src="../assets/js/ai.js"></script>
+<script src="../assets/js/sims.js"></script>
+</body>
+</html>
