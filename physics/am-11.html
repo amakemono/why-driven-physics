@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>カオス（解析力学 第11章）</title>
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+</head>
+<body data-vol="physics" data-ch="am-11">
+<div class="hero"><div class="in">
+  <div>
+    <p class="where"><a href="../outline.html#am">物理編 ・ 第2部 解析力学</a> ・ 第11章</p>
+    <h1>カオス</h1>
+    <p class="ask">決まった法則に従うのに、なぜ先が読めないのか</p>
+    <p class="lead">二つの棒をつないだ振り子を、高く持ち上げて放す。もう一度、同じ所から放す。二度目も、同じ動きをするだろうか。法則は同じで、偶然の入りこむ余地はない。それでも、この問いの答えは、18世紀に信じられていた世界の見方を、大きく変えることになった。</p>
+  </div>
+  <canvas data-sim="heroStd" role="img" aria-label="位相空間の中に、なめらかな曲線の島と、点が散らばった海が入りまじる図"></canvas>
+</div></div>
+
+<div class="page">
+<nav class="toc"></nav>
+<main class="text">
+
+<section class="goals">
+  <div><h2>この章でできるようになること</h2>
+    <ul>
+      <li>最初のわずかな違いが、どれだけの時間で大きな違いになるかを見積もれる</li>
+      <li>「法則が決まっていること」と「先が読めること」の違いを説明できる</li>
+      <li>運動を一定の間隔で切りとって調べる、断面の図を読みとれる</li>
+      <li>どのようなトーラスが、小さな力に壊され、どのようなトーラスが残るかを説明できる</li>
+      <li>分離線のまわりから、カオスが生まれる理由を説明できる</li>
+    </ul></div>
+  <div><h2>先に知っておくこと</h2>
+    <ul>
+      <li>物理：<a data-ch="am-06#s4">つり合いの点と、分離線</a>、<a data-ch="am-07#s5">リウヴィルの定理</a>、<a data-ch="am-09#s6">トーラスの上の運動</a></li>
+      <li>数学：<a data-m="loglaw">対数と指数の微分関係</a>、<a data-m="det2">2行2列の行列式</a>。必要な所で参照すればよい</li>
+    </ul></div>
+</section>
+
+<h2 id="s1" data-s="1 同じように放したのに"><span class="n">1</span>同じように放したのに</h2>
+
+<p><a data-ch="am-05#s3">微小振動の章</a>では、二重振り子の揺れを、二つの独立な揺れにほどいた。ただし、それは揺れが小さいときの話だった。同じ振り子を、高く持ち上げて放したら、どうなるだろうか。</p>
+
+<p>二つの振り子を用意して、同じ高さから、同時に放す。違いは、1000分の1度だけ。目で見ても、ふつうの分度器で測っても、わからない差である。</p>
+
+<fieldset class="quiz guess"><legend>予想してみよう　二つの振り子の動きは、どうなるか。</legend>
+  <div class="opts">
+    <button>ずっと、ほぼ同じ動きを続ける<span class="fb">小さな揺れなら、そうなる。差は、ほとんど増えない。大きく振らせても、そうだろうか。</span></button>
+    <button>差は、少しずつ、時間に比例して広がる<span class="fb">周期がわずかに違う二つの時計のずれなら、そうなる。図の縦軸の目盛りに気をつけて、確かめよう。</span></button>
+    <button>しばらくは同じで、急に、まったく別の動きになる<span class="fb">「急に」見えるのには、わけがある。差がどう増えているかを、グラフで読みとろう。</span></button>
+  </div>
+</fieldset>
+
+<figure class="sim wide" data-sim="twodbl">
+  <figcaption><b>二つの二重振り子</b>棒の長さは、どれも0.50 m。おもりの重さは等しく、棒は軽い。青とオレンジは、上の棒の角度だけがわずかに違う。グラフの縦軸は、角度の差（上と下の棒の差を、2乗して足した平方根）。1目盛りごとに100倍になる。</figcaption>
+  <ol class="try">
+    <li>120°から放そう。二つが別の動きに見え始めるのは、何秒後か。</li>
+    <li>最初の差を、1000分の1にしよう。別れる時刻は、1000倍遅くなるか。</li>
+    <li>放す角度を30°にしよう。差は、どうなるか。</li>
+  </ol>
+</figure>
+
+<p>120°から放すと、5秒ほどで、二つは別れてしまう。最初の差を1000分の1に縮めても、別れるのは、3秒ほど遅くなるだけだ。一方、30°から放せば、20秒たっても、差は3倍ほどにしかならない。</p>
+
+<p>ここには、偶然は一つもない。計算しているのは、摩擦も風もない、ただの運動方程式である。同じ法則に従っているのに、ある振り子は先が読め、ある振り子は読めない。</p>
+
+<ul class="asks">
+  <li><b>差は、どんな速さで広がるのか。いつまでなら、先が読めるのか</b><a href="#s2">第2節</a></li>
+  <li><b>もつれた動きを、一目で見わたす方法はないか</b><a href="#s3">第3節</a></li>
+  <li><b>規則的な運動は、小さな力で、すべて壊れてしまうのか</b><a href="#s4">第4節</a></li>
+  <li><b>なぜ、差が広がるのか。どこから始まるのか</b><a href="#s5">第5節</a></li>
+  <li><b>先が読めないなら、物理学は何も言えないのか</b><a href="#s6">第6節</a></li>
+</ul>
+
+<h2 id="s2" data-s="2 差は、同じ割合で増えていく"><span class="n">2</span>差は、同じ割合で増えていく</h2>
+
+<p>グラフの縦軸は、1目盛りごとに100倍になっている。そこで差がほぼまっすぐに増えていくなら、差は、同じ時間がたつごとに、同じ<strong>倍率</strong>で大きくなっている。</p>
+
+\[\delta(t)\simeq\delta_0\,\ee^{\lambda t}\]
+
+<p>\(\delta_0\) は最初の差、\(\lambda\) は増える速さを表す数で、<a data-w="lyapunov">リアプノフ指数</a>という。単位は「1秒あたり」である。この振り子を120°から放したときは、長い時間でならすと \(\lambda\simeq2\) /s。差は、1秒ごとに約7倍になる。</p>
+
+<p>「しばらくは同じで、急に別れる」と見えたのは、このためだ。差はずっと、同じ割合で増え続けていた。ただ、目に見える大きさになるまで、気づかなかったのである。</p>
+
+<p>どれくらい先まで読めるかを、見積もろう。許せる差を \(\varDelta\) とする。</p>
+
+<div class="deriv" data-title="予測できる時間">
+  <ol>
+    <li>\[\delta_0\,\ee^{\lambda t}&=\varDelta\]</li>
+    <li>\[\lambda t&=\ln\frac\varDelta{\delta_0}\]<p>両辺の対数をとる</p></li>
+    <li>\[[] t&=\frac1\lambda\ln\frac\varDelta{\delta_0}\]</li>
+  </ol>
+</div>
+
+<div class="key" data-eq="prediction-time"><b>先を読める時間</b>
+\[t\simeq\frac1\lambda\ln\frac\varDelta{\delta_0}\]
+\(\delta_0\) は最初の誤差、\(\varDelta\) は許せる誤差。差が小さい間の、平均の増え方が \(\ee^{\lambda t}\) のとき。</div>
+
+<p>恐ろしいのは、対数である。測る道具を1000倍よくしても、\(\ln1000=6.9\) を \(\lambda\) で割った、3.5秒しか延びない。100万倍よくしても、7秒である。</p>
+
+<p>規則的な運動でも、差は広がる。<a data-ch="am-09#s6">トーラスの上の運動</a>では、二つの角度が一定の速さで進む。速さがわずかに違えば、差は、時間に<strong>比例</strong>して広がる。この場合は、道具を1000倍よくすれば、1000倍先まで読める。日食の時刻を何百年も先まで計算できるのは、誤差が、時間に比例してゆっくりとしか増えないからである。</p>
+
+<p>最初のわずかな差が指数関数の速さで広がり、しかも、運動が限られた範囲の中で続くこと。これを<a data-w="chaos">カオス</a>とよぶ。</p>
+
+<div class="box hist"><span class="kind">歴史</span>
+<h3>コーヒーを飲んでいる間に</h3>
+<p>1961年の冬、アメリカの気象学者ローレンツは、天気をまねた簡単な方程式を計算機で解いていた。結果をもう一度見ようと、途中の値を紙から打ちこみ、コーヒーを飲みに出た。1時間ほどして戻ると、2回目の結果は、1回目とまったく違う天気になっていた。</p>
+<p>故障ではなかった。計算機の中では0.506127だった値を、紙にあった0.506と打ちこんだのである。4000分の1ほどの違いが、すべてを変えていた。長い先の天気予報は、道具をよくしても難しい。ローレンツは、そう考えるようになった。</p></div>
+
+<fieldset class="quiz"><legend>確認　\(\lambda=2.0\) /sの振り子で、最初の角度を測る誤差を100分の1にした。先を読める時間は、どうなるか。</legend>
+  <div class="opts">
+    <button>100倍になる<span class="fb">それは、差が時間に比例して増えるときである。</span></button>
+    <button data-ok>約2.3秒延びる<span class="fb">\(\ln100/2.0=2.3\) 秒。もとが何秒でも、延びる分は同じである。</span></button>
+    <button>変わらない<span class="fb">少しは延びる。同じ差に育つまでの、手間が増えるからである。</span></button>
+  </div>
+</fieldset>
+
+<h2 id="s3" data-s="3 一定の間隔で、写真をとる"><span class="n">3</span>一定の間隔で、写真をとる</h2>
+
+<p>二重振り子の状態を決めるには、角度が二つ、運動量が二つ、合わせて四つの数が要る。4次元の位相空間の中の軌道は、とても描けない。もっと簡単で、しかもカオスになるものはないだろうか。</p>
+
+<p>摩擦のない軸のまわりに回る、軽い棒を考えよう。先におもりがついている。重力はない。ただし、一定の時間ごとに、一瞬だけ、下向きに強くたたかれる。棒を回そうとする働きは、軸から力の線までの距離、つまり \(\sin\X{\theta}\) に比例する。</p>
+
+<figure class="fig wide" data-fig="kickrod"><figcaption><b>一定の間隔で、たたかれる棒</b>角度は、たたく向き（下）から測る。たたかれる間のほかは、一定の速さで回る。</figcaption>
+<!--fig-->
+<div class="stage">
+<svg viewBox="0 0 270 220" role="img" aria-label="軸のまわりに回る棒と、先のおもり。真下からの角度がθ。おもりに下向きの力がはたらく" style="max-width:311px"><path class="g" d="M130 92L130 208" stroke-width="1.3" stroke-dasharray="5 5"/><path class="k" d="M130 92L198.4 153.6" stroke-width="3"/><circle class="k f" cx="130" cy="92" r="5"/><circle class="x f" cx="198.4" cy="153.6" r="10"/><path class="a" d="M198.4 165.6L198.4 198.6" stroke-width="3"/><path class="a f" stroke="none" d="M198.4 209.6L193.7 198.6L203 198.6Z"/><path class="x" d="M130 126L131.2 126L132.4 125.9L133.6 125.8L134.7 125.7L135.9 125.5L137.1 125.3L138.2 125L139.4 124.7L140.5 124.3L141.6 123.9L142.7 123.5L143.8 123.1L144.9 122.6L146 122L147 121.4L148 120.8L149 120.2L150 119.5L150.9 118.8L151.9 118L152.8 117.3L153.6 116.5L154.5 115.6L155.3 114.8" stroke-width="1.8"/><path class="v" d="M228.3 131.7L229.2 129.3L230.1 126.8L231 124.3L231.7 121.8L232.4 119.3L233.1 116.7L233.7 114.2L234.2 111.6L234.6 109L235 106.4L235.3 103.8L235.6 101.2L235.8 98.6L235.9 96L236 93.4L236 90.8L235.9 88.1L235.8 85.5L235.6 82.9L235.4 80.3L235 77.7L234.6 75.1L234.2 72.5L233.7 70" stroke-width="2"/><path class="v f" stroke="none" d="M233.4 68L239.1 78.2L231.2 79.5Z"/><text class="a" x="210.4" y="197.6" text-anchor="start">たたく力</text><text class="x" x="150" y="144"><tspan class="i">θ</tspan></text><text class="k" x="116" y="86" text-anchor="end">軸</text></svg>
+<svg viewBox="0 0 270 220" role="img" aria-label="横軸は時刻、縦軸は力。一定の間隔で、細い山が立つ" style="max-width:311px"><path class="g" d="M24 170L247 170" stroke-width="1.3"/><path class="g f" stroke="none" d="M258 170L247 174.6L247 165.4Z"/><path class="g" d="M34 180L34 35" stroke-width="1.3"/><path class="g f" stroke="none" d="M34 24L38.6 35L29.4 35Z"/><path class="a" d="M74 170L74 62" stroke-width="4"/><path class="s" d="M66 178L66 170" stroke-width="1.6"/><circle class="s f" cx="66" cy="170" r="4.5"/><path class="a" d="M134 170L134 62" stroke-width="4"/><path class="s" d="M126 178L126 170" stroke-width="1.6"/><circle class="s f" cx="126" cy="170" r="4.5"/><path class="a" d="M194 170L194 62" stroke-width="4"/><path class="s" d="M186 178L186 170" stroke-width="1.6"/><circle class="s f" cx="186" cy="170" r="4.5"/><text class="k" x="256" y="192" text-anchor="end">時刻</text><text class="a" x="44" y="32" text-anchor="start">力</text><text class="s" x="120" y="210">赤い点：写真をとる時刻</text></svg>
+</div>
+<!--/fig--></figure>
+
+<p>外から揺さぶられるので、同じ角度と運動量でも、たたかれる直前か直後かで、先は違う。<a data-ch="am-06#s2">状態と位相空間の章</a>で予告したとおり、<strong>時刻も状態に加え</strong>なければならない。そのかわり、うまい手がある。たたかれる直前の瞬間だけ、写真をとるのだ。いつも同じ時刻なら、角度と運動量の二つだけで、次の写真が決まる。</p>
+
+<p>たたかれる直前の角度を \(\X{\theta}\)、運動量を \(\V{p}\) とする。\(\V{p}\) は、その速さのまま、間隔一つ分の時間に進む角度で測る。たたかれると、運動量が \(K\sin\X{\theta}\) だけ、下へ戻す向きに変わる（\(K\) はたたく強さ）。その後は、一定の速さで進む。</p>
+
+<div class="key" data-eq="standard-map"><b>たたかれる棒の、次の写真</b>
+\[\V{p'}=\V{p}-K\sin\X{\theta},\qquad\X{\theta'}=\X{\theta}+\V{p'}\]
+\(\V{p'}\)、\(\X{\theta'}\) は、次にたたかれる直前の値。角度は、ラジアンで測る。</div>
+
+<p>これは、標準写像とよばれる。状態を、次の状態に移す規則のことを、写像という。電卓でもできる、たった2行の計算である。運動方程式を解く手間が、くり返しの計算に変わった。</p>
+
+<p>この「写真」も、面積を変えない。小さな変化がどう移るかを、<a data-m="det2">行列式</a>で確かめよう。</p>
+
+<div class="deriv" data-title="1回での、面積の倍率">
+  <ol>
+    <li>\[\dd\V{p'}&=\dd\V{p}-K\cos\X{\theta}\,\dd\X{\theta}\]</li>
+    <li>\[\dd\X{\theta'}&=\dd\X{\theta}+\dd\V{p'}=(1-K\cos\X{\theta})\,\dd\X{\theta}+\dd\V{p}\]</li>
+    <li>\[[] \text{倍率}&=(1-K\cos\X{\theta})\times1-1\times(-K\cos\X{\theta})=1\]</li>
+  </ol>
+</div>
+
+<p><a data-ch="am-07#s5">リウヴィルの定理</a>は、もちろん、ここでも守られている。</p>
+
+<p>\(\V{p}\) が \(2\pi\) 増えても、間隔の間に1回よけいに回るだけで、次の写真の角度は変わらない。だから、図では、上の端と下の端をつなげてよい。</p>
+
+<p>このように、軌道を決まった断面（ここでは、決まった時刻）で切りとり、点の並びで運動を調べる方法を、<a data-w="poincaresection">ポアンカレ断面</a>という。では、点は、どんな模様を描くだろうか。</p>
+
+<figure class="sim wide" data-sim="stdmap">
+  <figcaption><b>たたかれる棒の写真を、重ねていく</b>横軸は角度、縦軸は運動量。一つの出発点から、何百枚もの写真をとり、点を打った。青は、いろいろな出発点。赤は、選んだ出発点の一本だけ。上下と左右の端は、つながっている。180°は \(\pi\) ラジアンにあたる。図を押しても、出発点を選べる。</figcaption>
+  <ol class="try">
+    <li>強さを0にしよう。点は、どんな線の上に並ぶか。棒は、どんな運動をしているか。</li>
+    <li>強さを少しずつ上げよう。最初に模様が変わるのは、どこか。</li>
+    <li>強さを1.5にして、赤い点の出発点を変えよう。線を描く所と、散らばる所がある。どう分かれているか。</li>
+  </ol>
+</figure>
+
+<p>強さが0なら、点は水平な線の上に並ぶ。棒は、いつまでも一定の速さで回っている。強さを上げると、まず、真下で止まっている点（中央）のまわりの線が、閉じた輪に変わる。輪の集まりを<strong>島</strong>とよぼう。強さが1.5では、大小の島の外側に、一つの出発点からの点が散らばる<strong>海</strong>が広がっている。真上のそばから出発した点は、海に入る。</p>
+
+<p>たたかれる棒の状態は、「棒の角度」と「たたく周期の中の、いまの時刻」という、二つの回る角度をもつ。だから、規則的な運動は<a data-ch="am-09#s6">トーラス</a>の上を進み、決まった時刻で切った切り口は、一本の線や輪になる。点が面の上に散らばるなら、もう、トーラスの上にはいない。それがカオスである。</p>
+
+<fieldset class="quiz"><legend>確認　図で、ある出発点の写真が、たった3個の点を順にめぐり続けた。棒は、どんな運動をしているか。</legend>
+  <div class="opts">
+    <button>3回たたかれて、止まった<span class="fb">止まったなら、点は1個になる。</span></button>
+    <button data-ok>3回たたかれるごとに、同じ状態に戻る<span class="fb">周期が、たたく間隔の3倍の運動である。トーラスの上では、二つの速さの比が有理数のときにあたる。</span></button>
+    <button>カオスになっている<span class="fb">カオスなら、点は同じ所に戻らない。</span></button>
+  </div>
+</fieldset>
+
+<h2 id="s4" data-s="4 壊れるトーラス、残るトーラス"><span class="n">4</span>壊れるトーラス、残るトーラス</h2>
+
+<p>\(K=0\) なら、運動量は変わらず、写真の点は水平な線の上に並ぶ。どの線も、一つのトーラスの切り口である。線ごとに違うのは、たたかれてから次にたたかれるまでに、棒が何回まわるか、という数である。この数は \(\dfrac{\V{p}}{2\pi}\) で、トーラスの上の二つの角速度の比（棒の回る速さ÷たたく速さ）にあたる。</p>
+
+<p>\(K\) をわずかに大きくすると、壊れるのは、比が<strong>有理数</strong>の線である。いちばんはっきり壊れるのは、比が整数の線だ。棒は、毎回同じ角度でたたかれるので、同じ向きの変化が、何度も積み重なる。<a data-ch="cm-06#s6">共振</a>と同じことが起きるのだ。線は切れて、島に変わる。比が \(\frac12\) なら、反対側の二つの角度で交互にたたかれ、変化はほとんど打ち消し合う。それでも、わずかな残りが同じ順番でくり返し積み重なり、小さな島が二つできる。分母が大きいほど、残りは小さく、島も小さい。</p>
+
+<p>一方、比が無理数なら、たたかれる角度は毎回違い、同じ順番がくり返されることはない。変化は、ならされて消えていく。線は、ゆがみながらも残るだろう。</p>
+
+<p>しかし、ここに、長い間の難問があった。数直線の、どんなに短い区間にも、有理数が必ず入っている。どの無理数のすぐ近くにも、有理数がある。それなら、有理数の線が壊れると、隣の線も巻き添えになり、結局は、すべてが壊れるのではないか。</p>
+
+<p>答えは、1954年にコルモゴロフが示し、1960年代にアーノルドとモーザーが証明を完成させた。</p>
+
+<div class="key" data-eq="kam-theorem"><b>KAM定理（内容のあらまし）</b>
+\[\left|\frac{\omega_1}{\omega_2}-\frac mn\right|\gt\frac c{n^{\mu}}\quad(\text{どの整数 }m,\,n\ge1\text{ でも})\]
+加える力が十分に弱ければ、これを満たすトーラスは、少しゆがむだけで残る。\(c\gt0\) と \(\mu\gt2\) は定数。自由度2の系か、自由度1に周期的な力を加えた系で、もとの系が<a data-w="integrable">可積分</a>、角速度の比が作用変数とともに変わり、力がなめらかなとき。力が弱いほど、小さな \(c\) でも残る。</div>
+
+<p>意味は、こうである。有理数 \(m/n\) のまわりの、壊れる範囲の幅は、分母 \(n\) が大きいほど、急にせまくなる。だから、有理数は限りなくあっても、壊れる範囲を全部合わせた幅は、力が弱ければ、わずかですむ。簡単な整数の比から<strong>十分に離れた</strong>無理数は、生き残る。</p>
+
+<p>では、最後まで残るのは、どんな比だろうか。整数の比で、いちばん近似しにくい数である。それは、<a data-ch="am-09#s6">前の前の章</a>の図で使った、黄金比 \(1.618\cdots\) である。この棒では、実際に、黄金比（と、整数だけずれた \(0.618\cdots\) など）の線が最後まで残ることが、計算で知られている。\(K\) が約0.97を超えると、その線も切れて、一つの点が、図の上から下まで通りぬけられるようになる。（超えてすぐは、すき間が細く、通りぬけるのに何十万枚もの写真が要る。図の3000枚で見えるのは、1.2あたりからである。）</p>
+
+<h3>太陽系は、安定か</h3>
+
+<figure class="fig wide" data-fig="kirkwood"><figcaption><b>小惑星の数と、軌道の大きさ</b>横軸は、太陽からの平均の距離（1 auは、太陽と地球の距離）。数の分布は、形だけをまねた模式図。印をつけた所に、すき間がある。</figcaption>
+<!--fig-->
+<div class="stage">
+<svg viewBox="0 0 560 220" role="img" aria-label="太陽からの距離と小惑星の数。2.5、2.8、3.3 auのあたりで数がほとんど0になる" style="max-width:644px"><path class="x" d="M66.5 172L66.5 168.4" stroke-width="5"/><path class="x" d="M73.1 172L73.1 166.5" stroke-width="5"/><path class="x" d="M79.7 172L79.7 163.7" stroke-width="5"/><path class="x" d="M86.3 172L86.3 159.7" stroke-width="5"/><path class="x" d="M92.9 172L92.9 154.4" stroke-width="5"/><path class="x" d="M99.5 172L99.5 148" stroke-width="5"/><path class="x" d="M106.1 172L106.1 140.8" stroke-width="5"/><path class="x" d="M112.7 172L112.7 133.6" stroke-width="5"/><path class="x" d="M119.3 172L119.3 127" stroke-width="5"/><path class="x" d="M125.9 172L125.9 121.6" stroke-width="5"/><path class="x" d="M132.5 172L132.5 117.6" stroke-width="5"/><path class="x" d="M139.1 172L139.1 114.9" stroke-width="5"/><path class="x" d="M145.7 172L145.7 112.8" stroke-width="5"/><path class="x" d="M152.3 172L152.3 110.6" stroke-width="5"/><path class="x" d="M158.9 172L158.9 107.4" stroke-width="5"/><path class="x" d="M165.5 172L165.5 103" stroke-width="5"/><path class="x" d="M172.1 172L172.1 97.4" stroke-width="5"/><path class="x" d="M178.7 172L178.7 91.3" stroke-width="5"/><path class="x" d="M185.3 172L185.3 85.6" stroke-width="5"/><path class="x" d="M191.9 172L191.9 81.6" stroke-width="5"/><path class="x" d="M198.5 172L198.5 81.6" stroke-width="5"/><path class="x" d="M205.1 172L205.1 134.4" stroke-width="5"/><path class="x" d="M211.7 172L211.7 171" stroke-width="5"/><path class="x" d="M218.3 172L218.3 171" stroke-width="5"/><path class="x" d="M224.9 172L224.9 142.9" stroke-width="5"/><path class="x" d="M231.5 172L231.5 111.1" stroke-width="5"/><path class="x" d="M238.1 172L238.1 116.3" stroke-width="5"/><path class="x" d="M244.7 172L244.7 119.5" stroke-width="5"/><path class="x" d="M251.3 172L251.3 119.3" stroke-width="5"/><path class="x" d="M257.9 172L257.9 115.7" stroke-width="5"/><path class="x" d="M264.5 172L264.5 109.5" stroke-width="5"/><path class="x" d="M271.1 172L271.1 101.8" stroke-width="5"/><path class="x" d="M277.7 172L277.7 94" stroke-width="5"/><path class="x" d="M284.3 172L284.3 87.4" stroke-width="5"/><path class="x" d="M290.9 172L290.9 83" stroke-width="5"/><path class="x" d="M297.5 172L297.5 81.2" stroke-width="5"/><path class="x" d="M304.1 172L304.1 81.8" stroke-width="5"/><path class="x" d="M310.7 172L310.7 98.1" stroke-width="5"/><path class="x" d="M317.3 172L317.3 166.9" stroke-width="5"/><path class="x" d="M323.9 172L323.9 171" stroke-width="5"/><path class="x" d="M330.5 172L330.5 141.1" stroke-width="5"/><path class="x" d="M337.1 172L337.1 90.7" stroke-width="5"/><path class="x" d="M343.7 172L343.7 86.8" stroke-width="5"/><path class="x" d="M350.3 172L350.3 81.6" stroke-width="5"/><path class="x" d="M356.9 172L356.9 75.8" stroke-width="5"/><path class="x" d="M363.5 172L363.5 70.7" stroke-width="5"/><path class="x" d="M370.1 172L370.1 67.6" stroke-width="5"/><path class="x" d="M376.7 172L376.7 67.7" stroke-width="5"/><path class="x" d="M383.3 172L383.3 71.5" stroke-width="5"/><path class="x" d="M389.9 172L389.9 78.7" stroke-width="5"/><path class="x" d="M396.5 172L396.5 88.6" stroke-width="5"/><path class="x" d="M403.1 172L403.1 99.9" stroke-width="5"/><path class="x" d="M409.7 172L409.7 111.1" stroke-width="5"/><path class="x" d="M416.3 172L416.3 121.3" stroke-width="5"/><path class="x" d="M422.9 172L422.9 129.6" stroke-width="5"/><path class="x" d="M429.5 172L429.5 135.9" stroke-width="5"/><path class="x" d="M436.1 172L436.1 140.4" stroke-width="5"/><path class="x" d="M442.7 172L442.7 143.9" stroke-width="5"/><path class="x" d="M449.3 172L449.3 147.4" stroke-width="5"/><path class="x" d="M455.9 172L455.9 158.1" stroke-width="5"/><path class="x" d="M462.5 172L462.5 169.7" stroke-width="5"/><path class="x" d="M469.1 172L469.1 171" stroke-width="5"/><path class="x" d="M475.7 172L475.7 171" stroke-width="5"/><path class="x" d="M482.3 172L482.3 171" stroke-width="5"/><path class="x" d="M488.9 172L488.9 168.4" stroke-width="5"/><path class="x" d="M495.5 172L495.5 168.3" stroke-width="5"/><path class="x" d="M502.1 172L502.1 169.6" stroke-width="5"/><path class="x" d="M508.7 172L508.7 170.5" stroke-width="5"/><path class="x" d="M515.3 172L515.3 171" stroke-width="5"/><path class="x" d="M521.9 172L521.9 171" stroke-width="5"/><path class="g" d="M36 172L537 172" stroke-width="1.3"/><path class="g f" stroke="none" d="M548 172L537 176.6L537 167.4Z"/><path class="g" d="M50 172L50 177" stroke-width="1.3"/><path class="g" d="M215 172L215 177" stroke-width="1.3"/><path class="g" d="M380 172L380 177" stroke-width="1.3"/><path class="g" d="M545 172L545 177" stroke-width="1.3"/><path class="s" d="M215 42L215 147" stroke-width="1.8"/><path class="s f" stroke="none" d="M215 158L210.4 147L219.6 147Z"/><path class="s" d="M322.3 42L322.3 147" stroke-width="1.8"/><path class="s f" stroke="none" d="M322.3 158L317.6 147L326.9 147Z"/><path class="s" d="M472.4 42L472.4 147" stroke-width="1.8"/><path class="s f" stroke="none" d="M472.4 158L467.8 147L477 147Z"/><text class="k" x="50" y="192">2.0</text><text class="k" x="215" y="192">2.5</text><text class="k" x="380" y="192">3.0</text><text class="k" x="545" y="192">3.5</text><text class="k" x="548" y="212" text-anchor="end">太陽からの平均の距離（au）</text><text class="x" x="40" y="22" text-anchor="start">数</text><text class="s" x="215" y="34">周期が木星の1/3</text><text class="s" x="322.3" y="34">2/5</text><text class="s" x="472.4" y="34">1/2</text></svg>
+</div>
+<!--/fig--></figure>
+
+<p>火星と木星の間を回る小惑星は、どの距離にもいるわけではない。1866年、カークウッドは、周期が木星の \(\frac13\)、\(\frac25\)、\(\frac12\) になる所だけ、ぽっかりとあいていることに気づいた。簡単な整数の比の所で、木星の引力の影響が積み重なり、軌道が乱れる。（比が \(\frac23\) の所のように、逆に小惑星が集まる場合もある。島の中にいれば、守られるのである。）1980年代には、比が \(\frac13\) の所で、軌道がカオスになって細長くのび、火星や地球の軌道と交わるようになることが、計算で示された。</p>
+
+<p>惑星の軌道はどうだろうか。計算によれば、内側の惑星の運動はカオスで、差は、およそ1000万年ごとに10倍になる。数百年先の日食の計算には響かないが、1億年先に地球が軌道のどこにいるかは、もう読めない。それでも、軌道の大きさや形は、46億年の間、大きくは変わらなかったと考えられている。この先もずっと安定か、という問いに、完全な保証はない。カオスとは、すぐに壊れることではなく、確かなことが言えなくなることなのである。</p>
+
+<fieldset class="quiz"><legend>確認　トーラスを、周期の比で並べる。小さな力を加えたとき、残りやすいのは、どれか。</legend>
+  <div class="opts">
+    <button>比が \(\frac12=0.5\)<span class="fb">壊れやすい比の一つである。2回たたかれるごとに、同じ順番がくり返され、わずかな変化の残りが積み重なる。</span></button>
+    <button>比が \(0.5001\)<span class="fb">有理数ではあるが、分母が大きいのでは、と考えたのなら惜しい。\(\frac12\) に近すぎて、その壊れる範囲に巻きこまれる。</span></button>
+    <button data-ok>比が \(0.618\cdots\)（黄金比の逆数）<span class="fb">どの簡単な分数からも、よく離れている。</span></button>
+  </div>
+</fieldset>
+
+<h2 id="s5" data-s="5 カオスは、峠から始まる"><span class="n">5</span>カオスは、峠から始まる</h2>
+
+<p>差が広がるのは、なぜだろうか。どこかで、近くの点を引き離しているはずだ。その場所を探そう。</p>
+
+<p>弱く、細かい間隔でたたき続ければ、棒にとっては、下向きの力がいつも少しずつかかっているのと、ほとんど同じになる。つまり、重力のある、ふつうの振り子である。真下は谷、真上は峠になり、峠を通る<a data-w="separatrix">分離線</a>も現れる。</p>
+
+<p>棒が、たたく向きの反対側（真上）で止まっている。ここは、<a data-ch="am-06#s4">峠</a>の点である。真上からのわずかなずれを \(\X{x}\)（\(\X{\theta}=\pi+\X{x}\)）とすると、\(\sin\X{\theta}\simeq-\X{x}\) なので、写真は、</p>
+
+\[\V{p'}=\V{p}+K\X{x},\qquad\X{x'}=\X{x}+\V{p'}\]
+
+<p>となる。向きを変えずに、長さだけが \(\mu\) 倍になるずれを探そう。</p>
+
+<div class="deriv" data-title="峠のそばの、倍率">
+  <ol>
+    <li>\[\mu\V{p}&=\V{p}+K\X{x},\quad\mu\X{x}=\X{x}+\mu\V{p}\]<p>\(\V{p'}=\mu\V{p}\)、\(\X{x'}=\mu\X{x}\) とおく</p></li>
+    <li>\[(\mu-1)^2&=K\mu\]<p>\(\V{p}\) を消す</p></li>
+    <li>\[\mu^2-(2+K)\mu+1&=0\]</li>
+    <li>\[[] \mu_1\mu_2&=1,\quad\mu_1+\mu_2=2+K\]<p>解と係数の関係</p></li>
+  </ol>
+</div>
+
+<p>二つの倍率の積は、1である。面積が変わらないのだから、当然だ。和は2より大きいので、両方が1ということはなく、一方は1より大きく、もう一方は1より小さい。\(K=1\) なら、\(\mu_1=2.6\)、\(\mu_2=0.38\)。一つの向きには1回ごとに2.6倍にのび、もう一つの向きには0.38倍に縮む。</p>
+
+<figure class="fig" data-fig="saddlestretch"><figcaption><b>峠のそばで、のびて縮む</b>たたく強さが0.5のとき。横軸は角度のずれ、縦軸は運動量。小さな円が、1回ごとに、のびる向きに2倍、縮む向きに半分になる。面積は同じ。</figcaption>
+<!--fig-->
+<div class="stage">
+<svg viewBox="0 0 180 180" role="img" aria-label="0回進めた後の、小さなかたまりの形" style="max-width:207px"><path class="g" d="M8 90L172 90" stroke-width="1.2"/><path class="g" d="M90 8L90 158" stroke-width="1.2"/><path class="v" d="M12 129L168 51" stroke-width="1.3" stroke-dasharray="5 4"/><path class="a" d="M30 30L150 150" stroke-width="1.3" stroke-dasharray="5 4"/><path class="x f" d="M107.8 90L107.7 88.1L107.4 86.3L106.9 84.5L106.2 82.8L105.4 81.1L104.4 79.6L103.2 78.1L101.9 76.8L100.4 75.6L98.9 74.6L97.2 73.8L95.5 73.1L93.7 72.6L91.9 72.3L90 72.2L88.1 72.3L86.3 72.6L84.5 73.1L82.8 73.8L81.1 74.6L79.6 75.6L78.1 76.8L76.8 78.1L75.6 79.6L74.6 81.1L73.8 82.8L73.1 84.5L72.6 86.3L72.3 88.1L72.2 90L72.3 91.9L72.6 93.7L73.1 95.5L73.8 97.2L74.6 98.9L75.6 100.4L76.8 101.9L78.1 103.2L79.6 104.4L81.1 105.4L82.8 106.2L84.5 106.9L86.3 107.4L88.1 107.7L90 107.8L91.9 107.7L93.7 107.4L95.5 106.9L97.2 106.2L98.9 105.4L100.4 104.4L101.9 103.2L103.2 101.9L104.4 100.4L105.4 98.9L106.2 97.2L106.9 95.5L107.4 93.7L107.7 91.9Z" stroke-width="1.6" fill-opacity="0.35"/><text class="k" x="90" y="176">0回</text><text class="v" x="150" y="40">のびる</text><text class="a" x="134" y="152">縮む</text></svg>
+<svg viewBox="0 0 180 180" role="img" aria-label="1回進めた後の、小さなかたまりの形" style="max-width:207px"><path class="g" d="M8 90L172 90" stroke-width="1.2"/><path class="g" d="M90 8L90 158" stroke-width="1.2"/><path class="v" d="M12 129L168 51" stroke-width="1.3" stroke-dasharray="5 4"/><path class="a" d="M30 30L150 150" stroke-width="1.3" stroke-dasharray="5 4"/><path class="x f" d="M116.7 81.1L118.4 79.3L119.8 77.6L120.9 76.1L121.6 74.6L122 73.4L122 72.4L121.7 71.5L121.1 70.8L120.1 70.4L118.7 70.2L117.1 70.1L115.1 70.3L112.9 70.8L110.5 71.4L107.8 72.2L104.9 73.2L101.8 74.5L98.7 75.8L95.4 77.4L92.1 79L88.7 80.8L85.4 82.7L82.1 84.7L78.9 86.7L75.8 88.8L72.9 90.9L70.1 93L67.6 95L65.3 97L63.3 98.9L61.6 100.7L60.2 102.4L59.1 103.9L58.4 105.4L58 106.6L58 107.6L58.3 108.5L58.9 109.2L59.9 109.6L61.3 109.8L62.9 109.9L64.9 109.7L67.1 109.2L69.5 108.6L72.2 107.8L75.1 106.8L78.2 105.5L81.3 104.2L84.6 102.6L87.9 101L91.3 99.2L94.6 97.3L97.9 95.3L101.1 93.3L104.2 91.2L107.1 89.1L109.9 87L112.4 85L114.7 83Z" stroke-width="1.6" fill-opacity="0.35"/><text class="k" x="90" y="176">1回</text></svg>
+<svg viewBox="0 0 180 180" role="img" aria-label="2回進めた後の、小さなかたまりの形" style="max-width:207px"><path class="g" d="M8 90L172 90" stroke-width="1.2"/><path class="g" d="M90 8L90 158" stroke-width="1.2"/><path class="v" d="M12 129L168 51" stroke-width="1.3" stroke-dasharray="5 4"/><path class="a" d="M30 30L150 150" stroke-width="1.3" stroke-dasharray="5 4"/><path class="x f" d="M138.9 67.8L143.3 65.1L147.1 62.7L150.2 60.6L152.7 58.9L154.6 57.4L155.7 56.3L156.1 55.6L155.7 55.3L154.7 55.4L152.9 55.8L150.5 56.6L147.4 57.8L143.6 59.3L139.3 61.2L134.4 63.3L129.1 65.8L123.3 68.5L117.2 71.5L110.7 74.7L104 78L97.2 81.5L90.3 85.1L83.4 88.7L76.6 92.3L69.9 95.9L63.4 99.5L57.2 102.9L51.4 106.2L46 109.3L41.1 112.2L36.7 114.9L32.9 117.3L29.8 119.4L27.3 121.1L25.4 122.6L24.3 123.7L23.9 124.4L24.3 124.7L25.3 124.6L27.1 124.2L29.5 123.4L32.6 122.2L36.4 120.7L40.7 118.8L45.6 116.7L50.9 114.2L56.7 111.5L62.8 108.5L69.3 105.3L76 102L82.8 98.5L89.7 94.9L96.6 91.3L103.4 87.7L110.1 84.1L116.6 80.5L122.8 77.1L128.6 73.8L134 70.7Z" stroke-width="1.6" fill-opacity="0.35"/><text class="k" x="90" y="176">2回</text></svg>
+</div>
+<!--/fig--></figure>
+
+<div class="key" data-eq="saddle-stretch"><b>峠のそばの、のびと縮み</b>
+\[\mu_1\mu_2=1,\qquad\mu_1\gt1\gt\mu_2\]
+面積を変えない写像の、峠の点のすぐ近くで（\(\mu_1\)、\(\mu_2\) が正のとき）。</div>
+
+<p>のびるだけなら、点は遠くへ行ってしまうだけで、カオスにはならない。山の頂上から転がり落ちる球が、その例だ。</p>
+
+<p>では、ふつうの振り子はどうか。大きく揺れれば、何度も真上のそばへ戻ってくる。それでも、カオスにはならない。エネルギーが保存するので、点は、一本の線の上から外れられない。峠を離れるときにのびた差は、次に峠へ近づくときに縮み、ほとんど帳消しになる。</p>
+
+<p>たたかれる棒では、この帳消しが起こらない。たたかれるたびにエネルギーが変わるので、前とは少し違う線に乗って、峠へ戻ってくるからである。のびた帯は、縮みきらないうちに折れ曲がり、もう一度、峠でのばされる。行ける範囲は限られているので、<strong>のばすことと、折りたたむこと</strong>が、いつまでもくり返される。</p>
+
+<figure class="sim wide" data-sim="mapdrop">
+  <figcaption><b>のばして、折りたたむ</b>小さなかたまりの点を、いっせいに進める。たたく強さは1.5。</figcaption>
+  <ol class="try">
+    <li>「真上のそば」から、1回ずつ進めよう。かたまりの形は、どう変わるか。</li>
+    <li>「真下のそば」から始めると、どうか。</li>
+    <li>真上のそばで、20回以上進めよう。点は、図のどこにでも行けるか。</li>
+  </ol>
+</figure>
+
+<p>真上のそばに置いたかたまりは、細くのび、折りたたまれ、20回ほどで、図の半分以上に散らばる。パン生地をのばしては折るのと、同じである。生地の中で隣り合っていた2粒のごまは、数回で、まったく別の場所へ行く。真下のそばに置いたかたまりは、島の中を回るだけで、ばらばらにはならない。島の中には、散らばった点も入ってこない。</p>
+
+<p>のばす力は、分離線の通る峠にある。だから、弱い力を加えたとき、カオスは<strong>分離線のまわりの、細い帯</strong>から始まる。島の列のすき間にも、小さな峠が並んでいて、そこにも細い帯ができる。力を強くすると、帯が太くなり、つながり合って、海になる。</p>
+
+<p>この仕組みを最初に見抜いたのは、ポアンカレである。1889年、三つの天体の運動の論文で、スウェーデン国王の賞を受けた。ところが、印刷が進んだ後で、重大な誤りが見つかる。刷った分を回収し、賞金より多い費用を自分で払って、刷り直した。直した論文の中に、分離線がもつれて、限りなく複雑な網になる様子が、書かれていた。後の本で、ポアンカレは、この図形の複雑さは、描こうとも思わないほどだ、と述べている。</p>
+
+<fieldset class="quiz"><legend>確認　峠のそばで差が何倍にものびるのに、面積が変わらないのは、なぜか。</legend>
+  <div class="opts">
+    <button data-ok>別の向きに、同じ倍率だけ縮むから<span class="fb">\(\mu_1\mu_2=1\)。のびる差と、縮む差がある。ふつうの差には、のびる分が必ず混じっているので、やがてのびるほうが目立ってくる。</span></button>
+    <button>点の数が、変わらないから<span class="fb">点の数は、面積とは別の話である。点がまばらになれば、面積は広がる。</span></button>
+    <button>のびた分は、すぐに折りたたまれるから<span class="fb">折りたたみは、のびた後に起こる。1回のうちに、縮みがある。</span></button>
+  </div>
+</fieldset>
+
+<h2 id="s6" data-s="6 何が読めて、何が読めないか"><span class="n">6</span>何が読めて、何が読めないか</h2>
+
+<p>18世紀の終わり、ラプラスは、すべての物の位置と速度を知る者には、未来が目の前にあるように見える、と考えた（<a data-ch="cm-02#s7">力学の第2章</a>）。カオスは、この考えを、否定したのだろうか。</p>
+
+<p>法則は、最初の状態から、ただ一つの未来を決めている。この点は、変わらない。変わったのは、「<strong>ほぼ正しく</strong>知っていれば、<strong>ほぼ正しく</strong>予測できる」という、もう一つの考えである。現実の測定には、必ず誤差がある。カオスでは、その誤差が、短い時間で全体に広がってしまう。</p>
+
+<p>それでも、読めるものは残る。</p>
+
+<ul>
+  <li>近い先のこと。明日の天気は、かなり当たる。</li>
+  <li>変わらない量。二重振り子は、どんなに複雑に動いても、エネルギーを守る。行ける範囲も、エネルギーで決まる。</li>
+  <li>平均と、割合。かたまりが広い範囲に散らばった後、ある場所にどれくらいの割合の点がいるかは、最初の置き方に、ほとんどよらない（同じ海の中から始めたとき）。</li>
+</ul>
+
+<p>三つ目は、新しい物理への入り口である。一つ一つの粒子の行方は読めなくても、たくさんの粒子の平均なら、はっきりと読める。箱の中の空気の分子は、ぶつかり合って、激しいカオスの中にいる。それでも、圧力や温度は、きちんと決まる。先が読めないことが、かえって、別の種類の予測を支えているのである。</p>
+
+<div class="box warn"><span class="kind">よくある誤解</span>
+<h3>カオスとは、でたらめのことである</h3>
+<p>カオスは、決まった法則から生まれる。同じ状態から始めれば、必ず同じ動きになる。サイコロのような、偶然を持ちこんだわけではない。式も、複雑である必要はない。たった2行の写像でも起こる。</p>
+<p>逆に、複雑に見える動きが、いつもカオスなわけでもない。二つの周期の比が無理数なら、動きは決してくり返さないが、差は時間に比例してしか広がらない。</p></div>
+
+<fieldset class="quiz"><legend>確認　運動方程式の解は、最初の状態で一つに決まる。それでもカオスで先が読めないのは、なぜか。</legend>
+  <div class="opts">
+    <button>計算機の性能が、足りないから<span class="fb">性能を上げても、延びる時間は、対数でしか増えない。最初の測定の誤差もある。</span></button>
+    <button>運動方程式が、成り立たなくなるから<span class="fb">運動方程式は、いつも成り立っている。</span></button>
+    <button data-ok>最初の状態を、限りなく正確に知ることは、できないから<span class="fb">どんなに小さな誤差でも、指数関数で増えれば、短い時間で全体に広がる。</span></button>
+  </div>
+</fieldset>
+
+<h2 id="s7" data-s="7 この先へ続く道"><span class="n">7</span>この先へ続く道</h2>
+
+<p>解析力学の旅は、ここで一区切りになる。力を矢印で追う代わりに、作用という一つの数から、運動の全体を見わたしてきた。対称性から保存則が生まれ、状態は面積を守る流れになり、軌道は波面の光線になった。そして、解ける問題のすぐ隣に、カオスの海が広がっていた。</p>
+
+<ol class="ladder">
+  <li><div class="w">一粒ずつを、あきらめる<a data-ch="sm-01">統計力学 第1章</a></div><div><p>行き先が読めないことを逆手にとり、割合で予測する。</p></div></li>
+  <li><div class="w">写像と分岐の数学<a data-ch="de-06">常微分方程式 第6章</a></div><div><p>規則的な動きが、二倍、四倍の周期を経て、カオスになる。</p></div></li>
+  <li><div class="w">位置と速度を、決められない世界<a data-ch="qm-03">量子力学 第3章</a></div><div><p>誤差をなくせないのは、道具のせいだけではなかった。</p></div></li>
+  <li><div class="w">場にも、同じ考えを<a data-ch="qf-02">場の量子論 第2章</a></div><div><p>作用と対称性が、粒子の世界の法則を決める。</p></div></li>
+</ol>
+
+<h2 id="s8" data-s="8 まとめ"><span class="n">8</span>まとめ</h2>
+<div class="scroll"><table style="min-width:600px">
+  <thead><tr><th>何を表すか</th><th>式</th><th>本文</th><th>覚え方</th></tr></thead>
+  <tbody>
+    <tr><td>差の広がり</td><td>\(\delta\simeq\delta_0\,\ee^{\lambda t}\)、\(t\simeq\dfrac1\lambda\ln\dfrac\varDelta{\delta_0}\)</td><td><a data-eq="prediction-time"></a></td><td>精度を1000倍にしても、延びる時間はわずか</td></tr>
+    <tr><td>標準写像</td><td>\(\V{p'}=\V{p}-K\sin\X{\theta}\)、\(\X{\theta'}=\X{\theta}+\V{p'}\)</td><td><a data-eq="standard-map"></a></td><td>たった2行でも、カオスになる</td></tr>
+    <tr><td>KAM定理</td><td>簡単な整数の比から離れたトーラスは、残る</td><td><a data-eq="kam-theorem"></a></td><td>整数や簡単な分数の比から壊れる。標準写像では、黄金比が最後まで残る</td></tr>
+    <tr><td>カオスの仕組み</td><td>\(\mu_1\mu_2=1\)</td><td><a data-eq="saddle-stretch"></a></td><td>峠でのばされ、折りたたまれて戻る</td></tr>
+  </tbody></table></div>
+
+<h3 id="conv">記号の約束</h3>
+<p>同じ内容でも、本によって文字の決め方や符号が違う。ほかの本やAIの説明と式が食い違ったら、まずこの表を見よう。</p>
+<div class="scroll"><table class="conv" style="min-width:600px">
+  <thead><tr><th>記号</th><th>この章での意味</th><th>ほかの本では</th></tr></thead>
+  <tbody>
+    <tr><td>\(\lambda\)</td><td>リアプノフ指数。差の増える速さ</td><td>第10章の波長、第2章の未定乗数とは別</td></tr>
+    <tr><td>\(\delta_0\)、\(\varDelta\)</td><td>最初の差と、許せる差</td><td>\(\delta\) は、第3章の変分とは別</td></tr>
+    <tr><td>\(\V{p}\)（標準写像）</td><td>その速さのまま、間隔一つ分の時間に進む角度で測った運動量</td><td>運動量 \(\times\) 間隔 \(\div\) 慣性モーメント。\(2\pi\) で割って表す本もある</td></tr>
+    <tr><td>\(K\)</td><td>たたく強さ（単位なし）</td><td>運動エネルギーではない。\(+K\sin\theta\) と書く本もある（角度を真上から測る）</td></tr>
+    <tr><td>\(\mu\)</td><td>峠のそばでの倍率</td><td>KAM定理の \(\mu\) は、別の定数</td></tr>
+    <tr><td>\('\)（プライム）</td><td>次の写真の値</td><td>微分ではない</td></tr>
+  </tbody></table></div>
+
+<h2 id="discuss" data-s="AIと議論する">AIと議論して、理解を確かめる</h2>
+<p>わかったつもりかどうかは、自分の言葉で説明してみるとわかる。ふだん使っているAIに、議論の相手になってもらおう。下のボタンを押すと、選んだ節の本文、記号の約束、進め方の指示をまとめた文章がコピーされる。このページから外へは、何も送られない。</p>
+<section class="ai" data-ai="discuss">
+  <ul>
+    <li data-sec="s1">二つの二重振り子が「急に」別れたように見えるのは、なぜか。本当に急なのか。</li>
+    <li data-sec="s2">測る精度を上げても、予測できる時間がわずかしか延びないのは、なぜか。</li>
+    <li data-sec="s3">一定の間隔で写真をとると、運動の何がわかるか。何が失われるか。</li>
+    <li data-sec="s4">有理数はどこにでもあるのに、すべてのトーラスが壊れるわけではないのは、なぜか。</li>
+    <li data-sec="s5">カオスには、のばすことと、折りたたむことの、両方が要る。片方だけだと、どうなるか。</li>
+    <li data-sec="s6">「法則が未来を決めている」と「未来を予測できない」は、矛盾しないのか。</li>
+    <li>この章でいちばん大切だと思う考えを一つ選び、なぜ大切なのかを説明しよう。</li>
+  </ul>
+</section>
+<p class="skip">AIの説明が、いつも正しいとは限らない。式や数値が教科書と食い違ったら、<a href="#conv">記号の約束</a>の違いなのか、どちらかの誤りなのかを、自分で確かめよう。AIを使わない場合も、上の問いに紙の上で答えてみるだけで、あやしい所が見つかる。</p>
+
+<nav class="next" aria-label="次に進む">
+  <a href="../problems/am-11.html"><b>問題を解く</b>「カオス」12題。数学の準備運動つき</a>
+  <a href="../outline.html#de-06"><b>数学を固める</b>非線形力学系（準備中）</a>
+  <a href="../outline.html#sm-01"><b>この先の部</b>統計力学の考え方（準備中）</a>
+</nav>
+
+</main>
+</div>
+<script src="../assets/vendor/katex/katex.min.js"></script>
+<script src="../assets/js/tb.js"></script>
+<script src="../data/catalog.js"></script>
+<script src="../data/math-cards.js"></script>
+<script src="../data/terms.js"></script>
+<script src="../data/prompts.js"></script>
+<script src="../assets/js/ai.js"></script>
+<script src="../assets/js/sims.js"></script>
+</body>
+</html>
