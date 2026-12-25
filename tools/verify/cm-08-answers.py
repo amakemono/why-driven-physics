@@ -35,4 +35,5 @@ F=lambda y:y[3:]+[-gm*q/(y[0]**2+y[1]**2+y[2]**2)**1.5 for q in y[:3]]; y=p+v; t
 while sum(q*q for q in y[:3])>RE*RE: y=rk(F,y,1e-4); t+=1e-4
 show('問10',(y[1]*M.cos(W*t)-y[0]*M.sin(W*t))*100,1.8,.02); show('問10 速さの差',W*100*M.cos(ph),.0060,.01)
 show('問11',2*M.pi/f/3600,20.87,2e-3); show('問11 半径',.2/f,2.4e3)
+show('回転の横成分／重力',9.8/(2*7.292e-5*20),3360,.01)
 print('NG',ng); raise SystemExit(ng>0)

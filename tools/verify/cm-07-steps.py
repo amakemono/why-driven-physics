@@ -22,4 +22,7 @@ for _ in range(20):
     n=u(-2.6,1.4); C=u(); L2=m*C*r**(n+3); dU=lambda s:C*s**n-L2/(m*s**3); eq('谷底',dU(r),0); eq("U''",D(dU,r),n*C*r**(n-1)+3*L2/(m*r**4),(n+3)*C*r**(n-1),t=1e-5)
     p,bb=u(),u(); En=p*p/2/m; LL=p*bb; Th=2*atan(k/(2*En*bb)); eq('散乱',2*p*sin(Th/2),m*k/LL*quad(cos,-(pi-Th)/2,(pi-Th)/2),2*m*k/LL*cos(Th/2),t=1e-5); eq('tan',tan(Th/2),m*k/(p*LL),k/(2*En*bb))
     B=1e-4*u(); L2=m*(k*r+3*B/r); U=lambda s:L2/(2*m*s*s)-k/s-B/s**3; eq('問11 谷底',D(U,r),0,t=1e-5); eq("問11 U''",3*L2/(m*r**4)-2*k/r**3-12*B/r**5,k/r**3-3*B/r**5); eq('問11 比',sqrt((k/r**3-3*B/r**5)/(k/r**3+3*B/r**5)),1-3*B/(k*r*r),t=1e-5)
+for _ in range(20):   # 離心率：軌道の式とは別に、エネルギーの式の折り返し点から比べる
+    m,k,L=R.uniform(.3,2),R.uniform(.3,2),R.uniform(.3,2); E0=m*k*k/(2*L*L); E=-E0*R.uniform(.05,.95); e=sqrt(1+2*E*L*L/(m*k*k))
+    disc=sqrt(k*k+2*E*L*L/m); r1,r2=(-k+disc)/(2*E),(-k-disc)/(2*E); eq('離心率',e,(r2-r1)/(r2+r1)); eq('離心率の途中',E,L*L/2/m*(m*k/L/L)**2*(1+e)**2-k*m*k/L/L*(1+e),m*k*k/2/L/L*(1+e)*((1+e)-2),m*k*k/2/L/L*(e*e-1))
 print('OK',ok,'組')

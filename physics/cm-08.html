@@ -62,7 +62,7 @@
   </ol>
 </figure>
 
-<p>地面から見れば、ボールには何の力もはたらかず、まっすぐ進む。友だちのほうが、動いて逃げていく。台の上から見ると、友だちは動かず、ボールが<strong>右へ曲がる</strong>。</p>
+<p>地面から見れば、ボールには何の力もはたらかず、まっすぐ進む。友だちのほうが、動いて逃げていく。台の上から見ると、友だちは動かず、ボールが<strong>右へ曲がる</strong>。地面に対して止まった球さえ、台の上からは、台と反対向きに円を描いて見える。</p>
 
 <p>運動の法則によれば、曲がるものには、力がはたらいているはずである。だが、横から押している相手は、どこにもいない。どちらの見方も、同じ一つの出来事を見ている。違うのは、見ている人が加速しているかどうかだけである。</p>
 
@@ -90,7 +90,7 @@
   </ol>
   <p>地面では運動方程式 \(m\A{\ddot{\boldsymbol r}}=\A{\boldsymbol F}\) が成り立つ。これを入れて、移項する。</p>
   <ol>
-    <li>\[m\A{\ddot{\boldsymbol r}'}&=\A{\boldsymbol F}-m\A{\boldsymbol A}\]</li>
+    <li data-nonum>\[m\A{\ddot{\boldsymbol r}'}&=\A{\boldsymbol F}-m\A{\boldsymbol A}\]</li>
   </ol>
 </div>
 
@@ -99,6 +99,8 @@
 <p>加速度 \(\A{\boldsymbol A}\) の乗り物の中では、本当の力 \(\A{\boldsymbol F}\) に、\(-m\A{\boldsymbol A}\) が加わったように見える。</p></div>
 
 <p>つまり、運動の法則をあきらめなくてよい。<strong>本当の力のほかに、\(-m\A{\boldsymbol A}\) という力を一つ足せば</strong>、電車の中でも、同じ形の法則が使える。この付け足した力を<a data-w="inertialforce">慣性力</a>、または見かけの力という。向きは、乗り物の加速度と反対である。ブレーキをかけた電車の加速度は後ろ向きなので、慣性力は前を向く。</p>
+
+<p>電車が一定の速度で走っていれば、\(\A{\boldsymbol A}=\boldsymbol0\) で、慣性力は現れない。<a data-ch="cm-02#s2">運動の法則</a>の章の<a data-w="galilean">ガリレイ変換</a>は、この特別な場合にあたる。慣性力は、そこからのずれを、力の言葉で言い表したものである。</p>
 
 <h3>軽くなる、重くなる</h3>
 
@@ -146,7 +148,7 @@
 
 <p>で、重力の0.35%にあたる。体重60 kgの人が、赤道では約200 g軽く量られることになる。わずかだが、46億年の間には大きな結果を生んだ。地球の岩石は、長い時間をかけて流れるので、赤道が21 kmほどふくらんだ形になっている。赤道の人は中心から少し遠いので、そのぶんも軽くなり、合わせて0.5%ほど軽い。</p>
 
-<p class="skip">コリオリ力の式を導く計算は、次の節の折りたたみにある。結果だけを使って、第5節に進んでもよい。</p>
+<p class="skip">次の節では、コリオリ力の式を計算で導く。結果の枠だけを見て、第5節に進んでもよい。</p>
 
 <h2 id="s4" data-s="4 動くと現れる、もう一つの力"><span class="n">4</span>動くと現れる、もう一つの力</h2>
 
@@ -163,8 +165,8 @@
   </ol>
   <p>横向きの成分も同じようにする。</p>
   <ol>
-    <li>\[\A{a_\theta}&=\X{r}\V{\ddot\theta}+2\V{\dot r}\V{\dot\theta}\]</li>
-    <li>\[&=\left(\X{r}\V{\ddot\theta'}+2\V{\dot r}\V{\dot\theta'}\right)+2\Omega\V{\dot r}\]<p>\(\Omega\) は一定なので、\(\V{\ddot\theta}=\V{\ddot\theta'}\)。かっこの中は \(\A{a_\theta'}\)</p></li>
+    <li>\[\A{a_\theta}&=\X{r}\A{\ddot\theta}+2\V{\dot r}\V{\dot\theta}\]</li>
+    <li>\[&=\left(\X{r}\A{\ddot\theta'}+2\V{\dot r}\V{\dot\theta'}\right)+2\Omega\V{\dot r}\]<p>\(\Omega\) は一定なので、\(\A{\ddot\theta}=\A{\ddot\theta'}\)。かっこの中は \(\A{a_\theta'}\)</p></li>
   </ol>
   <p>台の上で測った加速度について解き、\(m\) をかける。</p>
   <ol>
@@ -197,6 +199,23 @@
 
 <p>回転の軸の向きに矢印 \(\boldsymbol\Omega\) を立てて（右ねじの約束）、<a data-m="cross">外積</a>を使うと、立体的な運動でも、そのまま使える形になる。</p>
 
+<p>まず、台に描いた矢印を考えよう。台の上では動かなくても、地面から見れば、台と一緒に向きを変えていく。その先が動く速度は、\(\boldsymbol\Omega\times(\text{矢印})\) である。台の上でも矢印が変わっていくなら、その分を足せばよい。どんなベクトル \(\boldsymbol Q\) でも、</p>
+
+<div data-eq="rotating-derivative">\[\left(\dv{\boldsymbol Q}{t}\right)_{\text{地面}}=\left(\dv{\boldsymbol Q}{t}\right)_{\text{台}}+\boldsymbol\Omega\times\boldsymbol Q\]</div>
+
+<p>となる。原点を回転の軸の上にとり、<a data-eq="rotating-derivative"></a>を、位置と速度に続けて使う。</p>
+
+<div class="deriv" data-title="回る座標での加速度を、ベクトルのまま求める">
+  <ol>
+    <li>\[\V{\boldsymbol v}&=\V{\boldsymbol v'}+\boldsymbol\Omega\times\X{\boldsymbol r'}\]<p>位置に使う。\(\V{\boldsymbol v'}\) は、台の上で測った速度</p></li>
+    <li>\[\A{\boldsymbol a}&=\left(\dv{\V{\boldsymbol v}}{t}\right)_{\text{台}}+\boldsymbol\Omega\times\V{\boldsymbol v}\]<p>今度は、速度 \(\V{\boldsymbol v}\) に使う</p></li>
+    <li>\[&=\left(\A{\boldsymbol a'}+\boldsymbol\Omega\times\V{\boldsymbol v'}\right)+\boldsymbol\Omega\times\left(\V{\boldsymbol v'}+\boldsymbol\Omega\times\X{\boldsymbol r'}\right)\]<p>1行目を入れる。\(\boldsymbol\Omega\) は一定とした</p></li>
+    <li>\[&=\A{\boldsymbol a'}+2\,\boldsymbol\Omega\times\V{\boldsymbol v'}+\boldsymbol\Omega\times(\boldsymbol\Omega\times\X{\boldsymbol r'})\]<p>同じ項が二つ重なる。これが「2倍」の正体である</p></li>
+  </ol>
+</div>
+
+<p>\(m\A{\boldsymbol a}=\A{\boldsymbol F}\) に入れて、\(m\A{\boldsymbol a'}\) について解く。</p>
+
 <div class="anat" data-eq="rotating-frame"><b>回る座標での運動方程式</b>
   <div class="big">\(m\A{\boldsymbol a'}=\T{f}{\A{\boldsymbol F}}\T{c}{-2m\boldsymbol\Omega\times\V{\boldsymbol v'}}\T{e}{-m\boldsymbol\Omega\times(\boldsymbol\Omega\times\X{\boldsymbol r'})}\)</div>
   <ul>
@@ -206,7 +225,7 @@
   </ul>
 </div>
 
-<p>回転の速さそのものが変わるときは、もう一つ項が加わる。動き出した回る台の上で、後ろへ置いていかれそうになる感じが、それである。</p>
+<p>この式は、\(\boldsymbol\Omega\) が一定で、原点が加速していないときに使える。回転の速さそのものが変わるときは、もう一つ項が加わる。動き出した回る台の上で、後ろへ置いていかれそうになる感じが、それである。</p>
 
 <h2 id="s5" data-s="5 台風は、なぜ左回りなのか"><span class="n">5</span>台風は、なぜ左回りなのか</h2>
 
@@ -216,7 +235,9 @@
 
 <div class="key" data-eq="coriolis-parameter"><b>地面に沿って動くものを曲げる加速度</b>
 \[\A{a}=f\,\V{v'},\qquad f=2\Omega\sin\phi\]
-<p>北半球では右へ、南半球では左へ曲げる。赤道では0。\(f\) をコリオリパラメータという。</p></div>
+<p>\(f\) をコリオリパラメータという。北半球では正で、右へ曲げる。赤道では0。南半球では負になり、左へ曲げる。</p></div>
+
+<aside class="mnote"><b>残りの成分は、どうなるのか</b><p>地球の回転には、地面に沿った成分 \(\Omega\cos\phi\) もある。水平に動くものには、上下向きの力として効く。だが、風速20 m/sでも重力の3000分の1に満たないので、ここでは無視した。</p></aside>
 
 <p>北緯35°なら \(f=8.4\times10^{-5}\) /sである。風速20 m/sの風を曲げる加速度は、0.0017 m/s²しかない。重力の6000分の1である。だが、丸1日はたらき続ければ、その積み重ねは大きい。</p>
 
@@ -233,9 +254,9 @@
   </ol>
 </figure>
 
-<p>すべての空気が右へそれると、中心の右側を通り抜けようとして、全体としては<strong>左回りの渦</strong>ができる。「右へ曲げる力が、なぜ左回りを作るのか」と迷ったら、四方から来る空気が、みな中心の右へそれる様子を、紙に描いてみよう。</p>
+<p>すべての空気が右へそれると、中心の右側を通り抜けようとして、全体としては<strong>左回りの渦</strong>ができる。「右へ曲げる力が、なぜ左回りを作るのか」と迷ったら、四方から来る空気が、みな中心の右へそれる様子を、紙に描いてみよう。南半球では左へそれるので、渦は右回りになる。</p>
 
-<p>渦ができると、空気は、中心へ押す気圧の力と、外へ向く力（コリオリ力と遠心力）がほぼつり合い、中心のまわりを回り続ける。だから、穴はなかなか埋まらない。海面の近くだけは、摩擦で風が弱まり、つり合いがくずれて、空気が少しずつ中心へ流れこむ。その湿った空気が上へ昇り、雨になって熱を出し、台風を育てる。</p>
+<p>渦ができると、空気には、中心へ押す気圧の力と、外へ向くコリオリ力がはたらく。気圧の力のほうが強く、その差が、空気の進む向きを変え続ける。円運動に必要な、中心へ向かう力である。だから空気は、中心へ落ちこまずにまわりを回り続け、穴はなかなか埋まらない。海面の近くだけは、摩擦で風が弱まり、円を描く分だけでは力が余って、空気が少しずつ中心へ流れこむ。その湿った空気が上へ昇り、雨になって熱を出し、台風を育てる。</p>
 
 <p>赤道の近くでは、\(f\) がほとんど0なので、台風は生まれない。実際、台風の発生する場所は、緯度5°より高い所にほぼ限られている。</p>
 
@@ -254,7 +275,7 @@
 
 <div class="key" data-eq="foucault-period"><b>フーコーの振り子が一周する時間</b>
 \[T=\frac{24\text{時間}}{\sin\phi}\]
-<p>北半球では右回り、南半球では左回り。正確には、24時間ではなく、地球の自転周期の23時間56分を使う。</p></div>
+<p>北半球では右回り。南半球では左回りで、時間は \(\sin\phi\) の大きさで決まる。振れ幅が、針金の長さに比べて小さいときに成り立つ。正確には、24時間ではなく、地球の自転周期の23時間56分を使う。</p></div>
 
 <figure class="sim wide" data-sim="foucault">
   <figcaption><b>緯度を変えて、振り子を見下ろす</b>左は、おもりの動きを真上から見た図。目盛りは床に描いてある。実際の振り子は、もっと速く振れるが、見やすいように回数を減らしている。右は、一周にかかる時間。</figcaption>
@@ -289,7 +310,7 @@
 
 <p>三つめの性質に、見覚えはないだろうか。どんなものにも同じ加速度を与える力が、もう一つある。<strong>重力</strong>である。重いものも軽いものも、同じように落ちる。<a data-ch="cm-02#s4">重さと質量</a>で見た、あのふしぎな一致である。</p>
 
-<p>1907年、特許局で働いていたアインシュタインは、屋根から落ちる人は、落ちている間、自分の重さを感じないことに気づいた。後に、生涯で最もすばらしい思いつきだったと振り返っている。落ちるエレベーターの中では、重力が消える。逆に、重力のない宇宙で、床を \(g\) で加速すれば、地上とまったく同じに感じられる。窓のない部屋の中では、どんな実験をしても、二つを区別できない。</p>
+<p>1907年、特許局で働いていたアインシュタインは、屋根から落ちる人は、落ちている間、自分の重さを感じないことに気づいた。後に、生涯で最もすばらしい思いつきだったと振り返っている。落ちるエレベーターの中では、重力が消える。逆に、重力のない宇宙で、床を \(g\) で加速すれば、地上とまったく同じに感じられる。窓のない、十分に狭い部屋の中では、どんな実験をしても、二つを区別できない。</p>
 
 <p>それなら、<strong>重力も、見かけの力なのではないか</strong>。これが、<a data-w="equivalence">等価原理</a>である。この考えを押し進めて、重力を時空の曲がりとして描き直したのが、<a data-ch="gr-01">一般相対性理論</a>である。</p>
 
@@ -312,6 +333,7 @@
     <tr><td>慣性力</td><td>\(m\ddot{\boldsymbol r}'=\boldsymbol F-m\boldsymbol A\)</td><td><a data-eq="inertial-force"></a></td><td>乗り物の加速度と、反対の向き</td></tr>
     <tr><td>遠心力</td><td>\(mr\Omega^2\)</td><td><a data-eq="centrifugal-force"></a></td><td>外向き。軸から遠いほど強い</td></tr>
     <tr><td>コリオリ力</td><td>\(2m\Omega v'\)</td><td><a data-eq="coriolis-force"></a></td><td>動くものだけ。左回りの座標では右へ</td></tr>
+    <tr><td>回る座標での時間変化</td><td>\((\mathrm d\boldsymbol Q/\mathrm dt)_{\text{地面}}=(\mathrm d\boldsymbol Q/\mathrm dt)_{\text{台}}+\boldsymbol\Omega\times\boldsymbol Q\)</td><td><a data-eq="rotating-derivative"></a></td><td>台の上で見た変化に、台が回る分を足す</td></tr>
     <tr><td>回る座標での運動方程式</td><td>\(m\boldsymbol a'=\boldsymbol F-2m\boldsymbol\Omega\times\boldsymbol v'-m\boldsymbol\Omega\times(\boldsymbol\Omega\times\boldsymbol r')\)</td><td><a data-eq="rotating-frame"></a></td><td>本当の力＋コリオリ力＋遠心力</td></tr>
     <tr><td>地球の上での曲がり</td><td>\(a=fv',\ \ f=2\Omega\sin\phi\)</td><td><a data-eq="coriolis-parameter"></a></td><td>数時間より長い動きで効く</td></tr>
     <tr><td>フーコーの振り子</td><td>\(T=24\,\text{時間}/\sin\phi\)</td><td><a data-eq="foucault-period"></a></td><td>赤道では回らない</td></tr>
@@ -323,6 +345,7 @@
   <thead><tr><th>記号</th><th>この章での意味</th><th>ほかの本では</th></tr></thead>
   <tbody>
     <tr><td>\(\X{\boldsymbol r'},\ \V{\boldsymbol v'},\ \A{\boldsymbol a'}\)</td><td>加速する座標で測った位置、速度、加速度</td><td>プライム（\('\)）は微分の記号ではない。省く本もある</td></tr>
+    <tr><td>\(\X{\boldsymbol R}\)、\(R\)</td><td>第2節の \(\X{\boldsymbol R}\) は、乗り物の基準の点の位置。第3節の \(R\) は、地球の半径</td><td>太字かどうかで見分ける</td></tr>
     <tr><td>\(\A{\boldsymbol A}\)</td><td>乗り物（座標の原点）の加速度</td><td>電磁気学では、\(\boldsymbol A\) はベクトルポテンシャル</td></tr>
     <tr><td>\(\Omega,\ \boldsymbol\Omega\)</td><td>座標が回る角速度。左回りを正とし、矢印は右ねじの進む向き</td><td>\(\omega\) と書く本も多い</td></tr>
     <tr><td>\(\phi\)</td><td>緯度。北緯を正とする</td><td>角度を極から測る本では、\(\sin\) と \(\cos\) が入れかわる</td></tr>

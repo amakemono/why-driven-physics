@@ -107,7 +107,7 @@
 
 <h3>引力のポテンシャル</h3>
 
-<p><a data-ch="cm-04">仕事とエネルギー</a>の章で見たように、中心を向く力は保存力である。\(k=GMm\) とおくと、力は中心へ向かう向きに \(k/\X{r}^2\) なので、ポテンシャルは次のようになる。</p>
+<p><a data-ch="cm-04">仕事とエネルギー</a>で見た保存力の条件を、この力も満たしている。中心のまわりを横へ動く間は仕事をせず、強さが距離だけで決まるので、仕事は、始めと終わりの距離だけで決まるからである。\(k=GMm\) とおくと、力は中心へ向かう向きに \(k/\X{r}^2\) なので、ポテンシャルは次のようになる。</p>
 
 <div class="key" data-eq="gravity-potential"><b>引力のポテンシャルエネルギー</b>
 \[U(\X{r})=-\frac{k}{\X{r}},\qquad k=GMm\]
@@ -187,7 +187,7 @@
   </ol>
   <p>これをエネルギーの式に入れる。</p>
   <ol>
-    <li data-nonum>\[E&=\frac{L^2}{2m}\left(\dv{u}{\X{\theta}}\right)^2+\frac{L^2}{2m}u^2-ku\]</li>
+    <li data-eq="energy-inverse">\[E&=\frac{L^2}{2m}\left(\dv{u}{\X{\theta}}\right)^2+\frac{L^2}{2m}u^2-ku\]</li>
   </ol>
 </div>
 
@@ -195,7 +195,7 @@
 
 <div class="deriv" data-title="ばねの運動方程式を取り出す">
   <ol>
-    <li>\[0&=\frac{L^2}{m}\dv{u}{\X{\theta}}\left(\frac{\dd^2u}{\dd\X{\theta}^2}+u-\frac{mk}{L^2}\right)\]</li>
+    <li>\[0&=\frac{L^2}{m}\dv{u}{\X{\theta}}\left(\frac{\dd^2u}{\dd\X{\theta}^2}+u-\frac{mk}{L^2}\right)\]<p>距離が変わる軌道では \(\dd u/\dd\X{\theta}\) は0でないので、かっこの中が0になる。円軌道では \(u\) が \(mk/L^2\) のまま変わらず、やはり次の式を満たす</p></li>
     <li data-eq="orbit-eq">\[\frac{\dd^2u}{\dd\X{\theta}^2}&=-\left(u-\frac{mk}{L^2}\right)\]<p>つり合いの位置が \(mk/L^2\) の<a data-w="harmonic">単振動</a></p></li>
   </ol>
 </div>
@@ -206,7 +206,21 @@
 \[\X{r}=\frac{\ell}{1+e\cos\X{\theta}},\qquad\ell=\frac{L^2}{mk}\]
 <p>\(\X{\theta}\) は、最も近づく向きから測る。\(e\) を離心率という。</p></div>
 
-<p>これは、太陽を<a data-m="conic">焦点とする円錐曲線</a>の式である。<a data-w="eccentricity">離心率</a> \(e\) によって、軌道の種類が決まる。</p>
+<p>では、\(e\) は何で決まるのだろうか。最も近づく点では、\(\dd u/\dd\X{\theta}=0\)、\(u=\dfrac{mk}{L^2}(1+e)\) である。これを<a data-eq="energy-inverse"></a>に入れてみる。</p>
+
+<div class="deriv" data-title="離心率を、エネルギーと角運動量で表す">
+  <ol>
+    <li>\[E&=\frac{L^2}{2m}\left(\frac{mk}{L^2}\right)^2(1+e)^2-k\cdot\frac{mk}{L^2}(1+e)\]</li>
+    <li>\[&=\frac{mk^2}{2L^2}(1+e)\left\{(1+e)-2\right\}\]<p>共通の \(\dfrac{mk^2}{2L^2}(1+e)\) でくくる</p></li>
+    <li>\[&=\frac{mk^2}{2L^2}(e^2-1)\]</li>
+  </ol>
+</div>
+
+<div class="key" data-eq="eccentricity-energy"><b>離心率と、エネルギー</b>
+\[e=\sqrt{1+\frac{2EL^2}{mk^2}}\]
+<p>\(E\) が負なら \(e\lt1\)、0なら \(e=1\)、正なら \(e\gt1\)。</p></div>
+
+<p>これは、太陽を<a data-m="conic">焦点とする円錐曲線</a>の式である。<a data-w="eccentricity">離心率</a> \(e\) によって、軌道の種類が決まる。\(e\ge1\) では、\(1+e\cos\X{\theta}\) が0に近づく方角で、距離がいくらでも大きくなる。もとの所へは戻ってこない。</p>
 
 <div class="scroll"><table style="min-width:560px">
   <thead><tr><th>離心率</th><th>エネルギー</th><th>軌道</th><th>例</th></tr></thead>
@@ -241,7 +255,7 @@
   <p>二つの解の和と積は、係数から読める。楕円では \(\X{r_1}+\X{r_2}=2a\)、\(\X{r_1}\X{r_2}=b^2\) である。</p>
   <ol>
     <li data-nonum>\[2a&=-\frac kE\]</li>
-    <li data-nonum>\[b^2&=-\frac{L^2}{2mE}=\frac{L^2a}{mk}\]</li>
+    <li>\[b^2&=-\frac{L^2}{2mE}=\frac{L^2a}{mk}\]</li>
   </ol>
 </div>
 
@@ -261,7 +275,7 @@
 
 <div class="key" data-eq="kepler-third"><b>ケプラーの第3法則</b>
 \[T^2=\frac{4\pi^2}{GM}\,a^3\]
-<p>\(k=GMm\) を入れた。惑星の質量にも、軌道の細長さにもよらない。</p></div>
+<p>\(k=GMm\) を入れた。惑星の質量にも、軌道の細長さにもよらない。太陽は重いので、動かないとみなした（太陽も少し動くことは、<a data-ch="cm-09"></a>で調べる）。</p></div>
 
 <p>地球を基準にして、\(a\) を天文単位、\(T\) を年で測ると、\(T^2=a^3\) と書ける。実際の値を見てみよう。</p>
 
@@ -272,7 +286,7 @@
     <tr><td>火星</td><td>1.524</td><td>1.881</td><td>1.00</td></tr>
     <tr><td>木星</td><td>5.203</td><td>11.86</td><td>1.00</td></tr>
     <tr><td>土星</td><td>9.54</td><td>29.5</td><td>1.00</td></tr>
-    <tr><td>ハレー彗星</td><td>17.8</td><td>75.3</td><td>1.00</td></tr>
+    <tr><td>ハレー彗星</td><td>17.83</td><td>75.3</td><td>1.00</td></tr>
   </tbody></table></div>
 
 <p>右辺の \(GM\) は、中心にある天体の質量で決まる。だから、<strong>まわりを回るものを見れば、中心の質量がわかる</strong>。太陽の質量も、木星の質量も、銀河の中心にひそむ、太陽の400万倍の質量をもつブラックホールも、この方法で量られた。</p>
@@ -311,9 +325,11 @@
 
 <div class="key" data-eq="apsidal-ratio"><b>距離の振動と、一周の速さの比</b>
 \[\frac{\omega_r}{\omega_\theta}=\sqrt{n+3}\]
-<p>円に近い軌道で成り立つ。大きさ \(C\) も、半径も消えて、力の規則だけで決まる。</p></div>
+<p>円に近い軌道で成り立つ。大きさ \(C\) も、半径も消えて、力の規則だけで決まる。円に近い軌道が保たれるのは、\(n\gt-3\) のときだけである。</p></div>
 
-<p>一周する間に、距離が \(\sqrt{n+3}\) 回振れる。これが整数になるかどうかを見ればよい。</p>
+<p>\(n\) が \(-3\) より小さいと、\(U_{\mathrm{eff}}''\) が負になり、谷底は山の頂上に変わる。少しでもずれたら、中心へ落ちるか、飛び去ってしまう。</p>
+
+<p>\(n\gt-3\) なら、一周する間に、距離が \(\sqrt{n+3}\) 回振れる。これが整数になるかどうかを見ればよい。</p>
 
 <div class="scroll"><table style="min-width:480px">
   <thead><tr><th>力の規則</th><th>\(n\)</th><th>一周で振れる回数</th><th>軌道</th></tr></thead>
@@ -378,7 +394,7 @@
 \[\tan\frac{\X{\varTheta}}2=\frac{k}{2Eb}\]
 <p>狙いが中心に近いほど（\(b\) が小さいほど）、大きく曲がる。</p></div>
 
-<p>金の原子核（電気の量が79単位）に、エネルギー5.5 MeVのアルファ粒子をぶつける場合を計算しよう。\(k=2\times79\times1.44=228\) MeV·fm（1 fmは \(10^{-15}\) m）である。90°以上曲がるのは、\(b\) が \(k/(2E)=21\) fmより小さいときだけになる。</p>
+<p>金の原子核（電気の量が79単位）に、エネルギー5.5 MeVのアルファ粒子（電気の量が2単位）をぶつける場合を計算しよう。金の原子核は50倍ほど重いので、動かないとしてよい。1単位どうしの反発の強さは1.44 MeV·fmなので、\(k=2\times79\times1.44=228\) MeV·fm（1 fmは \(10^{-15}\) m）である。90°以上曲がるのは、\(b\) が \(k/(2E)=21\) fmより小さいときだけになる。</p>
 
 <p>厚さ1マイクロメートルの金箔には、1平方メートルあたり \(5.9\times10^{22}\) 個の原子がある。一つ一つが、半径21 fmの小さな的をもつと考えると、的が占める面積の割合は約13000分の1になる。1万個に1個ほどがはね返る。実験で数えた割合と、確かに同じ程度である。</p>
 
@@ -395,7 +411,7 @@
   <li><div class="w">変数を減らす技<a data-ch="am-01">解析力学 第1章</a></div><div><p>角運動量で方角を消したように、変わらない量を使って問題を小さくする方法が、一般の形になる。</p></div></li>
   <li><div class="w">丸い天体は、点と同じ<a data-ch="em-02">電磁気学 第2章</a></div><div><p>逆2乗の力だけがもつ性質を、力の線の数で説明する。</p></div></li>
   <li><div class="w">水素原子<a data-ch="qm-10">量子力学 第10章</a></div><div><p>有効ポテンシャルが、原子の中の電子にもそのまま現れる。軌道が閉じる特別さは、エネルギーの値の重なりとして姿を見せる。</p></div></li>
-  <li><div class="w">粒子をぶつけて調べる<a data-ch="qm-17">量子力学 第17章</a></div><div><p>量子力学で計算しても、ラザフォードの式はそのまま成り立つ。</p></div></li>
+  <li><div class="w">粒子をぶつけて調べる<a data-ch="qm-17">量子力学 第17章</a></div><div><p>量子力学では、粒子ごとの狙いのずれ \(b\) を決めておくことはできない。それでも、どの向きへ、どれだけの割合が散らばるかは、この章の計算と同じ答えになる。</p></div></li>
   <li><div class="w">壁が崩れる所<a data-ch="gr-04">一般相対論入門 第4章</a></div><div><p>ブラックホールの近くでは、角運動量の壁も、落ちるのを防げなくなる。</p></div></li>
 </ol>
 
@@ -407,6 +423,7 @@
     <tr><td>引力のポテンシャル</td><td>\(U=-k/r\)</td><td><a data-eq="gravity-potential"></a></td><td>無限の遠くが0。近いほど低い</td></tr>
     <tr><td>有効ポテンシャル</td><td>\(U_{\mathrm{eff}}=\dfrac{L^2}{2mr^2}-\dfrac kr\)</td><td><a data-eq="effective-potential"></a></td><td>角運動量が、近づくのを防ぐ壁を作る</td></tr>
     <tr><td>軌道の形</td><td>\(r=\ell/(1+e\cos\theta)\)</td><td><a data-eq="orbit-conic"></a></td><td>\(e\) が1より小さければ楕円、1なら放物線、大きければ双曲線</td></tr>
+    <tr><td>離心率</td><td>\(e=\sqrt{1+2EL^2/(mk^2)}\)</td><td><a data-eq="eccentricity-energy"></a></td><td>エネルギーが負なら閉じ、0以上なら帰ってこない</td></tr>
     <tr><td>楕円の大きさ</td><td>\(E=-k/(2a)\)</td><td><a data-eq="orbit-energy"></a></td><td>エネルギーだけで、長いほうの半径が決まる</td></tr>
     <tr><td>ケプラーの第3法則</td><td>\(T^2=4\pi^2a^3/(GM)\)</td><td><a data-eq="kepler-third"></a></td><td>年と天文単位で測れば、\(T^2=a^3\)</td></tr>
     <tr><td>閉じるかどうか</td><td>\(\omega_r/\omega_\theta=\sqrt{n+3}\)</td><td><a data-eq="apsidal-ratio"></a></td><td>逆2乗なら1、ばねなら2。だから閉じる</td></tr>
@@ -418,7 +435,7 @@
 <div class="scroll"><table class="conv" style="min-width:600px">
   <thead><tr><th>記号</th><th>この章での意味</th><th>ほかの本では</th></tr></thead>
   <tbody>
-    <tr><td>\(k\)</td><td>引力の強さ \(GMm\)。\(\A{F}=k/\X{r}^2\)</td><td>ばね定数 \(k\) とは別のもの。\(\alpha\) や \(\kappa\) と書く本もある</td></tr>
+    <tr><td>\(k\)</td><td>引力の強さ \(GMm\)。\(\A{F}=k/\X{r}^2\)。第7節では、電気の反発の強さ</td><td>ばね定数 \(k\) とは別のもの。\(\alpha\) や \(\kappa\) と書く本もある</td></tr>
     <tr><td>\(\ell\)</td><td>軌道の式の、大きさを決める長さ。\(\X{\theta}=90^\circ\) での距離</td><td>半直弦という。\(p\) と書く本が多い</td></tr>
     <tr><td>\(e\)</td><td>離心率</td><td>電気の量や、自然対数の底と同じ文字。文脈で見分ける</td></tr>
     <tr><td>\(a,\ b\)</td><td>楕円の、長いほうと短いほうの半径</td><td>長半径（軌道長半径）、短半径という</td></tr>
