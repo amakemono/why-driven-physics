@@ -148,7 +148,8 @@
       if (e.closest('.final,.mcard,[data-nonum]') || row && !e.dataset.eq && nx && nx.classList.contains('cont')) continue;
       const scope = e.closest('.prob') || D.body, n = (count.get(scope) || 0) + 1; count.set(scope, n);
       const no = `(${pre}${n})`, tag = el(`<span class="no">${no}</span>`), lab = e.closest('[data-eq]'), key = lab && !TB.eqs[lab.dataset.eq] && lab.dataset.eq; let html;
-      if (row) { html = $$('.l,.r,.lr', e).map((x) => x.innerHTML).join(''); tag.style.gridRow = $('.l,.lr', e).style.gridRow; e.append(tag); }
+      if (row) { let q = e; while (q.classList.contains('cont') && q.previousElementSibling) q = q.previousElementSibling;   // 「＝」で始まる行は、前の行の左辺を補って見せる
+        html = (q === e ? '' : $('.l', q)?.innerHTML || '') + $$('.l,.r,.lr', e).map((x) => x.innerHTML).join(''); tag.style.gridRow = $('.l,.lr', e).style.gridRow; e.append(tag); }
       else { const f = el('<span class="f"></span>'); f.append(...e.childNodes); html = f.innerHTML; e.append(f, tag); e.classList.add('num'); }
       if (key) { tag.id = 'eq-' + key; const box = e.closest('.key,.anat,.thm'), d = e.closest('.deriv'); TB.eqs[key] = { no, html, el: e, name: (box ? $('b', box) : d && $('.ctl b', d))?.innerHTML || '' }; }
     }
@@ -162,7 +163,7 @@
   const vols = { physics: '物理編', math: '数学編', problems: '問題集', solutions: '解説集' };
   function bar() {
     const cur = D.body.dataset.vol, on = (v) => cur === v ? ' aria-current="page"' : '';
-    const b = el(`<header class="bar"><a class="home" href="${TB.base}index.html">物理と数学</a><nav aria-label="巻">
+    const b = el(`<header class="bar"><a class="home" href="${TB.base}index.html">なぜ？が進める物理学</a><nav aria-label="巻">
       <a href="${TB.base}outline.html"${on('outline')}>全体構成</a>
       ${Object.entries(vols).map(([v, n]) => `<a href="${TB.base}${v}.html"${on(v)}>${n}</a>`).join('')}
       <a href="${TB.base}glossary.html"${on('glossary')}>用語集</a></nav>

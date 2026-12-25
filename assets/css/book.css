@@ -386,6 +386,7 @@ dialog.find .none{padding:14px 20px;color:var(--ink2);margin:0}
   .key,.thm,.anat,.sol .final{padding:0 14px 6px}.key>b:first-child,.thm>b:first-child,.anat>b:first-child,.sol .final>b:first-child{margin-left:-14px;padding-left:14px}
   .dm .katex{font-size:1em}.key .dm{font-size:1.15em}.anat .big{font-size:1.2em}
   .ladder li,.asks li{grid-template-columns:minmax(0,1fr)}
+  html{scroll-padding-top:112px} /* バーが二段になる分 */
   .bar{flex-wrap:wrap;padding-top:6px}
   .bar .home{flex:1}
   .bar nav{order:9;flex:1 0 100%;gap:0}
