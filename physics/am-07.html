@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ハミルトン形式（解析力学 第7章）</title>
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+</head>
+<body data-vol="physics" data-ch="am-07">
+<div class="hero"><div class="in">
+  <div>
+    <p class="where"><a href="../outline.html#am">物理編 ・ 第2部 解析力学</a> ・ 第7章</p>
+    <h1>ハミルトン形式</h1>
+    <p class="ask">運動量を主役にすると、何が見えてくるか</p>
+    <p class="lead">台風の予報では、少しずつ違う大気の状態をいくつも用意し、いっせいに未来へ進めて、どれくらい広がるかを見る。力学でも、状態を一つずつではなく、かたまりのまま動かしてみよう。すると、振り子でも惑星でも、決して変わらない量が見つかる。それを確かめるには、位置と運動量を対等に扱う、新しい方程式がいる。</p>
+  </div>
+  <canvas data-sim="heroFlow" role="img" aria-label="振り子の地図の上を、色のついたかたまりが、形を変えながら流れていく図"></canvas>
+</div></div>
+
+<div class="page">
+<nav class="toc"></nav>
+<main class="text">
+
+<section class="goals">
+  <div><h2>この章でできるようになること</h2>
+    <ul>
+      <li>ラグランジアンから、一般化運動量を使ってハミルトニアンを作れる</li>
+      <li>正準方程式を立てて、いつもの運動方程式に戻ることを確かめられる</li>
+      <li>ハミルトニアンが、エネルギーに等しいときと、保存するときを区別できる</li>
+      <li>磁場の中で、運動量が「質量×速度」と違うことを説明できる</li>
+      <li>位相空間の流れが、面積を変えない理由を示せる</li>
+      <li>面積が変わらないことから、集めた光や粒子の限界を見積もれる</li>
+    </ul></div>
+  <div><h2>先に知っておくこと</h2>
+    <ul>
+      <li>物理：<a data-ch="am-06"></a>、<a data-ch="am-04#s4">エネルギー関数</a>、<a data-ch="am-02#s4">循環座標</a></li>
+      <li>数学：<a data-m="partial">偏微分</a>、<a data-m="mixedpartial">偏微分の順番</a>。必要な所で参照すればよい</li>
+    </ul></div>
+</section>
+
+<h2 id="s1" data-s="1 状態のかたまりを、いっせいに動かす"><span class="n">1</span>状態のかたまりを、いっせいに動かす</h2>
+
+<p>測定には、必ず誤差がある。「いまの状態」がわかったといっても、本当は、一つの点ではなく、小さな範囲のどこかにいるとわかるだけだ。それなら、その範囲を丸ごと未来へ進めてみるのがよい。台風の予報円も、少しずつ違う状態から始めた計算を、いくつも並べて作る。</p>
+
+<p><a data-ch="am-06#s5">前の章の第5節</a>で、抵抗があると、かたまりは谷底に集まり、占める面積が縮んでいくのを見た。では、抵抗がないとき、かたまりの面積はどうなるだろうか。</p>
+
+<fieldset class="quiz guess"><legend>予想してみよう　振り子の状態を、位相空間の丸い範囲にぎっしり並べ、いっせいに動かす。時間がたつと、範囲の面積はどうなるか。</legend>
+  <div class="opts">
+    <button>広がっていく<span class="fb">確かに、速さの違う点は、だんだん離れていく。遠くまで散らばれば、面積もふえそうである。ただ、散らばる代わりに、細くなってはいないだろうか。</span></button>
+    <button>縮んでいく<span class="fb">抵抗があるときは縮んだ。では、エネルギーが失われないとき、点を集めるものは何だろうか。</span></button>
+    <button>形は変わるが、面積は変わらない<span class="fb">引きのばされる分だけ、ちょうど細くなるという予想である。そんなにうまく釣り合う理由が、あるだろうか。</span></button>
+  </div>
+</fieldset>
+
+<figure class="sim wide" data-sim="flow">
+  <figcaption><b>流れるかたまり</b>位相空間に、丸い範囲を置いて、いっせいに動かす。かたまりは、つまんで好きな場所に置ける。質量は1とし、単位は省く。もう一つのグラフは、かたまりの面積の変化。</figcaption>
+  <ol class="try">
+    <li>「振り子」で、かたまりを谷の近く、境目の近く、回転する所に置いてみよう。形と面積は、どう変わるか。</li>
+    <li>「自由に進む粒子」では、かたまりはどんな形になるか。</li>
+    <li>「抵抗のある振り子」では、何が違うか。</li>
+  </ol>
+</figure>
+
+<p>谷底の近くでは、かたまりは、ほとんど形を変えずに回る。境目の近くでは、峠で遅れる点と先へ進む点に分かれて、細長くのびる。回転する所では、上の点ほど速く進むので、斜めに引きのばされる。自由に進む粒子でも、同じように傾いていく。それなのに、面積だけは、いつまでも変わらない（「二つの谷」でも試してみよう）。抵抗を入れたときだけ、縮んでいく。</p>
+
+<p>これは、振り子だけの偶然だろうか。それとも、抵抗のない運動すべてにいえるのだろうか。確かめるには、位相空間の各点が、どちらへどれだけの速さで動くかを、\(\X{q}\) と \(\V{p}\) で書いた式がいる。ところが、ラグランジュ方程式は \(\X{q}\) と \(\V{\dot q}\) で書かれていて、\(\V{p}\) は脇役である。まず、\(\V{p}\) を主役にした方程式を作ろう。</p>
+
+<ul class="asks">
+  <li><b>速度の代わりに運動量を使うには、どうすればよいか</b><a href="#s2">第2節</a></li>
+  <li><b>運動量を主役にした方程式は、どんな形になるか</b><a href="#s3">第3節</a></li>
+  <li><b>運動量は、いつでも「質量×速度」か</b><a href="#s4">第4節</a></li>
+  <li><b>面積は、なぜ変わらないのか</b><a href="#s5">第5節</a></li>
+</ul>
+
+<h2 id="s2" data-s="2 速度を、運動量に取りかえる"><span class="n">2</span>速度を、運動量に取りかえる</h2>
+
+<p>自由度が1の場合で考える。ラグランジアン \(L(\X{q},\V{\dot q})\) から、<a data-w="genmomentum">一般化運動量</a>は \(\V{p}=\partial L/\partial\V{\dot q}\) と決まる。だから、\(\V{\dot q}\) を \(\V{p}\) で表して代入すれば、\(L\) を \(\X{q}\) と \(\V{p}\) の式に書き直すことはできる。</p>
+
+<p>しかし、それだけでは、きれいな方程式にならない。よい関数を探す手がかりは、「わずかに変えたとき、何がどれだけ変わるか」にある。時刻は止めて、\(\X{q}\) と \(\V{\dot q}\) だけをわずかに動かしたときの、\(L\) の変化を書いてみよう。</p>
+
+\[\dd L=\frac{\partial L}{\partial\X{q}}\,\dd\X{q}+\frac{\partial L}{\partial\V{\dot q}}\,\dd\V{\dot q}=\V{\dot p}\,\dd\X{q}+\V{p}\,\dd\V{\dot q}\]
+
+<p>二つ目の等号では、<a data-ch="am-01#s5">ラグランジュ方程式</a> \(\V{\dot p}=\partial L/\partial\X{q}\) を使った。右の項に注目しよう。いま動かしているのは \(\V{\dot q}\) で、\(\V{p}\) はその前についている係数である。二つの役を、入れかえられないだろうか。</p>
+
+<p>積の微分 \(\dd(\V{p}\V{\dot q})=\V{p}\,\dd\V{\dot q}+\V{\dot q}\,\dd\V{p}\) を使えば、できる。</p>
+
+<div class="deriv" data-title="動かす相手を、速度から運動量へ取りかえる">
+  <ol>
+    <li>\[\dd(\V{p}\V{\dot q}-L)&=\V{p}\,\dd\V{\dot q}+\V{\dot q}\,\dd\V{p}-\V{\dot p}\,\dd\X{q}-\V{p}\,\dd\V{\dot q}\]<p>積の微分から、\(\dd L\) を引く</p></li>
+    <li data-eq="dh-form">\[&=\V{\dot q}\,\dd\V{p}-\V{\dot p}\,\dd\X{q}\]<p>\(\dd\V{\dot q}\) の項が、ちょうど消える</p></li>
+  </ol>
+</div>
+
+<p>\(\dd\V{\dot q}\) が消えた。\(\V{p}\V{\dot q}-L\) という組み合わせは、\(\X{q}\) と \(\V{p}\) を動かしたときの変化だけで書ける。つまり、\(\X{q}\) と \(\V{p}\) を変数とみるのに、ちょうどよい関数である。</p>
+
+<p>しかも、この組み合わせには見覚えがある。<a data-ch="am-04#s4">時刻の対称性</a>から出てきた、エネルギー関数 \(h\) そのものである。\(\V{\dot q}\) を \(\V{p}\) で書き直したものを、<a data-w="hamiltonian">ハミルトニアン</a>とよび、\(H\) と書く。座標がいくつあっても、項の数が増えるだけで、計算は同じである。</p>
+
+<div class="key" data-eq="hamiltonian-def"><b>ハミルトニアン</b>
+\[H(\X{q},\V{p},t)=\sum_j\V{p_j}\V{\dot q_j}-L\]
+右辺の \(\V{\dot q_j}\) は、\(\V{p_j}=\partial L/\partial\V{\dot q_j}\) を解いて、\(\X{q}\) と \(\V{p}\) の式に直してから入れる。直せるとき、つまり速度と運動量が一対一に対応するときに使える。</div>
+
+<h3>図で見る、取りかえの意味</h3>
+
+<p>\(L\) を、\(\V{\dot q}\) の関数としてグラフにかく。ある \(\V{\dot q}\) の所で接線を引くと、その傾きが \(\V{p}\) である。接線が縦軸と交わる高さは \(L-\V{p}\V{\dot q}=-H\) となる。つまり、この取りかえは、<strong>曲線を「各点の高さ」で表す代わりに、「接線の傾きと切片」で表し直す</strong>ことである。</p>
+
+<figure class="fig" data-fig="legendreline"><figcaption><b>接線の傾きと切片で、曲線を表す</b>曲線は、ある位置 \(\X{q}\) での \(L\) を、速度の関数としてかいたもの。接線の傾きが \(\V{p}\)、縦軸を切る高さが \(-H\) になる。</figcaption>
+<!--fig-->
+<div class="stage">
+<svg viewBox="0 0 400 322" role="img" aria-label="ラグランジアンの曲線に接線を引くと、傾きが運動量、縦軸との交点がマイナスのハミルトニアンになる" style="max-width:460px"><path class="g" d="M40 150L375 150" stroke-width="1.3"/><path class="g f" stroke="none" d="M386 150L375 154.6L375 145.4Z"/><path class="g" d="M96 314L96 25" stroke-width="1.3"/><path class="g f" stroke="none" d="M96 14L100.6 25L91.4 25Z"/><path class="k" d="M49.5 163.5L53.1 165.3L56.7 167.1L60.3 168.6L63.8 170L67.4 171.3L71 172.4L74.6 173.4L78.2 174.2L81.8 174.9L85.4 175.4L88.9 175.8L92.5 176L96.1 176L99.7 176L103.3 175.7L106.9 175.4L110.5 174.8L114 174.1L117.6 173.3L121.2 172.3L124.8 171.2L128.4 170L132 168.5L135.6 167L139.1 165.2L142.7 163.4L146.3 161.3L149.9 159.2L153.5 156.9L157.1 154.4L160.7 151.8L164.2 149L167.8 146.1L171.4 143L175 139.8L178.6 136.4L182.2 132.9L185.8 129.3L189.3 125.5L192.9 121.5L196.5 117.4L200.1 113.1L203.7 108.7L207.3 104.2L210.9 99.4L214.4 94.6L218 89.6L221.6 84.4L225.2 79.1L228.8 73.7L232.4 68.1L236 62.3L239.5 56.4L243.1 50.4L246.7 44.2L250.3 37.8L253.9 31.3L257.5 24.7L261.1 17.9L264.6 10.9" stroke-width="2.4"/><path class="s" d="M89.8 309.8L264.6 14" stroke-width="2"/><path class="g" d="M241.7 52.8L241.7 150" stroke-width="1.2" stroke-dasharray="4 4"/><circle class="s f" cx="241.7" cy="52.8" r="5"/><circle class="s f" cx="96" cy="299.3" r="5"/><path class="v" d="M167.3 178.7L216.9 178.7" stroke-width="1.5"/><path class="v" d="M216.9 178.7L216.9 94.7" stroke-width="1.5"/><text class="v" x="384" y="170" text-anchor="end">速度</text><text class="k" x="106" y="24" text-anchor="start"><tspan class="i">L</tspan></text><text class="s" x="86" y="304.3" text-anchor="end"><tspan class="r">−</tspan><tspan class="i">H</tspan></text><text class="v" x="255.7" y="124" text-anchor="start">傾き <tspan class="i">p</tspan></text><text class="k" x="229.7" y="40.8" text-anchor="end">接点</text></svg>
+</div>
+<!--/fig--></figure>
+
+<p>傾きと切片のすべての組がわかれば、接線を全部引けて、もとの曲線が囲み出される。だから、情報は何も失われない。（曲線が一方へ曲がり続けていて、傾きと速度が一対一に対応するときの話である。枠の中の条件は、このことを指している。）このような変数の取りかえを、<a data-w="legendre">ルジャンドル変換</a>という。</p>
+
+<fieldset class="quiz"><legend>確認　\(L=\frac12m\V{\dot x^2}-U(\X{x})\) のハミルトニアンは、どれか。</legend>
+  <div class="opts">
+    <button>\(\frac12m\V{\dot x^2}+U(\X{x})\)<span class="fb">値は正しい。しかし、\(H\) は \(\X{x}\) と \(\V{p}\) の関数である。\(\V{\dot x}\) が残っていてはいけない。</span></button>
+    <button data-ok>\(\dfrac{\V{p^2}}{2m}+U(\X{x})\)<span class="fb">\(\V{p}=m\V{\dot x}\) なので \(\V{\dot x}=\V{p}/m\)。\(\V{p}\cdot\dfrac{\V{p}}m-\left(\dfrac{\V{p^2}}{2m}-U\right)\) を計算する。</span></button>
+    <button>\(\dfrac{\V{p^2}}{2m}-U(\X{x})\)<span class="fb">それは \(L\) を \(\V{p}\) で書いただけである。\(\V{p}\V{\dot x}\) から引くのを忘れている。</span></button>
+  </div>
+</fieldset>
+
+<h2 id="s3" data-s="3 正準方程式"><span class="n">3</span>正準方程式</h2>
+
+<p>\(H\) は \(\X{q}\) と \(\V{p}\) の関数だから、そのわずかな変化は、<a data-m="partial">偏微分</a>を使って</p>
+
+\[\dd H=\frac{\partial H}{\partial\X{q}}\,\dd\X{q}+\frac{\partial H}{\partial\V{p}}\,\dd\V{p}\]
+
+<p>とも書ける。これを <a data-eq="dh-form"></a>と見比べよう。\(\dd\X{q}\) と \(\dd\V{p}\) は、別々に好きなだけ動かせるのだから、係数どうしが等しくなければならない。</p>
+
+<div class="key" data-eq="canonical-equations"><b>ハミルトンの正準方程式</b>
+\[\V{\dot q_j}=\frac{\partial H}{\partial\V{p_j}},\qquad\V{\dot p_j}=-\frac{\partial H}{\partial\X{q_j}}\]
+自由度がいくつでも、一般化座標なら、どんな座標でも同じ形。摩擦のように、\(L\) に入っていない力があるときは、右の式に、その一般化力を加える。</div>
+
+<p>これを、<a data-w="canonical">正準方程式</a>という。ばねで試そう。\(H=\dfrac{\V{p^2}}{2m}+\dfrac12k\X{x^2}\) なので、</p>
+
+\[\V{\dot x}=\frac{\partial H}{\partial\V{p}}=\frac{\V{p}}m,\qquad\V{\dot p}=-\frac{\partial H}{\partial\X{x}}=-k\X{x}\]
+
+<p>左は運動量の定義、右は運動方程式である。二つを合わせると \(m\A{\ddot x}=-k\X{x}\) に戻る。予言する運動は、ニュートンともラグランジュとも、まったく同じである。</p>
+
+<p>それなら、何が得なのだろうか。書き方の違いを比べてみよう。</p>
+
+<div class="scroll"><table style="min-width:480px">
+  <thead><tr><th></th><th>ラグランジュ</th><th>ハミルトン</th></tr></thead>
+  <tbody>
+    <tr><td>主役</td><td>\(\X{q}\) と \(\V{\dot q}\)</td><td>\(\X{q}\) と \(\V{p}\)</td></tr>
+    <tr><td>方程式</td><td>2階の微分方程式が、自由度の数だけ</td><td>1階の微分方程式が、その2倍</td></tr>
+    <tr><td>見え方</td><td>座標の空間の中の、道</td><td>位相空間の中の、流れ</td></tr>
+  </tbody></table></div>
+
+<p>1階の方程式は、「いまの状態を入れると、次の一瞬の動きが出てくる」という形をしている。位相空間の各点に、矢印が1本ずつ決まるのである。状態の点は、その矢印に沿って流れていく。前の章の地図に矢印を描きこむ式が、手に入った。</p>
+
+<h3>手順</h3>
+
+<ol>
+  <li>一般化座標 \(\X{q_j}\) を選び、\(L=T-U\) を書く。</li>
+  <li>\(\V{p_j}=\partial L/\partial\V{\dot q_j}\) を計算し、\(\V{\dot q_j}\) について解く。</li>
+  <li>\(H=\sum\V{p_j}\V{\dot q_j}-L\) を、\(\X{q}\) と \(\V{p}\) だけで書く。</li>
+  <li>正準方程式を書く。</li>
+</ol>
+
+<p>長さ \(l\) の振り子なら、\(L=\frac12ml^2\V{\dot \theta^2}+mgl\cos\X{\theta}\)、\(\V{p}=ml^2\V{\dot \theta}\) なので、</p>
+
+\[H=\frac{\V{p^2}}{2ml^2}-mgl\cos\X{\theta},\qquad\V{\dot \theta}=\frac{\V{p}}{ml^2},\qquad\V{\dot p}=-mgl\sin\X{\theta}\]
+
+<p>となる。右の式は、「角運動量の変化は、重力のトルクに等しい」という意味である。</p>
+
+<h3>エネルギーと、保存</h3>
+
+<p>\(H\) は、時間とともにどう変わるだろうか。</p>
+
+<div class="deriv" data-title="ハミルトニアンの時間変化">
+  <ol>
+    <li>\[\dv Ht&=\frac{\partial H}{\partial\X{q}}\V{\dot q}+\frac{\partial H}{\partial\V{p}}\V{\dot p}+\frac{\partial H}{\partial t}\]<p>\(\X{q}\)、\(\V{p}\)、\(t\) を通した変化の合計</p></li>
+    <li>\[&=\frac{\partial H}{\partial\X{q}}\frac{\partial H}{\partial\V{p}}-\frac{\partial H}{\partial\V{p}}\frac{\partial H}{\partial\X{q}}+\frac{\partial H}{\partial t}\]<p>正準方程式を入れる</p></li>
+    <li data-eq="h-conserved">\[&=\frac{\partial H}{\partial t}\]<p>はじめの二つは、打ち消し合う</p></li>
+  </ol>
+</div>
+
+<p>\(H\) に時刻がじかに現れなければ、\(H\) は変わらない。点は \(H\) の等高線に沿って流れる。符号が一つだけマイナスになっているのは、斜面を登りも下りもせず、<strong>真横に進ませる</strong>ためだったのである。</p>
+
+<p>\(H\) の値は、<a data-ch="am-04#s4">前に調べたとおり</a>、\(T\) が速度の2次の項だけで、\(U\) が速度によらなければ、\(T+U\) に等しい。回る輪の玉のように、座標が時間とともに動くときは、等しいとは限らない。「保存するか」と「エネルギーに等しいか」は、ここでも別の問いである。</p>
+
+<p>また、\(H\) に \(\X{q_j}\) が現れなければ、\(\V{\dot p_j}=0\) で、\(\V{p_j}\) は一定になる。<a data-ch="am-02#s4">循環座標</a>が、一目でわかる。</p>
+
+<div class="box"><span class="kind">よくある疑問</span>
+<h3>\(\V{p}\) と \(\X{q}\) を「別々に動かす」というが、\(\V{p}\) は \(\X{q}\) の時間変化から決まるのではないか</h3>
+<p>実際に起こる運動の上では、そのとおりである。\(\V{p}=m\V{\dot x}\) なので、\(\X{x}(t)\) が決まれば \(\V{p}(t)\) も決まる。しかし、ある瞬間の状態としては、位置と運動量は、別々に好きな値を選べる。同じ場所から、どんな速さで投げてもよい。</p>
+<p>正準方程式は、まず \(\X{q}\) と \(\V{p}\) を無関係な二つの数として扱い、二つが時間とともにどう動くかを決める。「\(\V{p}=m\V{\dot x}\)」という関係は、\(H\) を作るときに一度使った。しかし、\(H\) ができてしまえば、もう覚えておく必要はない。一つ目の方程式が、教えてくれるからである。</p></div>
+
+<fieldset class="quiz"><legend>確認　ある系のハミルトニアンが \(H=\dfrac{\V{p^2}}{2m}+F\X{x}\)（\(F\) は一定）だった。どんな運動をするか。</legend>
+  <div class="opts">
+    <button>等速で進む<span class="fb">\(\V{\dot p}=-\partial H/\partial\X{x}\) は、0になるだろうか。</span></button>
+    <button data-ok>一定の加速度 \(-F/m\) で動く<span class="fb">\(\V{\dot p}=-F\)、\(\V{\dot x}=\V{p}/m\) なので、\(m\A{\ddot x}=-F\) である。\(F=mg\) とすれば、高さ \(\X{x}\) にあるボールの運動になる。</span></button>
+    <button>振動する<span class="fb">振動するには、\(H\) に \(\X{x^2}\) のような、谷の形がいる。</span></button>
+  </div>
+</fieldset>
+
+<h2 id="s4" data-s="4 磁場の中では、運動量は「質量×速度」ではない"><span class="n">4</span>磁場の中では、運動量は「質量×速度」ではない</h2>
+
+<p>ここまで、\(\V{p}\) は、質量×速度や、角運動量だった。いつでも、そうなのだろうか。</p>
+
+<p>磁場 \(B\) の中の、電荷 \(e\) の粒子を調べよう。磁場は紙面から手前（\(z\) 軸の正の向き）を向き、粒子は紙面（\(xy\) 平面）の上を動く。<a data-ch="cm-03#s6">磁場の力</a> \(e\boldsymbol v\times\boldsymbol B\) から、運動方程式は</p>
+
+\[m\A{\ddot x}=eB\V{\dot y},\qquad m\A{\ddot y}=-eB\V{\dot x}\]
+
+<p>である。力が速度によって決まるので、位置だけのポテンシャル \(U\) では表せない。では、この方程式を出すラグランジアンは、ないのだろうか。力が速度に比例するのだから、\(L\) に、速度の1次の項を加えてみるのがよさそうだ。微分して速度だけが残るように、位置もかけておく。</p>
+
+\[L=\frac m2\left(\V{\dot x^2}+\V{\dot y^2}\right)+\frac{eB}2\left(\X{x}\V{\dot y}-\X{y}\V{\dot x}\right)\]
+
+<div class="deriv" data-title="正しい運動方程式が出ることを、確かめる">
+  <ol>
+    <li>\[\frac{\partial L}{\partial\V{\dot x}}&=m\V{\dot x}-\frac{eB}2\X{y},\qquad\frac{\partial L}{\partial\X{x}}=\frac{eB}2\V{\dot y}\]</li>
+    <li>\[0&=\dv{}t\left(m\V{\dot x}-\frac{eB}2\X{y}\right)-\frac{eB}2\V{\dot y}\]<p>ラグランジュ方程式</p></li>
+    <li>\[m\A{\ddot x}&=eB\V{\dot y}\]<p>\(\dfrac{eB}2\V{\dot y}\) が二つ合わさる。\(\X{y}\) の式も同じようにできる</p></li>
+  </ol>
+</div>
+
+<p>正しい方程式が出た。ところが、一般化運動量を見ると、</p>
+
+<div class="key" data-eq="magnetic-momentum"><b>磁場の中の、一般化運動量</b>
+\[\V{p_x}=m\V{\dot x}-\frac{eB}2\X{y},\qquad\V{p_y}=m\V{\dot y}+\frac{eB}2\X{x}\]
+一様な磁場 \(B\) が \(z\) 軸の正の向きで、上のラグランジアンを選んだとき。</div>
+
+<p>となる。<strong>質量×速度に、場所で決まる項が加わっている</strong>。止まっている粒子でも、場所によっては、\(\V{p}\) が0ではない。</p>
+
+<h3>選び方で変わるもの、変わらないもの</h3>
+
+<p>もう一つ、おかしなことがある。\(L\) に \(\dfrac{eB}2(\X{x}\V{\dot y}+\X{y}\V{\dot x})=\dv{}t\left(\dfrac{eB}2\X{x}\X{y}\right)\) を加えても、<a data-ch="am-03#s6">時間微分を加えるだけ</a>なので、運動方程式は変わらない。新しいラグランジアンは \(L'=\frac m2(\V{\dot x^2}+\V{\dot y^2})+eB\X{x}\V{\dot y}\) で、このとき</p>
+
+\[\V{p_x'}=m\V{\dot x},\qquad\V{p_y'}=m\V{\dot y}+eB\X{x}\]
+
+<p>となる。同じ粒子の、同じ運動なのに、\(\V{p}\) の値が違う。</p>
+
+<figure class="sim wide" data-sim="maggauge">
+  <figcaption><b>同じ運動、違う運動量</b>磁場の中で円を描く粒子。ラグランジアンの選び方を変えて、\(y\) 方向の運動量と、質量×速度を比べる。質量も電荷も磁場も1とし、単位は省く。</figcaption>
+  <ol class="try">
+    <li>選び方を切りかえよう。円の道、質量×速度のグラフ、運動量のグラフのうち、変わるのはどれか。</li>
+    <li>二つ目の選び方では、運動量のグラフはどうなるか。円の中心を左右に動かすと、その値はどう変わるか。</li>
+  </ol>
+</figure>
+
+<p>変わらないのは、道と、質量×速度と、エネルギーである（どちらの選び方でも、\(H\) の値は \(\frac m2(\V{\dot x^2}+\V{\dot y^2})\) になる）。図の中で変わるのは、\(\V{p}\) だけだ。測れるのは速度のほうで、\(\V{p}\) の値そのものは、測定では決められない。\(\V{p}\) は、力学を組み立てるための変数なのである。</p>
+
+<p>それなら、都合のよい選び方をすればよい。二つ目の選び方では、\(L'\) に \(\X{y}\) が現れないので、\(\V{p_y'}\) が一定になる。ハミルトニアンは</p>
+
+<div class="deriv" data-title="磁場の中の円運動を、ばねに直す">
+  <ol>
+    <li>\[H&=\frac1{2m}\left\{\V{p_x'^2}+(\V{p_y'}-eB\X{x})^2\right\}\]<p>\(\V{\dot x}=\V{p_x'}/m\)、\(\V{\dot y}=(\V{p_y'}-eB\X{x})/m\) を使う</p></li>
+    <li data-eq="landau-form">\[&=\frac{\V{p_x'^2}}{2m}+\frac12m\left(\frac{eB}m\right)^2\left(\X{x}-\frac{\V{p_y'}}{eB}\right)^2\]<p>\((eB)^2\) をくくり出す</p></li>
+  </ol>
+</div>
+
+<p>と書ける。\(\V{p_y'}\) は一定なので、これは<strong>ばねのハミルトニアン</strong>そのものである。角振動数は \(|e|B/m\)、つり合いの位置は \(\X{x}=\V{p_y'}/(eB)\) で、これは円の中心の \(x\) 座標にあたる。磁場の中の円運動は、姿を変えた調和振動子だった。</p>
+
+<p>この書き直しは、量子力学でもそのまま使える。強い磁場の中で、平面を動く電子のエネルギーは、調和振動子と同じように、等間隔の段になる。その段は、1 kgの基準を決める精密な測定にも使われている（<a data-ch="qm-12"></a>）。</p>
+
+<fieldset class="quiz"><legend>確認　磁場の中の粒子で、測定によって値がただ一つに決まるのは、どれか。</legend>
+  <div class="opts">
+    <button>一般化運動量 \(\V{p_y}\)<span class="fb">運動方程式を変えずに、\(L\) の選び方だけで値が変わってしまう。</span></button>
+    <button data-ok>質量×速度<span class="fb">速度は、位置を続けて測れば決まる。\(L\) をどう選んだかには、よらない。</span></button>
+    <button>どちらも決まらない<span class="fb">位置を続けて測れば、速度は決まる。</span></button>
+  </div>
+</fieldset>
+
+<h2 id="s5" data-s="5 流れは、面積を変えない"><span class="n">5</span>流れは、面積を変えない</h2>
+
+<p>準備ができた。最初の問いに戻ろう。かたまりの面積は、なぜ変わらないのか。</p>
+
+<p>位相空間に、小さな長方形を置く。横の長さは \(\delta\X{q}\)、縦の長さは \(\delta\V{p}\) である。短い時間がたつと、四つの辺が、それぞれの場所の矢印に従って動く。</p>
+
+<figure class="fig wide" data-fig="flowbox"><figcaption><b>小さな長方形が、流れで変わる様子</b>右の辺が左の辺より速く右へ動けば、横に広がる。上の辺が下の辺より速く上へ動けば、縦に広がる。右の図は、左の辺をそろえて、もとの形（破線）と比べたもの。</figcaption>
+<!--fig-->
+<div class="stage">
+<svg viewBox="0 0 500 236" role="img" aria-label="左は流れる前の長方形。右は少し後で、横に広がった分だけ、縦に縮んでいる" style="max-width:575px"><path class="g" d="M24 206L477 206" stroke-width="1.3"/><path class="g f" stroke="none" d="M488 206L477 210.6L477 201.4Z"/><path class="g" d="M34 218L34 25" stroke-width="1.3"/><path class="g f" stroke="none" d="M34 14L38.6 25L29.4 25Z"/><path class="x f" d="M76 66L166 66L166 156L76 156Z" stroke-width="2" fill-opacity="0.16"/><path class="g" d="M121 172L87 172" stroke-width="1.2"/><path class="g f" stroke="none" d="M76 172L87 167.4L87 176.6Z"/><path class="g" d="M121 172L155 172" stroke-width="1.2"/><path class="g f" stroke="none" d="M166 172L155 176.6L155 167.4Z"/><path class="g" d="M62 111L62 77" stroke-width="1.2"/><path class="g f" stroke="none" d="M62 66L66.6 77L57.4 77Z"/><path class="g" d="M62 111L62 145" stroke-width="1.2"/><path class="g f" stroke="none" d="M62 156L57.4 145L66.6 145Z"/><path class="k" d="M76 111L81.6 111" stroke-width="2"/><path class="k f" stroke="none" d="M90 111L81.6 114.5L81.6 107.5Z"/><path class="k" d="M166 111L214 111" stroke-width="2"/><path class="k f" stroke="none" d="M225 111L214 115.6L214 106.4Z"/><path class="k" d="M121 66L121 72" stroke-width="2"/><path class="k f" stroke="none" d="M121 81L117.2 72L124.8 72Z"/><path class="k" d="M121 156L121 150" stroke-width="2"/><path class="k f" stroke="none" d="M121 141L124.8 150L117.2 150Z"/><path class="g" d="M250 111L277 111" stroke-width="1.6"/><path class="g f" stroke="none" d="M288 111L277 115.6L277 106.4Z"/><path class="x f" d="M308 81L443 81L443 141L308 141Z" stroke-width="2" fill-opacity="0.16"/><path class="g" d="M308 66L398 66L398 156L308 156Z" stroke-width="1.3" stroke-dasharray="4 4"/><text class="x" x="486" y="226" text-anchor="end"><tspan class="i">q</tspan></text><text class="v" x="44" y="24" text-anchor="start"><tspan class="i">p</tspan></text><text class="x" x="121" y="192">δ<tspan class="i">q</tspan></text><text class="v" x="58" y="58">δ<tspan class="i">p</tspan></text><text class="g" x="269" y="98">少し後</text><text class="k" x="375" y="52">横に広がる分だけ、縦に縮む</text><text class="k" x="375" y="184">面積は同じ</text></svg>
+</div>
+<!--/fig--></figure>
+
+<p>横の長さが変わるのは、左の辺と右の辺で、右へ進む速さ \(\V{\dot q}\) が違うからである。速さの差は \(\dfrac{\partial\V{\dot q}}{\partial\X{q}}\,\delta\X{q}\) となる。縦も同じように考える。</p>
+
+<div class="deriv" data-title="小さな面積の、変化の割合">
+  <ol>
+    <li>\[\frac{1}{\delta\X{q}}\dv{(\delta\X{q})}t&=\frac{\partial\V{\dot q}}{\partial\X{q}},\qquad\frac{1}{\delta\V{p}}\dv{(\delta\V{p})}t=\frac{\partial\V{\dot p}}{\partial\V{p}}\]<p>両端の速さの差を、長さで割る</p></li>
+    <li>\[\frac{1}{\delta\X{q}\,\delta\V{p}}\dv{(\delta\X{q}\,\delta\V{p})}t&=\frac{\partial\V{\dot q}}{\partial\X{q}}+\frac{\partial\V{\dot p}}{\partial\V{p}}\]<p>面積の変化の割合は、縦と横の割合の和</p></li>
+    <li>\[&=\frac{\partial^2H}{\partial\X{q}\,\partial\V{p}}-\frac{\partial^2H}{\partial\V{p}\,\partial\X{q}}\]<p>正準方程式を入れる</p></li>
+    <li>\[&=0\]<p><a data-m="mixedpartial">偏微分の順番</a>は、入れかえてよい</p></li>
+  </ol>
+</div>
+
+<p>長方形は、傾いて平行四辺形にもなるが、辺に沿ったずれは面積を変えない（底辺と高さが同じだからである）。大きなかたまりも、その瞬間ごとに、小さな長方形に分け直せばよい。どれも面積が変わらないので、合計も変わらない。自由度がいくつあっても、\(\X{q_j}\) と \(\V{p_j}\) の組ごとに、同じ打ち消し合いが起こる。</p>
+
+<div class="key" data-eq="liouville-theorem"><b>リウヴィルの定理</b>
+\[\text{状態のかたまりが占める、位相空間の体積は変わらない}\]
+正準方程式に従う運動なら、いつでも成り立つ。\(H\) が時刻によって変わってもよい。自由度が \(n\) なら、\(2n\) 次元の空間の体積。</div>
+
+<p>これを<a data-w="liouville">リウヴィルの定理</a>という。ばねか振り子かには、まったくよらない。理由は、正準方程式の形、つまり \(\V{\dot q}\) と \(\V{\dot p}\) が、<strong>一つの関数 \(H\) から、符号だけを変えて作られている</strong>ことにある。</p>
+
+<p>抵抗があるときは、\(\V{\dot p}\) に \(-2\gamma\V{p}\) が加わる。すると和は \(-2\gamma\) となって、面積は \(\ee^{-2\gamma t}\) で縮んでいく。前の章で見た縮み方に、式がついた。</p>
+
+<h3>集めると、広がる</h3>
+
+<p>面積が変わらないことには、身近な帰結がある。虫めがねで太陽の光を集めるとき、レンズを何枚重ねても、焦点を太陽の表面より熱くすることはできない。</p>
+
+<p>光や粒子の束を考えよう。束の太さは位置の幅、進む向きのばらつきは、横向きの運動量の幅である。束がいちばん細い所では、位置と向きの間に関係がないので、二つの積が、位相空間で束の占める面積を表す。粒子を捨てずに、レンズや磁石だけで束を細くすると、面積を保つために、向きのばらつきが必ず増える。<strong>細くしぼることと、向きをそろえることは、同時にはできない</strong>。</p>
+
+<p>虫めがねも、これに縛られている。向きのばらつきは、「あらゆる向きから光が来る」所までしか増やせない。だから、しぼれる細さにも限りがある。限界まで集めた所は、太陽の表面のすぐそばと同じ明るさになり、それより熱くはならない（問題10で計算する）。</p>
+
+<p>粒子加速器の設計者は、この面積にあたる数（エミッタンスという）を、束の質を表す数として使っている。</p>
+
+<fieldset class="quiz"><legend>確認　向きのばらつきが小さい粒子の束を、磁石のレンズで、太さを5分の1にしぼった。向きのばらつきは、どうなるか（横の1方向だけを、どちらも束のいちばん細い所で比べる。粒子の速さは変わらない）。</legend>
+  <div class="opts">
+    <button>5分の1になる<span class="fb">面積が25分の1に縮んでしまう。レンズは抵抗ではない。</span></button>
+    <button>変わらない<span class="fb">面積が5分の1に縮んでしまう。</span></button>
+    <button data-ok>5倍になる<span class="fb">位置の幅と、横の運動量の幅の積が、変わらない。だから、しぼった束は、その先で急に広がる。</span></button>
+  </div>
+</fieldset>
+
+<h3>変わらない面積が、教えること</h3>
+
+<p>リウヴィルの定理は、面積だけを守り、形は守らない。<a data-ch="am-11">カオス</a>では、かたまりは細い糸のようにのび、折りたたまれて、位相空間の、行ける範囲の広い部分に入りこむ。面積が変わらないのに、全体に広がったように見えるのである。<a data-ch="sm-01">統計力学</a>は、ここから始まる。</p>
+
+<p>位相空間の体積が時間で変わらないからこそ、「体積が状態の数を表す」という考えが成り立つ。昨日と今日で数え方が変わるようでは、数とはいえないからだ。</p>
+
+<h2 id="s6" data-s="6 この先へ続く道"><span class="n">6</span>この先へ続く道</h2>
+
+<ol class="ladder">
+  <li><div class="w">座標を、もっと自由に選ぶ<a data-ch="am-08">解析力学 第8章</a></div><div><p>位置と運動量を混ぜて、新しい座標を作る。許される混ぜ方は、面積を変えないものである。</p></div></li>
+  <li><div class="w">状態の数を数える<a data-ch="sm-01">統計力学 第1章</a></div><div><p>流れが体積を変えないことが、確率を考える土台になる。</p></div></li>
+  <li><div class="w">自由エネルギーも、同じ取りかえ<a data-ch="td-05">熱力学 第5章</a></div><div><p>変数をエントロピーから温度へ取りかえる。使うのは、同じルジャンドル変換である。</p></div></li>
+  <li><div class="w">時間を進める演算子<a data-ch="qm-05">量子力学 第5章</a></div><div><p>ハミルトニアンが、状態の時間変化を決める。</p></div></li>
+  <li><div class="w">磁場の中の、とびとびの段<a data-ch="qm-12">量子力学 第12章</a></div><div><p>一般化運動量のほうが、量子力学の運動量になる。</p></div></li>
+</ol>
+
+<h2 id="s7" data-s="7 まとめ"><span class="n">7</span>まとめ</h2>
+<div class="scroll"><table style="min-width:600px">
+  <thead><tr><th>何を表すか</th><th>式</th><th>本文</th><th>覚え方</th></tr></thead>
+  <tbody>
+    <tr><td>ハミルトニアン</td><td>\(H=\sum_j\V{p_j}\V{\dot q_j}-L\)</td><td><a data-eq="hamiltonian-def"></a></td><td>速度を、運動量に取りかえる</td></tr>
+    <tr><td>正準方程式</td><td>\(\V{\dot q}=\dfrac{\partial H}{\partial\V{p}},\ \ \V{\dot p}=-\dfrac{\partial H}{\partial\X{q}}\)</td><td><a data-eq="canonical-equations"></a></td><td>地図の各点に、矢印を1本ずつ決める</td></tr>
+    <tr><td>\(H\) の変化</td><td>\(\dv Ht=\dfrac{\partial H}{\partial t}\)</td><td><a data-eq="h-conserved"></a></td><td>時刻がじかに現れなければ、一定</td></tr>
+    <tr><td>磁場の中の運動量</td><td>\(\V{p_y}=m\V{\dot y}+\dfrac{eB}2\X{x}\) など</td><td><a data-eq="magnetic-momentum"></a></td><td>\(L\) の選び方で変わる。質量×速度は変わらない</td></tr>
+    <tr><td>磁場の中の円運動</td><td>\(\dfrac{\V{p_x'^2}}{2m}+\dfrac12m\left(\dfrac{eB}m\right)^2(\X{x}-\X{x_0})^2\)</td><td><a data-eq="landau-form"></a></td><td>姿を変えた調和振動子</td></tr>
+    <tr><td>リウヴィルの定理</td><td>状態のかたまりの体積は、変わらない</td><td><a data-eq="liouville-theorem"></a></td><td>集めると、広がる</td></tr>
+  </tbody></table></div>
+
+<h3 id="conv">記号の約束</h3>
+<p>同じ内容でも、本によって文字の決め方や符号が違う。ほかの本やAIの説明と式が食い違ったら、まずこの表を見よう。</p>
+<div class="scroll"><table class="conv" style="min-width:600px">
+  <thead><tr><th>記号</th><th>この章での意味</th><th>ほかの本では</th></tr></thead>
+  <tbody>
+    <tr><td>\(\V{p}\)</td><td>一般化運動量</td><td>磁場の中では、質量×速度と違う。区別のため、質量×速度を \(\boldsymbol\pi\) と書く本もある</td></tr>
+    <tr><td>\(H\)</td><td>\(\X{q}\)、\(\V{p}\)、\(t\) の関数</td><td>値はエネルギー関数 \(h\) と同じだが、変数が違う</td></tr>
+    <tr><td>\(p'\)</td><td>もう一つの選び方での運動量</td><td>微分の印ではない</td></tr>
+    <tr><td>\(e\)</td><td>粒子の電荷（正でも負でもよい）</td><td>\(q\) は一般化座標に使うので、避けた。立体の \(\ee\) は指数関数の底</td></tr>
+    <tr><td>\(\delta\X{q}\)、\(\delta\V{p}\)</td><td>位相空間の小さな長方形の辺</td><td>第3章の変分 \(\delta\) とは、少し違う使い方</td></tr>
+    <tr><td>\(\X{x_0}\)</td><td>円の中心の位置。\(\V{p_y'}/(eB)\)</td><td></td></tr>
+    <tr><td>\(\gamma\)</td><td>減衰の強さ</td><td>抵抗を \(2m\gamma\dot x\) とおく（力学の「振動」と同じ）</td></tr>
+  </tbody></table></div>
+
+<h2 id="discuss" data-s="AIと議論する">AIと議論して、理解を確かめる</h2>
+<p>わかったつもりかどうかは、自分の言葉で説明してみるとわかる。ふだん使っているAIに、議論の相手になってもらおう。下のボタンを押すと、選んだ節の本文、記号の約束、進め方の指示をまとめた文章がコピーされる。このページから外へは、何も送られない。</p>
+<section class="ai" data-ai="discuss">
+  <ul>
+    <li data-sec="s2">\(L\) に \(\V{\dot q}=\V{p}/m\) を代入するだけでは、なぜ足りないのか。\(\V{p}\V{\dot q}\) から引くのは何のためか。</li>
+    <li data-sec="s3">正準方程式は、ニュートンの運動方程式と同じ予言をする。それなら、書き直して何が得られたのか。</li>
+    <li data-sec="s3">正準方程式の、一方だけにマイナスがつくのはなぜか。両方ともプラスだったら、何が起こるか。</li>
+    <li data-sec="s4">磁場の中で、運動量の値が選び方で変わってしまうのに、物理の予言が変わらないのはなぜか。</li>
+    <li data-sec="s5">状態のかたまりがどんどん散らばっていくのに、面積が変わらないとは、どういうことか。</li>
+    <li data-sec="s5">虫めがねで、焦点を太陽の表面より熱くできないのは、なぜか。</li>
+    <li>この章でいちばん大切だと思う考えを一つ選び、なぜ大切なのかを説明しよう。</li>
+  </ul>
+</section>
+<p class="skip">AIの説明が、いつも正しいとは限らない。式や数値が教科書と食い違ったら、<a href="#conv">記号の約束</a>の違いなのか、どちらかの誤りなのかを、自分で確かめよう。AIを使わない場合も、上の問いに紙の上で答えてみるだけで、あやしい所が見つかる。</p>
+
+<nav class="next" aria-label="次に進む">
+  <a href="../problems/am-07.html"><b>問題を解く</b>「ハミルトン形式」12題。数学の準備運動つき</a>
+  <a href="../outline.html#vr-02"><b>数学を固める</b>未定乗数法とルジャンドル変換（準備中）</a>
+  <a href="../outline.html#am-08"><b>次の章</b>正準変換とポアソン括弧（準備中）</a>
+</nav>
+
+</main>
+</div>
+<script src="../assets/vendor/katex/katex.min.js"></script>
+<script src="../assets/js/tb.js"></script>
+<script src="../data/catalog.js"></script>
+<script src="../data/math-cards.js"></script>
+<script src="../data/terms.js"></script>
+<script src="../data/prompts.js"></script>
+<script src="../assets/js/ai.js"></script>
+<script src="../assets/js/sims.js"></script>
+</body>
+</html>

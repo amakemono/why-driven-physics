@@ -148,5 +148,12 @@ Object.assign(TB.cards, {
   byparts: { t: '部分積分', ch: 'ca-03', k: '積の微分 積分', g: String.raw`
     \[\int_a^bf\,\dot g\,\dd t=\Bigl[fg\Bigr]_a^b-\int_a^b\dot f\,g\,\dd t\]
     <p>積の微分 \((fg)'=\dot fg+f\dot g\) を積分し、移項したもの。微分の印を、一方からもう一方へ移せる。そのとき符号が変わり、両端の値が残る。</p>
-    <p>\(g\) が両端で0なら、両端の項は消える。</p>` }
+    <p>\(g\) が両端で0なら、両端の項は消える。</p>` },
+
+  /* 解析力学 第7章で足したカード */
+  mixedpartial: { t: '偏微分の順番', ch: 'ca-05', k: '偏微分', g: String.raw`
+    \[\frac{\partial^2f}{\partial x\,\partial y}=\frac{\partial^2f}{\partial y\,\partial x}\]
+    <p>どちらの変数で先に偏微分しても、結果は同じになる（2回の偏微分が連続な、ふつうの関数の場合）。</p>
+    <p>\(f=x^2y^3\) なら、先に \(x\) で \(2xy^3\)、次に \(y\) で \(6xy^2\)。先に \(y\) で \(3x^2y^2\)、次に \(x\) で \(6xy^2\)。</p>
+    <p>どちらの順番も、小さな長方形の四つの角の値を使った \(f(\text{右上})-f(\text{左上})-f(\text{右下})+f(\text{左下})\) を、面積で割ったものだからである。</p>` }
 });
