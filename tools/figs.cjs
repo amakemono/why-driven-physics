@@ -299,6 +299,28 @@ F.jackgeom = () => [pan(360, 258, 'ひし形のジャッキ。腕の長さa、�
   for (const q of [A, B, Lf, R]) p.dot(...q, 5);
 })];
 
+/* ---------- 解析力学 第2章 ---------- */
+F.hoopgeom = () => [pan(360, 290, '縦の直径のまわりを角速度Ωで回る輪。底から角度θの所に玉があり、軸からの距離はR sinθ', (p) => {
+  const cx = 170, cy = 146, R = 104, t = 52, P = [cx + R * sin(t * D), cy + R * cos(t * D)]; p.circ(cx, cy, R, 'g', 3).line(cx, 14, cx, 278, 'g', 1.3, '6 4').line(cx, cy, ...P, 'k', 1.6).line(cx, P[1], ...P, 'x', 2.2).sq(cx, P[1], 0, 90, 8);
+  p.arc(cx, cy, 40, -90, -90 + t, 'x', 1.6, 1).text(cx + 22, cy + 60, '$θ$', 'x').text((cx + P[0]) / 2 + 2, (cy + P[1]) / 2 - 8, '$R$').text((cx + P[0]) / 2 + 4, P[1] + 20, '$R$ $"sin"θ$', 'x').dot(cx, cy, 3.5).dot(...P, 9, 'x').text(P[0] + 14, P[1] + 6, '$m$', 'k', 'start');
+  p.fn((s) => [cx + 24 * cos(s * D), 24 - 7 * sin(s * D)], 200, 520, 's', 2.2).text(cx + 34, 22, '$Ω$', 's', 'start'); const e = [cx + 24 * cos(520 * D), 24 - 7 * sin(520 * D)]; p.arr(e[0] + 7, e[1] - 3, e[0] - 3, e[1] + 2, 's', 1.6); p.arr(...P, P[0], P[1] + 44, 'k', 2.6).text(P[0] + 10, P[1] + 42, '$mg$', 'k', 'start');
+})];
+F.rotframe = () => [pan(430, 290, '回る円盤の上の球。円盤から見た速度v′と、円盤と一緒に動く速度を足すと、慣性系から見た速度になる', (p) => {
+  const cx = 150, cy = 172, R = 108, t = 28, r = 78, P = [cx + r * cos(t * D), cy - r * sin(t * D)], a = 62, b = 74, d1 = t + 90, d2 = 20; p.circ(cx, cy, R, 'g', 1.6, { fill: 1, op: .08 }).arr(cx, cy, cx + 128, cy, 'g', 1.3).arr(cx, cy, cx, cy - 128, 'g', 1.3).text(cx + 134, cy + 5, "$x$′", 'g', 'start').text(cx + 8, cy - 122, "$y$′", 'g', 'start');
+  p.line(cx, cy, ...P, 'x', 2).sq(...P, t + 180, d1).arc(cx, cy, 126, 205, 250, 's', 2, 1).text(cx - 92, cy + 106, '$Ω$', 's');
+  const A = [P[0] + a * cos(d1 * D), P[1] - a * sin(d1 * D)], B = [P[0] + b * cos(d2 * D), P[1] - b * sin(d2 * D)], S = [A[0] + B[0] - P[0], A[1] + B[1] - P[1]]; p.line(...A, ...S, 'g', 1.2, '4 4').line(...B, ...S, 'g', 1.2, '4 4').arr(...P, ...A, 'g', 2.8).arr(...P, ...B, 'v', 2.8).arr(...P, ...S, 'v', 3.6).dot(...P, 7, 'x').dot(cx, cy, 3.5);
+  p.text(B[0] + 6, B[1] + 14, '$*v*′$ 円盤で測る', 'v', 'start').text(S[0] + 4, S[1] - 8, '慣性系から見た速度', 'v').text(A[0] - 6, A[1] - 6, '円盤の動き', 'g', 'end');
+})];
+F.euler = () => [pan(360, 290, '鉛直な軸から角度θだけ傾いたこまの軸。軸の方角φ、軸のまわりの角度ψ', (p) => {
+  const C = cam(150, 214, 108, 0, 24), th = 38, ph = -28, e = [sin(th * D) * cos(ph * D), sin(th * D) * sin(ph * D), cos(th * D)], O = C(0, 0, 0), g = (a) => C(cos(a * D), sin(a * D), 0); p.fn(g, 0, 360, 'g', 1.2, {}, 60).arr(...O, ...C(0, 0, 1.75), 'g', 1.4).arr(...O, ...C(1.45, 0, 0), 'g', 1.4).text(...C(1.55, 0, 0), '$x$', 'g', 'start').text(O[0] + 10, 46, '$z$', 'g', 'start');
+  const T = C(...e.map((q) => q * 1.62)), F0 = C(e[0] * 1.5, e[1] * 1.5, 0); p.line(...O, ...F0, 'g', 1.3, '5 4').line(...C(...e.map((q) => q * 1.5)), ...F0, 'g', 1.1, '3 4').arr(...O, ...T, 'k', 3.2);
+  p.fn((s) => C(.62 * sin(s * D) * cos(ph * D), .62 * sin(s * D) * sin(ph * D), .62 * cos(s * D)), 0, th, 'x', 2).text(...((q) => [q[0] + 2, q[1] - 6])(C(.74 * sin(th / 2 * D), 0, .74 * cos(th / 2 * D))), '$θ$', 'x'); p.fn((s) => C(.8 * cos(s * D), .8 * sin(s * D), 0), 0, ph, 'x', 2).text(...((q) => [q[0] + 13, q[1] + 6])(C(.8 * cos(ph / 2 * D), .8 * sin(ph / 2 * D), 0)), '$φ$', 'x');
+  const u = [-sin(ph * D), cos(ph * D), 0], w = [e[1] * u[2] - e[2] * u[1], e[2] * u[0] - e[0] * u[2], e[0] * u[1] - e[1] * u[0]], k = (s, r = .42, h = 1.0) => C(...[0, 1, 2].map((i) => e[i] * h + r * (u[i] * cos(s * D) + w[i] * sin(s * D)))); p.poly(Array.from({ length: 48 }, (_, i) => k(i * 7.5)), 'k', 1.6, { fill: 1, close: 1, op: .12 }); p.fn((s) => k(s, .2, 1.34), 150, 400, 'x', 2); const q0 = k(385, .2, 1.34), q1 = k(410, .2, 1.34); p.arr(...q0, ...q1, 'x', 1.6).text(T[0] + 22, T[1] + 24, '$ψ$', 'x', 'start').text(T[0] + 8, T[1] - 4, 'こまの軸', 'k', 'start').dot(...O, 5).text(O[0] - 10, O[1] + 20, '先端', 'k', 'end');
+})];
+F.hemisphere = () => [pan(340, 220, 'なめらかな半球の上の小物体。てっぺんからの角度θ、面が押す力Nは中心から離れる向き、重力は下向き', (p) => {
+  const cx = 150, cy = 194, R = 124, t = 34, P = [cx + R * sin(t * D), cy - R * cos(t * D)]; p.fn((s) => [cx + R * cos(s * D), cy - R * sin(s * D)], 0, 180, 'k', 2).line(12, cy, 316, cy, 'g', 1.8).line(cx, cy, cx, cy - R - 24, 'g', 1.2, '5 4').line(cx, cy, ...P, 'x', 1.6).arc(cx, cy, 46, 90, 90 - t, 'x', 1.6, 1).text(cx + 20, cy - 56, '$θ$', 'x').text((cx + P[0]) / 2 + 14, (cy + P[1]) / 2 + 12, '$r$', 'x');
+  p.dir(...P, 58, 90 - t, 'a', 3).arr(...P, P[0], P[1] + 62, 'k', 3).dot(...P, 8, 'x').text(P[0] + 40, P[1] - 44, '$N$', 'a', 'start').text(P[0] + 9, P[1] + 58, '$mg$', 'k', 'start');
+})];
 
 /* ---------- 書きこむ ---------- */
 exports.sync = (write) => {

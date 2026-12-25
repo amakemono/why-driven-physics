@@ -1535,6 +1535,41 @@
   };
   S.heroJack = (cv) => { const p = new Plot(cv); let t = 0; loop(cv, (dt) => { t += dt; p.begin(); const { w: W, h: H, g } = p; if (!W) return; const k = min((H * .62) / 270, W / 360), base = H * .9, x = 215 + 65 * cos(.7 * t), q = drawJack(p, W / 2, base, k, x, { arm: '#ffffff', screw: '#ffb27a', pin: '#e8502f', ring: '#ffffff' }); p.seg(0, base + 7, W, base + 7, '#ffffff88', 2); g.fillStyle = '#ffffff26'; g.strokeStyle = '#ffffffcc'; g.lineWidth = 2; g.beginPath(); g.rect(W / 2 - W * .26, base - q.h - 8 - H * .14, W * .52, H * .14); g.fill(); g.stroke(); }).draw(); };
 
+  /* ########## 解析力学 第2章 ########## */
+  /* 回る輪の玉：半径10 cm。わずかな抵抗つき */
+  TB.hoop = { R: .1, eq: (O) => (O * O * .1 > 9.8 ? Math.acos(9.8 / (.1 * O * O)) : 0), f: (q, w, O) => sin(q) * (O * O * cos(q) - 98) - 2.2 * w };
+  function drawHoop(p, cx, cy, R, fi, q, c) {
+    const g = p.g; p.seg(cx, cy - R - 20, cx, cy + R + 20, c.axis, 2); g.strokeStyle = c.ring; g.lineWidth = 3.5; g.beginPath(); g.ellipse(cx, cy, max(.5, R * abs(cos(fi))), R, 0, 0, 7); g.stroke(); const x = cx + R * sin(q) * cos(fi), y = cy + R * cos(q); p.dot(x, y, 10, c.bead, c.edge);
+  }
+  S.hoop = (fig) => {
+    const { cvs, P, ctls, read } = build(fig, 2), RAD = PI / 180; let q = .06, w = 0, fi = 0, still = 0; const rec = new Map();
+    const n = slider(ctls, '輪の回転（毎秒）', 0, 4, .1, 1, (v) => fx(v, 1) + ' 回', () => { still = 0; }); buttons(ctls, [['玉をつつく', () => { w += 5 * (q < 0 ? -1 : 1); still = 0; }, 'main'], ['角度を記録する', () => { if (still > .7) rec.set(n.v, abs(q) / RAD); else read.dataset.m = '1'; L.draw(); }], ['記録を消す', () => { rec.clear(); L.draw(); }]]); const [pb] = buttons(ctls, [['', (b) => L.toggle(b)]]);
+    const frame = (dt) => {
+      const O = 2 * PI * n.v; if (dt) { const k = 20, h = dt / k; for (let i = 0; i < k; i++) { w += TB.hoop.f(q, w, O) * h; q += w * h; } if (abs(q) < 1e-4 && abs(w) < 1e-3 && TB.hoop.eq(O)) q = 2e-3; fi += O * dt; still = abs(w) < .04 && abs(abs(q) - TB.hoop.eq(O)) < .02 ? still + dt : 0; if (still > .7) delete read.dataset.m; }
+      read.innerHTML = `底からの角度 <b>${fx(abs(q) / RAD, 0)}°</b>　${still > .7 ? '落ち着いた。記録できる' : read.dataset.m ? '<b>まだ動いている。</b>落ち着くまで待ってから記録しよう' : '動いている'}`;
+      const a = P[0].begin(); if (!a.w) return; const R = max(1, min(a.w * .36, a.h * .39)); drawHoop(a, a.w / 2, a.h / 2, R, fi, q, { axis: C.rule, ring: C.ink2, bead: C.x, edge: C.raise });
+      const b = P[1].begin(); b.view(44, 30, b.w - 60, b.h - 78, [0, 4], [0, 120]); b.axes({ xt: [0, 1, 2, 3, 4], yt: [0, 30, 60, 90, 120], yf: (v) => v + '°', xl: '輪の回転（毎秒 回）' }); b.text('落ち着いた角度', 8, 4, C.x, 'left', 'top', '700'); b.path([[0, 90], [4, 90]], C.ink2, 1.3, [6, 5]); b.text('真横', b.vx + 6, b.Y(90) - 5, C.ink2, 'left', 'bottom'); for (const [x, y] of rec) b.dot(b.X(x), b.Y(y), 5.5, C.x); if (!rec.size) b.text('記録すると、点がつく', b.vx + b.vw / 2, b.Y(45), C.ink2, 'center', 'middle');
+    };
+    const L = loop(cvs[0], frame); pb.textContent = L.label(); pb.style.minWidth = '5.5em';
+  };
+  S.heroHoop = (cv) => { const p = new Plot(cv); let f = 0; loop(cv, (dt) => { f += dt * 1.7; p.begin(); const { w: W, h: H, g } = p; if (!W) return; const R = min(W * .36, H * .37), cx = W / 2, cy = H / 2, q = .95; g.setLineDash([5, 6]); g.strokeStyle = '#ffffff66'; g.lineWidth = 1.6; g.beginPath(); g.ellipse(cx, cy + R * cos(q), R * sin(q), R * sin(q) * .16, 0, 0, 7); g.stroke(); g.setLineDash([]); drawHoop(p, cx, cy, R, f, q, { axis: '#ffffff55', ring: '#ffffff', bead: '#e8502f', edge: '#ffffff' }); }).draw(); };
+
+  /* こまの章動。寸法は S.top と同じ（質量1 kgあたり） */
+  TB.topU = (th, pf, ps) => (pf - ps * cos(th)) ** 2 / (2 * 1.825e-3 * sin(th) ** 2) + .392 * cos(th);
+  S.nutation = (fig) => {
+    const { cvs, P, ctls, read } = build(fig, 2), RAD = PI / 180, { pr, mul } = TB.v3, SL = 5; for (const q of cvs) q.style.height = '340px'; let s, t = 0, tr = [], lo = 0, hi = 0, pf, ps, E, run = true;
+    const n = slider(ctls, '自転（毎秒）', 20, 60, 1, 25, (v) => v + ' 回', () => back()), f = slider(ctls, '最初の首振り（毎秒）', -2, 8, .05, 0, (v) => fx(v) + ' 回', () => back()), th = slider(ctls, '最初の傾き', 15, 60, 1, 30, (v) => v + '°', () => back());
+    const [pb] = buttons(ctls, [['', () => { run = !run; pb.textContent = run ? '止める' : '動かす'; L.set(run); }], ['最初から', () => back()]]); pb.style.minWidth = '5.5em';
+    const back = () => { const q = th.v * RAD, w = 2 * PI * n.v, F = 2 * PI * f.v; s = [[sin(q), 0, cos(q)], [0, F * sin(q), 0]]; t = 0; tr = [s[0]]; lo = hi = q; ps = 4.5e-4 * w; pf = 1.825e-3 * F * sin(q) ** 2 + ps * cos(q); E = TB.topU(q, pf, ps); info(); L?.draw(); };
+    const info = () => { read.innerHTML = `時刻 <b>${fx(t)} 秒</b>（${SL}分の1の速さで表示）　傾き <b>${fx(Math.acos(s[0][2]) / RAD, 0)}°</b>　これまでの範囲 <b>${fx(lo / RAD, 1)}° 〜 ${fx(hi / RAD, 1)}°</b>`; };
+    const frame = (dt) => {
+      if (dt && t < 6) { const k = Math.ceil(dt / SL / .0002), h = dt / SL / k; for (let i = 0; i < k; i++) { s = TB.topStep(s, 2 * PI * n.v, h); t += h; if (i % 5 === 0) { const q = Math.acos(s[0][2]); lo = min(lo, q); hi = max(hi, q); tr.push(s[0]); } } if (tr.length > 4500) tr.splice(0, tr.length - 4500); info(); }
+      const a = P[0].begin(); if (!a.w) return; const g = a.g, R = max(1, min(a.w * .46, a.h * .5)), cx = a.w / 2, cy = a.h * .63, p = (v) => { const q = pr(v, .7); return [cx + q[0] * R, cy - q[1] * R]; }, ring = (q, c, w, d = []) => { g.setLineDash(d); g.strokeStyle = c; g.lineWidth = w; g.beginPath(); for (let i = 0; i <= 72; i++) { const z = i / 72 * 2 * PI; g[i ? 'lineTo' : 'moveTo'](...p([sin(q) * cos(z), sin(q) * sin(z), cos(q)])); } g.stroke(); g.setLineDash([]); };
+      ring(PI / 2, C.rule, 1.4); for (const z of [30, 60]) ring(z * RAD, C.grid, 1.3); a.seg(...p([0, 0, 0]), ...p([0, 0, 1.05]), C.rule, 1.4); g.strokeStyle = C.shu; g.lineWidth = 2; g.beginPath(); tr.forEach((q, i) => g[i ? 'lineTo' : 'moveTo'](...p(q))); g.stroke(); a.seg(...p([0, 0, 0]), ...p(s[0]), C.ink, 4); a.dot(...p(s[0]), 6, C.shu); a.text('軸の先が描く道', 8, 6, C.shu, 'left', 'top', '700');
+      const b = P[1].begin(), U = (q) => TB.topU(q * RAD, pf, ps); let m = 9; for (let q = 5; q <= 85; q += .25) m = min(m, U(q)); const D = max(.02, E - m); b.view(16, 30, b.w - 32, b.h - 78, [5, 85], [m - .35 * D, m + 3 * D]); b.axes({ xt: [15, 30, 45, 60, 75], xf: (v) => v + '°', xl: '軸の傾き' }); b.text('有効ポテンシャル', b.vx, 4, C.ink, 'left', 'top', '700'); b.fn(U, 5, 85, C.ink, 2.6, [], 400); b.path([[5, E], [85, E]], C.shu, 1.8); b.text('エネルギー', b.vx + b.vw - 4, b.Y(E) - 5, C.shu, 'right', 'bottom'); const q = Math.acos(s[0][2]) / RAD; b.dot(b.X(q), b.Y(U(q)), 7, C.shu);
+    };
+    let L; back(); L = loop(cvs[0], frame); run = L.on; pb.textContent = run ? '止める' : '動かす';
+  };
 
   /* ===== 扉絵 ===== */
   S.heroSpring = (cv) => {          // 記録紙に描かれる、おもりの揺れ

@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ラグランジュ方程式を使う（解析力学 第2章）</title>
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+</head>
+<body data-vol="physics" data-ch="am-02">
+<div class="hero"><div class="in">
+  <div>
+    <p class="where"><a href="../outline.html#am">物理編 ・ 第2部 解析力学</a> ・ 第2章</p>
+    <h1>ラグランジュ方程式を使う</h1>
+    <p class="ask">座標を選ぶだけで、見かけの力まで出てくるのはなぜか</p>
+    <p class="lead">回る輪の上の玉、回る円盤の上の球、首を振るこま。力の矢印を描こうとすると手が止まるような動きも、座標を選んで二つのエネルギーを書けば、あとは同じ手順で解ける。遠心力もコリオリ力も、教えていないのに式に現れる。その理由をたどると、「見かけの力」がどこから来るのかが見えてくる。</p>
+  </div>
+  <canvas data-sim="heroHoop" role="img" aria-label="鉛直な輪が回り、輪に通した玉が、底から離れた高さを保って一緒に回る図"></canvas>
+</div></div>
+
+<div class="page">
+<nav class="toc"></nav>
+<main class="text">
+
+<section class="goals">
+  <div><h2>この章でできるようになること</h2>
+    <ul>
+      <li>座標を選んでから運動方程式を書くまでの手順を、自分で最後まで進められる</li>
+      <li>回る輪の上の玉が、ある速さを境に登り始める理由を説明できる</li>
+      <li>遠心力とコリオリ力を、運動エネルギーの書き換えだけから導ける</li>
+      <li>ラグランジアンに現れない座標を見つけて、変わらない量を書ける</li>
+      <li>三つの角度を使って、こまの首振りと細かい揺れを説明できる</li>
+      <li>知りたい束縛力があるとき、未定乗数を使って求められる</li>
+    </ul></div>
+  <div><h2>先に知っておくこと</h2>
+    <ul>
+      <li>物理：<a data-ch="am-01"></a>（ラグランジュ方程式）、<a data-ch="cm-08"></a>（遠心力とコリオリ力）、<a data-ch="cm-10#s4">こまの首振り</a></li>
+      <li>数学：<a data-ch="ca-04"></a>（<a data-m="partial">偏微分</a>、<a data-m="multichain">連鎖律</a>）。読みながら必要な所だけ参照してもよい</li>
+    </ul></div>
+</section>
+
+<h2 id="s1" data-s="1 回すと、玉が登り始める"><span class="n">1</span>回すと、玉が登り始める</h2>
+
+<p>針金で輪を作り、小さな玉を一つ通す。輪を立てて、縦の直径を軸にして回す。玉は初め、輪のいちばん下にある。輪を少しずつ速く回していくと、玉はどうなるだろうか。</p>
+
+<fieldset class="quiz guess"><legend>予想してみよう　輪の回転を、0から少しずつ速くしていく。底にある玉の動きは、どれに近いだろうか。</legend>
+  <div class="opts">
+    <button>回し始めた瞬間から、少しずつ登っていく<span class="fb">回れば外へ振られるはずだ、という予想である。ただ、輪のちょうど底は、回転の軸の上にある。そこでは、どれだけ外へ振られるだろうか。</span></button>
+    <button>しばらくは底のまま。ある速さを超えると、登り始める<span class="fb">底にとどまる理由と、離れる理由が競争する、という予想である。境目の速さは、玉の重さで変わるだろうか。</span></button>
+    <button>十分に速く回せば、いちばん上まで登る<span class="fb">速さしだいで、どこまでも登る、という予想である。真横を越えて上半分に入ったとき、外へ振られる向きは、玉をどちらへ動かすだろうか。</span></button>
+  </div>
+</fieldset>
+
+<figure class="sim wide" data-sim="hoop">
+  <figcaption><b>回る輪と、玉の落ち着く場所</b>輪の半径は10 cm。玉にはわずかな抵抗がはたらくので、しばらく待つと一つの場所に落ち着く。輪は一定の速さで回し続ける。</figcaption>
+  <ol class="try">
+    <li>毎秒1回で回し、玉をつついてみよう。どこに落ち着くか。</li>
+    <li>回転を少しずつ速くし、落ち着いた角度を記録しよう。玉が底を離れ始めるのは、毎秒何回あたりか。</li>
+    <li>とても速く回すと、玉は、どの高さに近づくか。真横を越えることはあるか。</li>
+  </ol>
+</figure>
+
+<p>毎秒1.6回あたりまでは、つついても底へ戻る。それを超えると、底には戻らず、右か左の途中の高さに落ち着く。速くするほど高くなるが、真横は越えない。</p>
+
+<p>急に登り始めるのは、なぜだろうか。力の矢印で考えるなら、輪が玉を押す力の向きを、輪の面に沿う分と、面に垂直な分に分けて書くことになる。垂直な分は、玉の動きによって変わる。それを避ける方法を、<a data-ch="am-01">前の章</a>で手に入れた。この章では、その方法を使いこなす。</p>
+
+<ul class="asks">
+  <li><b>玉は、なぜ急に登り始めるのか</b><a href="#s2">第2節</a></li>
+  <li><b>遠心力やコリオリ力は、どこから出てくるのか</b><a href="#s3">第3節</a></li>
+  <li><b>解かなくても、変わらない量がわかるのは、どんなときか</b><a href="#s4">第4節</a></li>
+  <li><b>こまの首振りを、近似なしで調べられるか</b><a href="#s5">第5節</a></li>
+  <li><b>消してしまった束縛力を、知りたくなったらどうするか</b><a href="#s6">第6節</a></li>
+</ul>
+
+<h2 id="s2" data-s="2 手順どおりに、書いていく"><span class="n">2</span>手順どおりに、書いていく</h2>
+
+<p>ラグランジュ方程式を立てる手順は、いつも同じである。</p>
+
+<ol>
+  <li><strong>座標を選ぶ</strong>　自由度を数え、それと同じ数の変数を選ぶ。</li>
+  <li><strong>速さを書く</strong>　すべての質点の速さを、選んだ座標で書く。速さは、<strong>慣性系から見たもの</strong>でなければならない。</li>
+  <li><strong>\(L=T-U\) を書く</strong></li>
+  <li><strong>座標ごとに微分する</strong>　\(\dv{}{t}\dfrac{\partial L}{\partial\V{\dot q}}=\dfrac{\partial L}{\partial\X{q}}\) に入れる。</li>
+</ol>
+
+<p>間違いは、たいてい2番目で起こる。そこさえ正しければ、残りは微分の計算だけになる。</p>
+
+<h3>回る輪の玉</h3>
+
+<p>輪の半径を \(R\)、回る角速度を \(\Omega\) とする。輪の回り方は決まっているので、自由度は1である。座標には、底から測った角度 \(\X{\theta}\) を選ぶ。</p>
+
+<figure class="fig" data-fig="hoopgeom"><figcaption><b>回る輪の上の玉</b>角度 \(\X{\theta}\) は、輪の中心から、真下を基準に測る。玉から軸までの距離は \(R\sin\X{\theta}\) なので、輪と一緒に回る速さは \(R\Omega\sin\X{\theta}\) になる。</figcaption>
+<!--fig-->
+<div class="stage">
+<svg viewBox="0 0 360 290" role="img" aria-label="縦の直径のまわりを角速度Ωで回る輪。底から角度θの所に玉があり、軸からの距離はR sinθ" style="max-width:414px"><circle class="g" cx="170" cy="146" r="104" stroke-width="3"/><path class="g" d="M170 14L170 278" stroke-width="1.3" stroke-dasharray="6 4"/><path class="k" d="M170 146L252 210" stroke-width="1.6"/><path class="x" d="M170 210L252 210" stroke-width="2.2"/><path class="g" d="M178 210L178 202L170 202" stroke-width="1.2"/><path class="x" d="M170 186L171.5 186L173 185.9L174.5 185.7L176 185.5L177.5 185.3L179 185L180.5 184.6L181.9 184.2L183.4 183.7L184.8 183.2L186.2 182.6L187.5 182L188.9 181.3L190.2 180.5L191.5 179.7L192.8 178.9L194 178L195.2 177.1L196.3 176.1L197.4 175.1L198.5 174L199.6 172.9L200.6 171.8L201.5 170.6" stroke-width="1.6"/><path class="x f" stroke="none" d="M202.9 169.2L198.1 179.8L192.4 174.2Z"/><circle class="k f" cx="170" cy="146" r="3.5"/><circle class="x f" cx="252" cy="210" r="9"/><path class="s" d="M147.4 26.4L148.3 27L149.4 27.6L150.6 28.1L152 28.6L153.5 29.1L155.2 29.5L157 29.9L159 30.2L161 30.5L163.1 30.7L165.3 30.9L167.5 31L169.7 31L172 31L174.2 30.9L176.3 30.8L178.5 30.5L180.5 30.3L182.5 30L184.3 29.6L186.1 29.2L187.6 28.7L189.1 28.2L190.4 27.7L191.4 27.1L192.4 26.5L193.1 25.9L193.6 25.3L193.9 24.7L194 24L193.9 23.3L193.6 22.7L193.1 22.1L192.4 21.5L191.4 20.9L190.4 20.3L189.1 19.8L187.6 19.3L186.1 18.8L184.3 18.4L182.5 18L180.5 17.7L178.5 17.5L176.3 17.2L174.2 17.1L172 17L169.7 17L167.5 17L165.3 17.1L163.1 17.3L161 17.5L159 17.8L157 18.1L155.2 18.5L153.5 18.9L152 19.4L150.6 19.9L149.4 20.4L148.3 21L147.4 21.6" stroke-width="2.2"/><path class="s" d="M154.4 18.6L150.4 20.6" stroke-width="1.6"/><path class="s f" stroke="none" d="M144.4 23.6L149.2 18.1L151.7 23.1Z"/><path class="k" d="M252 210L252 243" stroke-width="2.6"/><path class="k f" stroke="none" d="M252 254L247.3 243L256.6 243Z"/><text class="x" x="192" y="206"><tspan class="i">θ</tspan></text><text class="k" x="213" y="170"><tspan class="i">R</tspan></text><text class="x" x="215" y="230"><tspan class="i">R</tspan> <tspan class="r">sin</tspan><tspan class="i">θ</tspan></text><text class="k" x="266" y="216" text-anchor="start"><tspan class="i">m</tspan></text><text class="s" x="204" y="22" text-anchor="start"><tspan class="r">Ω</tspan></text><text class="k" x="262" y="252" text-anchor="start"><tspan class="i">mg</tspan></text></svg>
+</div>
+<!--/fig--></figure>
+
+<p>速度は、輪に沿った \(R\V{\dot \theta}\) と、輪と一緒に回る \(R\Omega\sin\X{\theta}\) の二つに分けられ、二つは垂直である。高さは、中心から測って \(-R\cos\X{\theta}\) となる。</p>
+
+<div class="deriv" data-title="玉の運動方程式">
+  <ol>
+    <li>\[T&=\frac12mR^2\V{\dot \theta^2}+\frac12mR^2\Omega^2\sin^2\X{\theta}\]<p>垂直な速度の成分を、2乗して足す</p></li>
+    <li>\[L&=\frac12mR^2\V{\dot \theta^2}+\frac12mR^2\Omega^2\sin^2\X{\theta}+mgR\cos\X{\theta}\]<p>\(U=-mgR\cos\theta\) を引く</p></li>
+    <li>\[mR^2\A{\ddot \theta}&=mR^2\Omega^2\sin\X{\theta}\cos\X{\theta}-mgR\sin\X{\theta}\]<p>左辺は \(\partial L/\partial\V{\dot \theta}\) の時間微分、右辺は \(\partial L/\partial\X{\theta}\)</p></li>
+    <li data-eq="hoop-equation">\[\A{\ddot \theta}&=\sin\X{\theta}\left(\Omega^2\cos\X{\theta}-\frac gR\right)\]</li>
+  </ol>
+</div>
+
+<p>玉が輪の上で止まっていられるのは、右辺が0になる場所である。一つは \(\sin\X{\theta}=0\)、つまり底（と、てっぺん）である。もう一つは、かっこの中が0になる場所で、</p>
+
+<div class="key" data-eq="hoop-angle"><b>回る輪の上で、玉が落ち着く角度</b>
+\[\cos\X{\theta}=\frac{g}{R\Omega^2}\qquad\left(\Omega^2\gt \frac gR\ \text{のとき}\right)\]
+\(\Omega^2\le g/R\) なら、落ち着くのは底だけである。玉の質量によらない。</div>
+
+<p>\(\cos\X{\theta}\) は1を超えられない。だから、\(R\Omega^2\) が \(g\) より小さい間は、この場所は存在しない。境目は \(\Omega=\sqrt{g/R}\) で、\(R=0.10\) mなら9.9 rad/s、毎秒1.6回になる。図で見た境目と合っている。\(\Omega\) をどれだけ大きくしても \(\cos\X{\theta}\) は正のままなので、真横（\(90^\circ\)）は越えない。</p>
+
+<p>境目を超えると、なぜ底にいられないのか。底の近くでは \(\sin\X{\theta}\simeq\X{\theta}\)、\(\cos\X{\theta}\simeq1\) なので、<a data-eq="hoop-equation"></a>は \(\A{\ddot \theta}\simeq\left(\Omega^2-\dfrac gR\right)\X{\theta}\) となる。かっこの中が負なら、底へ戻す力がはたらき、<a data-w="harmonic">単振動</a>になる。正になった瞬間、ずれを広げる力に変わる。新しい場所は、逆に、ずれても戻る場所になっている。そこより下では、かっこの中が正なので登り、上では負なので下がるからである。てっぺんも右辺は0だが、ずれると必ず離れていくので、落ち着くことはない。</p>
+
+<p><strong>回転が速くなるにつれて、谷底が浅くなり、平らになり、最後に山に変わる</strong>のである。</p>
+
+<p>重さを2倍にしても境目が変わらないのは、すべての項に \(m\) がかかっているからである。</p>
+
+<fieldset class="quiz"><legend>確認　輪の半径を4倍にすると、玉が登り始める回転の速さは、何倍になるか。</legend>
+  <div class="opts">
+    <button>4倍<span class="fb">大きい輪では登りにくい、と考えたのかもしれない。軸からの距離が大きいほど、同じ角速度でも、外へ振られやすい。</span></button>
+    <button data-ok>1/2倍<span class="fb">\(\sqrt{g/R}\) なので、\(R\) が4倍なら1/2倍になる。</span></button>
+    <button>変わらない<span class="fb">質量にはよらないが、半径にはよる。\(g/R\) の単位が1/s²になることを確かめよう。</span></button>
+  </div>
+</fieldset>
+
+<h2 id="s3" data-s="3 見かけの力は、運動エネルギーから出てくる"><span class="n">3</span>見かけの力は、運動エネルギーから出てくる</h2>
+
+<p>玉の式の \(\Omega^2\sin\X{\theta}\cos\X{\theta}\) は、<a data-w="centrifugal">遠心力</a>の効き目そのものである。しかし、計算のどこにも、遠心力と書いた所はなかった。いったい、どこで入りこんだのだろうか。もっと単純な場合で確かめよう。</p>
+
+<p>一定の角速度 \(\Omega\) で左回りに回る円盤の上に、座標 \(\X{x'},\X{y'}\) をとる。円盤の上の人は、この座標で、球の動きを記録する。手順の2番目に従って、慣性系から見た速さを書く。円盤と一緒に回る速度は、位置 \((\X{x'},\X{y'})\) で \((-\Omega\X{y'},\ \Omega\X{x'})\) なので、慣性系から見た速度を、円盤に描いた \(\X{x'}\) 軸と \(\X{y'}\) 軸の向きに分けると、</p>
+
+\[(\V{\dot x'}-\Omega\X{y'},\ \ \V{\dot y'}+\Omega\X{x'})\]
+
+<p>となる。</p>
+
+<figure class="fig" data-fig="rotframe"><figcaption><b>慣性系から見た速度は、二つの矢印の和になる</b>円盤の上で測った速度 \(\V{\boldsymbol v'}\) に、その場所が円盤と一緒に動く速度を足す。円盤と一緒に動く速度は、中心と球を結ぶ線に垂直で、大きさは距離の \(\Omega\) 倍である。</figcaption>
+<!--fig-->
+<div class="stage">
+<svg viewBox="0 0 430 290" role="img" aria-label="回る円盤の上の球。円盤から見た速度v′と、円盤と一緒に動く速度を足すと、慣性系から見た速度になる" style="max-width:494px"><circle class="g f" cx="150" cy="172" r="108" stroke-width="1.6" fill-opacity="0.08"/><path class="g" d="M150 172L267 172" stroke-width="1.3"/><path class="g f" stroke="none" d="M278 172L267 176.6L267 167.4Z"/><path class="g" d="M150 172L150 55" stroke-width="1.3"/><path class="g f" stroke="none" d="M150 44L154.6 55L145.4 55Z"/><path class="x" d="M150 172L218.9 135.4" stroke-width="2"/><path class="g" d="M210.9 139.6L206.7 131.7L214.6 127.4" stroke-width="1.2"/><path class="s" d="M35.8 225.2L37.6 229L39.5 232.6L41.6 236.2L43.7 239.7L46 243.1L48.4 246.5L50.9 249.8L53.5 253L56.2 256.1L59 259.1L61.9 262.1L64.9 264.9L68 267.6L71.1 270.3L74.4 272.8L77.7 275.2L81.1 277.5L84.6 279.7L88.2 281.8L91.8 283.8L95.5 285.6L99.3 287.3L103.1 288.9L106.9 290.4" stroke-width="2"/><path class="s f" stroke="none" d="M108.8 291.2L97.1 290.7L100.1 283.3Z"/><path class="g" d="M189.8 80.6L259.3 55.3" stroke-width="1.2" stroke-dasharray="4 4"/><path class="g" d="M288.4 110.1L259.3 55.3" stroke-width="1.2" stroke-dasharray="4 4"/><path class="g" d="M218.9 135.4L194.9 90.4" stroke-width="2.8"/><path class="g f" stroke="none" d="M189.8 80.6L199 88.2L190.8 92.5Z"/><path class="v" d="M218.9 135.4L278.1 113.8" stroke-width="2.8"/><path class="v f" stroke="none" d="M288.4 110.1L279.7 118.2L276.5 109.5Z"/><path class="v" d="M218.9 135.4L254.3 65.1" stroke-width="3.6"/><path class="v f" stroke="none" d="M259.3 55.3L258.5 67.2L250.2 63.1Z"/><circle class="x f" cx="218.9" cy="135.4" r="7"/><circle class="k f" cx="150" cy="172" r="3.5"/><text class="g" x="284" y="177" text-anchor="start"><tspan class="i">x</tspan>′</text><text class="g" x="158" y="50" text-anchor="start"><tspan class="i">y</tspan>′</text><text class="s" x="58" y="278"><tspan class="r">Ω</tspan></text><text class="v" x="294.4" y="124.1" text-anchor="start"><tspan class="b">v</tspan><tspan class="r sub" dy="-6">′</tspan><tspan dy="6">​</tspan> 円盤で測る</text><text class="v" x="263.3" y="47.3">慣性系から見た速度</text><text class="g" x="183.8" y="74.6" text-anchor="end">円盤の動き</text></svg>
+</div>
+<!--/fig--></figure>
+
+<div class="deriv" data-title="回る座標での運動方程式">
+  <ol>
+    <li>\[L&=\frac m2\left\{(\V{\dot x'}-\Omega\X{y'})^2+(\V{\dot y'}+\Omega\X{x'})^2\right\}-U\]</li>
+    <li>\[\dv{}{t}\left\{m(\V{\dot x'}-\Omega\X{y'})\right\}&=m\Omega(\V{\dot y'}+\Omega\X{x'})-\frac{\partial U}{\partial\X{x'}}\]<p>\(\X{x'}\) のラグランジュ方程式。右辺の第1項は、\(\X{x'}\) がもう一方の2乗の中にもあるから出る</p></li>
+    <li>\[m\A{\ddot x'}&=-\frac{\partial U}{\partial\X{x'}}+2m\Omega\V{\dot y'}+m\Omega^2\X{x'}\]<p>左辺から \(-m\Omega\V{\dot y'}\) を右へ移すと、同じものが二つになる</p></li>
+  </ol>
+</div>
+
+<p>\(\X{y'}\) についても同じように計算すると、二つの式がそろう。</p>
+
+<div class="key" data-eq="rotating-equation"><b>左回りに回る座標での運動方程式</b>
+\[\begin{aligned}m\A{\ddot x'}&=-\frac{\partial U}{\partial\X{x'}}+2m\Omega\V{\dot y'}+m\Omega^2\X{x'}\\m\A{\ddot y'}&=-\frac{\partial U}{\partial\X{y'}}-2m\Omega\V{\dot x'}+m\Omega^2\X{y'}\end{aligned}\]
+\(\Omega\) は一定とする。第2項が<a data-w="coriolis">コリオリ力</a>、第3項が遠心力である。</div>
+
+<p><a data-ch="cm-08#s4">非慣性系</a>の章で、矢印を使って導いた二つの力が、そのまま現れた。\(\V{\dot y'}\) が正（上へ進む）のとき、コリオリ力は \(\X{x'}\) の正の向き、つまり進む向きの右を向くことも、合っている。</p>
+
+<h3>なぜ、出てくるのか</h3>
+
+<p>扉の問いに答えよう。ラグランジアンの \(T\) は、<strong>慣性系から見た速さ</strong>で書いてある。回る座標を選んでも、その値は変わらず、書き方だけが変わる。慣性系の情報は、\(T\) の中に、\(\Omega\) のついた項として残っているのである。</p>
+
+<p>微分すると、その項が、加速度の項の仲間として現れる。それを右辺に移して「力」とよんだものが、<a data-w="inertialforce">慣性力</a>である。だから慣性力には、必ず質量がかかり、反作用の相手がいない。重力やばねの力のように相手のいる力は、\(U\) のほうから出てくる。この式の中では、<strong>\(T\) から来た項が見かけの力、\(U\) から来た項が本当の力</strong>と見分けられる。（摩擦や束縛力は \(U\) からは出ないが、相手がいるので、本当の力である。）</p>
+
+<p><a data-ch="cm-01#s6">極座標</a>の \(\X{r}\V{\dot \theta^2}\) や \(2\V{\dot r}\V{\dot \theta}\) も、\(T\) から出てくる。こちらは座標系が回っているわけではなく、「\(\X{r}\) の増える向き」が場所によって変わるために出る項である。平面の極座標では \(T=\frac m2(\V{\dot r^2}+\X{r^2}\V{\dot \theta^2})\) なので、\(\partial T/\partial\X{r}=m\X{r}\V{\dot \theta^2}\) が、すぐに読みとれる。</p>
+
+<div class="box warn"><span class="kind">よくある誤解</span>
+<h3>運動エネルギーは、回る座標で測った速さで書いてはいけないのか</h3>
+<p>回る座標で測った速さだけを使って \(T=\frac m2(\V{\dot x'^2}+\V{\dot y'^2})\) と書くと、出てくる方程式には、慣性力が抜けている。円盤が回っていることを、どこにも伝えていないからである。座標は何を選んでもよい。ただし速さは、その座標を使って、慣性系から見た値を書く。この二つを区別しておけば、間違えない。</p></div>
+
+<h2 id="s4" data-s="4 現れない座標が、変わらない量を教える"><span class="n">4</span>現れない座標が、変わらない量を教える</h2>
+
+<p>運動方程式を立てても、解けるとは限らない。それでも、解く前から、変わらない量が見つかることがある。<a data-ch="cm-07#s3">中心力</a>の章では、角運動量が変わらないことを使って、二つの変数を一つに減らした。いつ、このようなことができるのだろうか。</p>
+
+<p>ラグランジュ方程式の形に、答えが書いてある。もし、ある座標 \(\X{q}\) が \(L\) の中に現れず、\(\V{\dot q}\) だけが現れるなら、\(\partial L/\partial\X{q}=0\) なので、</p>
+
+<div class="key" data-eq="cyclic-momentum"><b>循環座標と、変わらない量</b>
+\[\frac{\partial L}{\partial\X{q}}=0\ \ \Rightarrow\ \ \V{p}=\frac{\partial L}{\partial\V{\dot q}}\ \text{は一定}\]
+\(L\) が \(\X{q}\) そのものを含まなければ、\(\V{\dot q}\) を含んでいてもよい。\(L\) に含めていない力（摩擦など）がないとき。</div>
+
+<p>\(\V{p}=\partial L/\partial\V{\dot q}\) を、\(\X{q}\) に対応する<a data-w="genmomentum">一般化運動量</a>、\(L\) に現れない座標を<a data-w="cyclic">循環座標</a>という。平面の中心力の運動では、</p>
+
+\[L=\frac m2\left(\V{\dot r^2}+\X{r^2}\V{\dot \theta^2}\right)-U(\X{r})\]
+
+<p>で、方角 \(\X{\theta}\) が現れない。だから \(\V{p_\theta}=m\X{r^2}\V{\dot \theta}\)、つまり角運動量が一定になる。トルクを調べる必要はなかった。</p>
+
+<h3>糸を通して、つながった二つのおもり</h3>
+
+<p>なめらかな机の真ん中に、小さな穴がある。糸を穴に通し、机の上のおもり \(m\) と、下にぶら下がるおもり \(M\) をつなぐ。\(m\) を横へはじくと、\(M\) は落ちるだろうか。</p>
+
+<p>糸の長さが決まっているので、自由度は2。座標には、机の上の距離 \(\X{r}\) と方角 \(\X{\theta}\) を選ぶ。\(M\) の速さは \(\V{\dot r}\) で、\(\X{r}\) が増えると \(M\) は上がる。</p>
+
+<div class="deriv" data-title="距離だけの方程式にする">
+  <ol>
+    <li>\[L&=\frac{m+M}2\V{\dot r^2}+\frac m2\X{r^2}\V{\dot \theta^2}-Mg\X{r}\]<p>\(M\) の運動エネルギーと、位置エネルギーを含む</p></li>
+    <li>\[\V{p_\theta}&=m\X{r^2}\V{\dot \theta}\]<p>\(\X{\theta}\) が \(L\) に現れないので、一定</p></li>
+    <li>\[(m+M)\A{\ddot r}&=m\X{r}\V{\dot \theta^2}-Mg\]<p>\(\X{r}\) のラグランジュ方程式</p></li>
+    <li>\[&=\frac{\V{p_\theta^2}}{m\X{r}^3}-Mg\]<p>\(\V{\dot \theta}=\V{p_\theta}/(m\X{r^2})\) を入れる</p></li>
+  </ol>
+</div>
+
+<p>\(\X{r}\) が小さくなると、第1項が \(1/\X{r}^3\) で急に大きくなり、\(M\) を引き上げる。\(M\) は落ちきらず、上がったり下がったりを繰り返す。惑星が太陽に落ちないのと、同じしくみである。</p>
+
+<div class="box warn"><span class="kind">よくある誤解</span>
+<h3>変わらない量を、先に \(L\) へ入れてはいけない</h3>
+<p>\(\V{\dot \theta}=\V{p_\theta}/(m\X{r^2})\) を、微分する前の \(L\) に入れると、第2項は \(+\dfrac{\V{p_\theta^2}}{2m\X{r^2}}\) になる。これを \(\X{r}\) で微分すると、\(-\dfrac{\V{p_\theta^2}}{m\X{r}^3}\) となり、符号が反対の、間違った式が出てくる。</p>
+<p>\(\partial L/\partial\X{r}\) は、「\(\V{\dot \theta}\) を止めたまま \(\X{r}\) を動かす」という意味だった。先に代入すると、「\(\V{p_\theta}\) を止めたまま」という別の問いに変わってしまう。<strong>代入は、方程式を作ってから</strong>。</p></div>
+
+<fieldset class="quiz"><legend>確認　第2節の回る輪の玉では、輪の角度は決まった速さで回り、玉の角運動量は変わっていく。もし、輪をモーターで回さず、勢いだけで自由に回るようにしたら、何が変わるか。</legend>
+  <div class="opts">
+    <button>何も変わらない<span class="fb">玉が登ると、軸からの距離が増える。輪を回し続けるモーターがなければ、回転の速さはどうなるか。</span></button>
+    <button data-ok>輪の角度が新しい座標になり、輪と玉の角運動量の合計が一定になる<span class="fb">輪の角度は \(L\) に現れないので、循環座標である。玉が登ると軸から遠くなり、回転は遅くなる。</span></button>
+    <button>輪と玉のエネルギーが保存しなくなる<span class="fb">逆である。モーターがはたらいているときのほうが、エネルギーが出入りする。</span></button>
+  </div>
+</fieldset>
+
+<h2 id="s5" data-s="5 三つの角度で、こまを解く"><span class="n">5</span>三つの角度で、こまを解く</h2>
+
+<p><a data-ch="cm-10#s4">剛体の運動</a>の章では、自転が十分に速いとして、首振りの速さを求めた。では、自転が速くないときは、どうなるのか。首を振りながら細かく揺れる動きは、どう説明するのか。座標をうまく選べば、近似なしで調べられる。</p>
+
+<h3>三つの角度</h3>
+
+<p>先端を床の一点に留めたこまの自由度は3である。向きを決める三つの角度を、次のように選ぶ。</p>
+
+<figure class="fig" data-fig="euler"><figcaption><b>こまの向きを決める、三つの角度</b>軸の傾き \(\X{\theta}\)、軸が指す方角 \(\X{\phi}\)、軸のまわりに回った角度 \(\X{\psi}\)。三つの角速度は、それぞれ、水平な軸、鉛直な軸、こまの軸のまわりの回転を表す。</figcaption>
+<!--fig-->
+<div class="stage">
+<svg viewBox="0 0 360 290" role="img" aria-label="鉛直な軸から角度θだけ傾いたこまの軸。軸の方角φ、軸のまわりの角度ψ" style="max-width:414px"><path class="g" d="M258 214L257.4 209.4L255.6 204.9L252.7 200.4L248.7 196.1L243.5 192L237.4 188.2L230.3 184.6L222.3 181.4L213.5 178.5L204 176L193.9 173.9L183.4 172.2L172.5 171L161.3 170.3L150 170.1L138.7 170.3L127.5 171L116.6 172.2L106.1 173.9L96 176L86.5 178.5L77.7 181.4L69.7 184.6L62.6 188.2L56.5 192L51.3 196.1L47.3 200.4L44.4 204.9L42.6 209.4L42 214L42.6 218.6L44.4 223.1L47.3 227.6L51.3 231.9L56.5 236L62.6 239.8L69.7 243.4L77.7 246.6L86.5 249.5L96 252L106.1 254.1L116.6 255.8L127.5 257L138.7 257.7L150 257.9L161.3 257.7L172.5 257L183.4 255.8L193.9 254.1L204 252L213.5 249.5L222.3 246.6L230.3 243.4L237.4 239.8L243.5 236L248.7 231.9L252.7 227.6L255.6 223.1L257.4 218.6L258 214" stroke-width="1.2"/><path class="g" d="M150 214L150 52.3" stroke-width="1.4"/><path class="g f" stroke="none" d="M150 41.3L154.6 52.3L145.4 52.3Z"/><path class="g" d="M150 214L295.6 214" stroke-width="1.4"/><path class="g f" stroke="none" d="M306.6 214L295.6 218.6L295.6 209.4Z"/><path class="g" d="M150 214L238.1 233" stroke-width="1.3" stroke-dasharray="5 4"/><path class="g" d="M238.1 116.4L238.1 233" stroke-width="1.1" stroke-dasharray="3 4"/><path class="k" d="M150 214L237.7 116.8" stroke-width="3.2"/><path class="k f" stroke="none" d="M245.1 108.6L241.2 119.9L234.3 113.7Z"/><path class="x" d="M150 152.8L150.7 153L151.3 153.1L152 153.3L152.6 153.5L153.3 153.6L153.9 153.8L154.6 154L155.2 154.2L155.9 154.4L156.5 154.6L157.2 154.8L157.8 155.1L158.5 155.3L159.1 155.5L159.8 155.8L160.4 156L161 156.3L161.7 156.6L162.3 156.8L163 157.1L163.6 157.4L164.2 157.7L164.9 158L165.5 158.3L166.1 158.6L166.8 159L167.4 159.3L168 159.6L168.6 160L169.2 160.3L169.9 160.7L170.5 161L171.1 161.4L171.7 161.8L172.3 162.2L172.9 162.6L173.5 163L174.1 163.4L174.7 163.8L175.3 164.2L175.9 164.6L176.5 165L177.1 165.5L177.6 165.9L178.2 166.3L178.8 166.8L179.4 167.2L179.9 167.7L180.5 168.2L181 168.6L181.6 169.1L182.1 169.6L182.7 170.1L183.2 170.6L183.8 171.1L184.3 171.6L184.8 172.1L185.4 172.6L185.9 173.1L186.4 173.7" stroke-width="2"/><path class="x" d="M236.4 214L236.4 214.3L236.4 214.6L236.4 214.9L236.4 215.1L236.3 215.4L236.3 215.7L236.3 216L236.2 216.3L236.2 216.6L236.1 216.9L236.1 217.1L236 217.4L235.9 217.7L235.8 218L235.8 218.3L235.7 218.6L235.6 218.9L235.5 219.1L235.4 219.4L235.3 219.7L235.1 220L235 220.3L234.9 220.5L234.8 220.8L234.6 221.1L234.5 221.4L234.3 221.7L234.2 221.9L234 222.2L233.8 222.5L233.7 222.8L233.5 223.1L233.3 223.3L233.1 223.6L232.9 223.9L232.7 224.2L232.5 224.4L232.3 224.7L232.1 225L231.9 225.2L231.6 225.5L231.4 225.8L231.2 226.1L230.9 226.3L230.7 226.6L230.4 226.9L230.1 227.1L229.9 227.4L229.6 227.7L229.3 227.9L229.1 228.2L228.8 228.4L228.5 228.7L228.2 229L227.9 229.2L227.6 229.5L227.3 229.7L226.9 230L226.6 230.2L226.3 230.5" stroke-width="2"/><path class="k f" d="M230 132.7L225.7 128.6L221.1 124.8L216.3 121.5L211.4 118.7L206.4 116.3L201.5 114.6L196.6 113.4L192 112.8L187.7 112.8L183.7 113.5L180.2 114.8L177.1 116.6L174.6 119L172.7 121.9L171.4 125.3L170.7 129.1L170.7 133.2L171.3 137.6L172.6 142.2L174.5 146.9L177 151.6L180 156.3L183.5 160.9L187.4 165.2L191.7 169.3L196.3 173.1L201.1 176.4L206 179.2L211 181.6L216 183.3L220.8 184.5L225.4 185.1L229.7 185.1L233.7 184.4L237.2 183.1L240.3 181.3L242.8 178.9L244.7 176L246 172.6L246.7 168.8L246.7 164.7L246.1 160.3L244.8 155.7L242.9 151L240.5 146.3L237.4 141.6L233.9 137Z" stroke-width="1.6" fill-opacity="0.12"/><path class="x" d="M212.4 125.9L213 127.1L213.7 128.4L214.5 129.6L215.3 130.8L216.3 132L217.3 133.2L218.3 134.4L219.4 135.5L220.6 136.5L221.8 137.5L223 138.5L224.3 139.4L225.6 140.2L226.9 141L228.2 141.6L229.5 142.2L230.8 142.8L232.1 143.2L233.4 143.6L234.7 143.8L235.9 144L237.1 144.1L238.2 144.1L239.3 144L240.4 143.8L241.3 143.5L242.2 143.1L243.1 142.7L243.8 142.1L244.5 141.5L245.1 140.8L245.6 140L246.1 139.2L246.4 138.3L246.6 137.3L246.8 136.3L246.8 135.2L246.7 134.1L246.6 132.9L246.4 131.8L246 130.5L245.6 129.3L245.1 128.1L244.5 126.8L243.8 125.6L243 124.3L242.2 123.1L241.3 121.9L240.3 120.7L239.2 119.5L238.1 118.4L237 117.3L235.8 116.3L234.6 115.4L233.3 114.4L232 113.6L230.7 112.8L229.4 112.1L228.1 111.5L226.8 111" stroke-width="2"/><path class="x" d="M231.5 113.3L228.4 112" stroke-width="1.6"/><path class="x f" stroke="none" d="M223.7 110L229.2 110L227.6 114Z"/><circle class="k f" cx="150" cy="214" r="5"/><text class="g" x="317.4" y="214" text-anchor="start"><tspan class="i">x</tspan></text><text class="g" x="160" y="46" text-anchor="start"><tspan class="i">z</tspan></text><text class="x" x="178" y="139"><tspan class="i">θ</tspan></text><text class="x" x="246.8" y="228.5"><tspan class="i">φ</tspan></text><text class="x" x="267.1" y="132.6" text-anchor="start"><tspan class="i">ψ</tspan></text><text class="k" x="253.1" y="104.6" text-anchor="start">こまの軸</text><text class="k" x="140" y="234" text-anchor="end">先端</text></svg>
+</div>
+<!--/fig--></figure>
+
+<p>この三つを<a data-w="eulerangle">オイラー角</a>という。\(\V{\dot \theta}\) は傾きの変わる速さ、\(\V{\dot \phi}\) は首振りの速さ、\(\V{\dot \psi}\) は、首振りと一緒に回る人から見た、軸のまわりの回転の速さである。</p>
+
+<p>運動エネルギーを書くには、回転を、こまの軸に沿う分と、垂直な分に分ける。首振り \(\V{\dot \phi}\) は、鉛直な軸のまわりの回転なので、こまの軸に沿う分が \(\V{\dot \phi}\cos\X{\theta}\)、垂直な分が \(\V{\dot \phi}\sin\X{\theta}\) である。傾きの変化 \(\V{\dot \theta}\) は、もう一つの垂直な向きの回転になる。</p>
+
+<div class="scroll"><table style="min-width:480px">
+  <thead><tr><th>向き</th><th>角速度</th><th>慣性モーメント</th></tr></thead>
+  <tbody>
+    <tr><td>こまの軸に沿う</td><td>\(\omega_3=\V{\dot \psi}+\V{\dot \phi}\cos\X{\theta}\)</td><td>\(I_3\)</td></tr>
+    <tr><td>軸に垂直で、鉛直な面の中</td><td>\(\V{\dot \phi}\sin\X{\theta}\)</td><td>\(I_1\)</td></tr>
+    <tr><td>軸に垂直で、水平</td><td>\(\V{\dot \theta}\)</td><td>\(I_1\)</td></tr>
+  </tbody></table></div>
+
+<p>この三つの向きは<a data-ch="cm-10#s4">慣性主軸</a>なので、運動エネルギーは、それぞれの \(\frac12I\omega^2\) を足せばよい。先端が動かないので、重心が動く分のエネルギーも、これに含まれている。\(I_1\) は、床に触れた先端を通り、軸に垂直な軸のまわりの値である。軸のまわりに対称なこまなら、垂直な二つの向きで同じ値になる。先端から重心までの長さを \(\ell\) とすると、</p>
+
+\[L=\frac{I_1}2\left(\V{\dot \theta^2}+\V{\dot \phi^2}\sin^2\X{\theta}\right)+\frac{I_3}2\left(\V{\dot \psi}+\V{\dot \phi}\cos\X{\theta}\right)^2-Mg\ell\cos\X{\theta}\]
+
+<p>となる。</p>
+
+<h3>二つの角度が、消える</h3>
+
+<p>\(\X{\phi}\) と \(\X{\psi}\) は、\(L\) に現れない。だから、二つの量が一定である。</p>
+
+<div class="deriv" data-title="変わらない二つの量">
+  <ol>
+    <li>\[\V{p_\psi}&=I_3(\V{\dot \psi}+\V{\dot \phi}\cos\X{\theta})=I_3\omega_3\]<p>こまの軸に沿う角運動量</p></li>
+    <li>\[\V{p_\phi}&=I_1\V{\dot \phi}\sin^2\X{\theta}+\V{p_\psi}\cos\X{\theta}\]<p>鉛直な軸に沿う角運動量</p></li>
+    <li data-eq="precession-exact">\[\V{\dot \phi}&=\frac{\V{p_\phi}-\V{p_\psi}\cos\X{\theta}}{I_1\sin^2\X{\theta}}\]<p>首振りの速さが、傾きだけで決まる</p></li>
+  </ol>
+</div>
+
+<p>こまの軸に沿う角速度の全体 \(\omega_3\) を、この章では自転とよぶ。摩擦がなければ、自転は変わらず、首振りの速さは、そのときの傾きだけで決まる。残る変数は、傾き \(\X{\theta}\) だけである。中心力のときと同じように、エネルギーを \(\X{\theta}\) だけで書こう。\(L\) への代入は間違いのもとだったが、エネルギーなら代入してよい。微分する前の式ではなく、値そのものを書き直すだけだからである。\(\frac{I_3}2\omega_3^2\) は一定なので、除いておく。</p>
+
+<div class="key" data-eq="top-potential"><b>こまの傾きに対する有効ポテンシャル</b>
+\[E'=\frac{I_1}2\V{\dot \theta^2}+U_{\mathrm{eff}}(\X{\theta}),\qquad U_{\mathrm{eff}}(\X{\theta})=\frac{(\V{p_\phi}-\V{p_\psi}\cos\X{\theta})^2}{2I_1\sin^2\X{\theta}}+Mg\ell\cos\X{\theta}\]
+\(E'\) は、エネルギーから一定の \(\frac{I_3}2\omega_3^2\) を引いたもの。先端は動かず、摩擦はないとする。</div>
+
+<p>三つの角度の動きが、一つの谷の中を行き来する動きに変わった。</p>
+
+<figure class="sim wide" data-sim="nutation">
+  <figcaption><b>こまの軸の先が描く道と、有効ポテンシャル</b>軸の先が描く道を、斜め上から見る。もう一方は、傾きに対する有効ポテンシャル。水平な線は、エネルギー \(E'\) を表す。こまは、力学 第10章の図と同じもの。</figcaption>
+  <ol class="try">
+    <li>静かに手を離す（最初の首振り0）と、軸の先は、どんな模様を描くか。傾きは、谷のどこからどこまで動くか。</li>
+    <li>最初の首振りを、少しずつ速くしよう。模様が、細かい揺れのない、なめらかな円になる速さはあるか。そのとき、エネルギーの線は、谷のどこにあるか。</li>
+    <li>最初の首振りを、逆向きにしてみよう。模様は、どう変わるか。</li>
+    <li>自転を遅くすると、谷の幅はどう変わるか。</li>
+  </ol>
+</figure>
+
+<p>谷の両側の壁の間で、傾きが行ったり来たりする。これが、首を振りながらの細かい揺れ、<a data-w="nutation">章動</a>である。静かに手を離すと、最初の傾きでは \(\V{\dot \phi}=0\) だから、軸の先は、いったん止まってから倒れ始め、首振りの速さがつくと起き上がる。先のとがった模様は、その「止まる」場所を示している。</p>
+
+<p>初めに逆向きに押しておくと、軸の先は、いったん逆へ進んでから向きを変えるので、小さなループを描く。自転を遅くすると、谷の壁がゆるやかになり、傾きの揺れは大きくなる。首振りに必要な角運動量の変化を、より大きな倒れこみで作らなければならないからである。</p>
+
+<p>エネルギーがちょうど谷底にあれば、傾きは変わらず、軸の先はなめらかな円を描く。谷底での首振りの速さを求めよう。</p>
+
+<div class="deriv" data-title="谷底での首振りの速さ">
+  <ol>
+    <li>\[U_{\mathrm{eff}}'&=\frac{(\V{p_\phi}-\V{p_\psi}\cos\X{\theta})\,\V{p_\psi}}{I_1\sin\X{\theta}}-\frac{(\V{p_\phi}-\V{p_\psi}\cos\X{\theta})^2\cos\X{\theta}}{I_1\sin^3\X{\theta}}-Mg\ell\sin\X{\theta}\]<p>商の微分</p></li>
+    <li>\[&=-\sin\X{\theta}\left(I_1\V{\dot \phi^2}\cos\X{\theta}-I_3\omega_3\V{\dot \phi}+Mg\ell\right)\]<p>\(\V{p_\phi}-\V{p_\psi}\cos\X{\theta}=I_1\V{\dot \phi}\sin^2\X{\theta}\) と \(\V{p_\psi}=I_3\omega_3\) を入れる</p></li>
+    <li>\[0&=I_1\V{\dot \phi^2}\cos\X{\theta}-I_3\omega_3\V{\dot \phi}+Mg\ell\]<p>谷底では傾きが0。\(\sin\X{\theta}\ne0\) で割る</p></li>
+  </ol>
+</div>
+
+<p>自転 \(\omega_3\) が十分に大きく、\(\V{\dot \phi}\) が小さければ、第1項を無視できて、</p>
+
+\[\V{\dot \phi}\simeq\frac{Mg\ell}{I_3\omega_3}\]
+
+<p>となる。力学の章で、矢印から求めた首振りの速さと、同じ式である。自転がそれほど速くないときは、2次方程式をそのまま解けばよい。解が二つあるのは、同じ傾きのまま、ゆっくり首を振る動きと、速く首を振る動きの、両方がありうることを表している。図の最初の設定（自転が毎秒25回、傾き30°）なら、毎秒1.0回と、毎秒6.1回である。</p>
+
+<p>ただし、\((I_3\omega_3)^2\) が \(4I_1Mg\ell\cos\X{\theta}\) より小さいと、解はない。自転が遅すぎるこまは、同じ傾きのまま首を振ることができず、必ず揺れる。図のこまを30°に傾けたときの境目は、毎秒約18回である。</p>
+
+<fieldset class="quiz"><legend>確認　図のこまで、手を離すときに、ちょうど谷底の速さ（ゆっくりなほう）の首振りを与えた。軸の先の道は、どうなるか。</legend>
+  <div class="opts">
+    <button>先のとがった模様になる<span class="fb">それは、首振り0で手を離したときである。いったん止まる場所が、とがった先になる。</span></button>
+    <button data-ok>揺れのない、なめらかな円になる<span class="fb">エネルギーの線が谷底に触れるので、傾きが変わる余地がない。</span></button>
+    <button>傾きが、どんどん大きくなる<span class="fb">自転が十分に速ければ、\(\X{\theta}\) は谷の中にとどまる。谷底にいれば、動かない。</span></button>
+  </div>
+</fieldset>
+
+<div class="box"><span class="kind">物理的な意味</span>
+<h3>止まって見えるこまは、なぜ急に首を振り始めるのか</h3>
+<p>まっすぐ立って、眠っているように回るこまがある。傾き0は、自転が速い間は谷底にあるので、つついても戻ってくる。摩擦で自転が落ち、\(\omega_3^2=4I_1Mg\ell/I_3^2\) を下回ると、谷底が山に変わり、こまは急に首を振り始める。第2節の輪の玉とは、逆の順番の、同じ出来事である。境目の導き方は、この章の問題9で扱う。図のこまでは、境目は毎秒約19回になる。</p></div>
+
+<h2 id="s6" data-s="6 消した力を、呼び戻す"><span class="n">6</span>消した力を、呼び戻す</h2>
+
+<p>束縛力を消せることが、この方法の強みだった。しかし、糸が切れないか、滑り出さないか、いつ面から離れるかを知りたいときは、その力が要る。消してしまった力を、どうすれば取り戻せるだろうか。</p>
+
+<p>束縛力が消えたのは、条件を破らない動きだけを考えたからである。それなら、<strong>条件を破る向きの座標も、いったん残しておけばよい</strong>。その向きの運動方程式には、束縛力が、<a data-w="genforce">一般化力</a>として右辺に残る。</p>
+
+<p>なめらかな半球（半径 \(R\)）のてっぺんから、小物体が、ごくわずかに押されて滑り落ちる場合で試す。\(\X{\theta}\) はてっぺんから測った角度、\(\X{r}\) は中心からの距離とする。条件は \(\X{r}-R=0\) である。面が押す力は \(\X{r}\) の向きだけなので、\(\X{r}\) の式の右辺に加わり、\(\X{\theta}\) の式には入らない。</p>
+
+<p>この「条件を破る向きの式だけに、わからない力を加える」ことを、\(L\) の中で済ませる工夫がある。\(L\) に、条件の式を \(\lambda\) 倍した \(\lambda(\X{r}-R)\) を加えるのである。\(\X{r}\) で微分すれば \(\lambda\) が出て、\(\X{\theta}\) で微分しても何も出ない。\(\lambda\) は、動くにつれて変わる、まだわからない量とする。</p>
+
+<figure class="fig" data-fig="hemisphere"><figcaption><b>半球の上を滑る小物体</b>角度 \(\X{\theta}\) は、てっぺんから測る。面が押す力 \(\A{N}\) は、中心から離れる向き、つまり \(\X{r}\) が増える向きにはたらく。</figcaption>
+<!--fig-->
+<div class="stage">
+<svg viewBox="0 0 340 220" role="img" aria-label="なめらかな半球の上の小物体。てっぺんからの角度θ、面が押す力Nは中心から離れる向き、重力は下向き" style="max-width:391px"><path class="k" d="M274 194L273.8 187.5L273.3 181L272.5 174.6L271.3 168.2L269.8 161.9L267.9 155.7L265.8 149.6L263.3 143.6L260.5 137.7L257.4 132L254 126.5L250.3 121.1L246.4 116L242.1 111L237.7 106.3L233 101.9L228 97.6L222.9 93.7L217.5 90L212 86.6L206.3 83.5L200.4 80.7L194.4 78.2L188.3 76.1L182.1 74.2L175.8 72.7L169.4 71.5L163 70.7L156.5 70.2L150 70L143.5 70.2L137 70.7L130.6 71.5L124.2 72.7L117.9 74.2L111.7 76.1L105.6 78.2L99.6 80.7L93.7 83.5L88 86.6L82.5 90L77.1 93.7L72 97.6L67 101.9L62.3 106.3L57.9 111L53.6 116L49.7 121.1L46 126.5L42.6 132L39.5 137.7L36.7 143.6L34.2 149.6L32.1 155.7L30.2 161.9L28.7 168.2L27.5 174.6L26.7 181L26.2 187.5L26 194" stroke-width="2"/><path class="g" d="M12 194L316 194" stroke-width="1.8"/><path class="g" d="M150 194L150 46" stroke-width="1.2" stroke-dasharray="5 4"/><path class="x" d="M150 194L219.3 91.2" stroke-width="1.6"/><path class="x" d="M150 148L151.1 148L152.3 148.1L153.4 148.1L154.5 148.2L155.7 148.4L156.8 148.5L157.9 148.7L159 148.9L160.2 149.1L161.3 149.4L162.4 149.7L163.4 150L164.5 150.4L165.6 150.7L166.7 151.1L167.7 151.6L168.8 152L169.8 152.5L170.8 153L171.8 153.5L172.8 154.1L173.8 154.6L174.8 155.2L175.7 155.9" stroke-width="1.6"/><path class="x f" stroke="none" d="M177.5 156.8L165.9 155.1L169.7 148.1Z"/><path class="a" d="M219.3 91.2L245.6 52.2" stroke-width="3"/><path class="a f" stroke="none" d="M251.8 43.1L249.5 54.8L241.8 49.7Z"/><path class="k" d="M219.3 91.2L219.3 142.2" stroke-width="3"/><path class="k f" stroke="none" d="M219.3 153.2L214.7 142.2L224 142.2Z"/><circle class="x f" cx="219.3" cy="91.2" r="8"/><text class="x" x="170" y="138"><tspan class="i">θ</tspan></text><text class="x" x="198.7" y="154.6"><tspan class="i">r</tspan></text><text class="a" x="259.3" y="47.2" text-anchor="start"><tspan class="i">N</tspan></text><text class="k" x="228.3" y="149.2" text-anchor="start"><tspan class="i">mg</tspan></text></svg>
+</div>
+<!--/fig--></figure>
+
+<div class="deriv" data-title="面が押す力を求める">
+  <ol>
+    <li>\[L+\lambda(\X{r}-R)&=\frac m2\left(\V{\dot r^2}+\X{r^2}\V{\dot \theta^2}\right)-mg\X{r}\cos\X{\theta}+\lambda(\X{r}-R)\]</li>
+    <li>\[m\A{\ddot r}&=m\X{r}\V{\dot \theta^2}-mg\cos\X{\theta}+\lambda\]<p>\(\X{r}\) のラグランジュ方程式。\(\lambda\) は、\(\X{r}\) の向きの力として現れる</p></li>
+    <li>\[0&=mR\V{\dot \theta^2}-mg\cos\X{\theta}+\lambda\]<p>ここで初めて、条件 \(\X{r}=R\) を入れる。\(\A{\ddot r}=0\)</p></li>
+    <li>\[\lambda&=mg\cos\X{\theta}-mR\V{\dot \theta^2}\]</li>
+  </ol>
+</div>
+
+<p>\(\lambda\) は、面が押す力 \(\A{N}\) そのものだった（条件を、長さの式 \(\X{r}-R=0\) で書いたからである）。止まっていれば重力の成分と等しく、速く滑るほど小さくなる。エネルギー保存から \(\frac12mR^2\V{\dot \theta^2}=mgR(1-\cos\X{\theta})\) なので、\(\lambda=mg(3\cos\X{\theta}-2)\) となる。面は、押すことはできても、引くことはできない。\(\lambda\) が0になる \(\cos\X{\theta}=2/3\)、およそ \(48^\circ\) で、小物体は面から離れる。</p>
+
+<p>\(\lambda\) を<a data-w="multiplier">未定乗数</a>という。束縛力は、条件を破らない動きには仕事をしない。だから、その一般化力は、条件の式を各座標で微分した \(\partial f/\partial\X{q_j}\) に比例し、比例の係数が \(\lambda\) になる。</p>
+
+<div class="key" data-eq="multiplier-equation"><b>未定乗数を使ったラグランジュ方程式</b>
+\[\dv{}{t}\frac{\partial L}{\partial\V{\dot q_j}}-\frac{\partial L}{\partial\X{q_j}}=\lambda\frac{\partial f}{\partial\X{q_j}},\qquad f(\X{q_1},\X{q_2},\dots,t)=0\]
+\(L=T-U\) で、\(\lambda f\) は含めない。座標は多めに残し、微分が終わるまで、条件 \(f=0\) を使わない。右辺が、束縛力の一般化力になる。条件がいくつもあれば、\(\lambda\) も同じ数だけ足す。</div>
+
+<p>未知の量が一つ増えたが、条件の式も一つ残っているので、ちょうど解ける。<a data-ch="am-01#s6">前の章</a>で後回しにした、垂直抗力に比例する摩擦も、これで扱える。\(\lambda\) から垂直抗力を求め、摩擦力を右辺に加えればよい。</p>
+
+<fieldset class="quiz"><legend>確認　長さ \(l\) の糸につるした振り子で、張力を知りたい。どうするのがよいか。</legend>
+  <div class="opts">
+    <button>角度 \(\X{\theta}\) だけを座標にとり、方程式を解く<span class="fb">動きはわかるが、張力は式に現れない。長さが変わらない動きだけを考えているからである。</span></button>
+    <button data-ok>支点からの距離 \(\X{r}\) も座標に残し、条件 \(\X{r}-l=0\) に未定乗数をつける<span class="fb">\(\X{r}\) の向きの方程式に、張力が \(\lambda\) として現れる。引く力なので、\(\lambda\) は負になる。</span></button>
+    <button>張力の位置エネルギーを、\(U\) に加える<span class="fb">張力は、位置だけでは決まらない。同じ角度でも、速さが違えば、張力は違う。</span></button>
+  </div>
+</fieldset>
+
+<h2 id="s7" data-s="7 この先へ続く道"><span class="n">7</span>この先へ続く道</h2>
+
+<ol class="ladder">
+  <li><div class="w">なぜ、この手順でうまくいくのか<a data-ch="am-03">解析力学 第3章</a></div><div><p>どんな座標でも同じ形になる理由は、「道全体で決まる一つの数」を考えると、一目でわかる。</p></div></li>
+  <li><div class="w">現れない座標と、世界の対称性<a data-ch="am-04">解析力学 第4章</a></div><div><p>循環座標が見つかるのは偶然ではない。その裏には、必ず、変えても同じに見える何かがある。</p></div></li>
+  <li><div class="w">境目で、姿が急に変わる<a data-ch="sm-09">統計力学 第9章</a></div><div><p>回る輪の玉が、右か左のどちらかを選ぶ。磁石が、ある温度を境に、向きを選ぶのと似ている。</p></div></li>
+  <li><div class="w">回る分子の光<a data-ch="qm-16">量子力学 第16章</a></div><div><p>こまと同じ三つの角度で、回る分子のエネルギーの段を数える。</p></div></li>
+</ol>
+
+<h2 id="s8" data-s="8 まとめ"><span class="n">8</span>まとめ</h2>
+<div class="scroll"><table style="min-width:600px">
+  <thead><tr><th>何を表すか</th><th>式</th><th>本文</th><th>覚え方</th></tr></thead>
+  <tbody>
+    <tr><td>回る輪の玉</td><td>\(\A{\ddot \theta}=\sin\X{\theta}\left(\Omega^2\cos\X{\theta}-\dfrac gR\right)\)</td><td><a data-eq="hoop-equation"></a></td><td>外へ振る効き目と、重力の競争</td></tr>
+    <tr><td>玉が落ち着く角度</td><td>\(\cos\X{\theta}=\dfrac g{R\Omega^2}\)</td><td><a data-eq="hoop-angle"></a></td><td>境目を超えると、底が山に変わる</td></tr>
+    <tr><td>回る座標</td><td>\(m\A{\ddot x'}=-\dfrac{\partial U}{\partial\X{x'}}+2m\Omega\V{\dot y'}+m\Omega^2\X{x'}\)</td><td><a data-eq="rotating-equation"></a></td><td>この式では、\(U\) から本当の力、\(T\) から見かけの力</td></tr>
+    <tr><td>循環座標</td><td>\(\dfrac{\partial L}{\partial\X{q}}=0\Rightarrow\dfrac{\partial L}{\partial\V{\dot q}}\) は一定</td><td><a data-eq="cyclic-momentum"></a></td><td>現れない座標が、変わらない量を教える</td></tr>
+    <tr><td>首振りの速さ</td><td>\(\V{\dot \phi}=\dfrac{\V{p_\phi}-\V{p_\psi}\cos\X{\theta}}{I_1\sin^2\X{\theta}}\)</td><td><a data-eq="precession-exact"></a></td><td>そのときの傾きだけで決まる</td></tr>
+    <tr><td>こまの有効ポテンシャル</td><td>\(\dfrac{(\V{p_\phi}-\V{p_\psi}\cos\X{\theta})^2}{2I_1\sin^2\X{\theta}}+Mg\ell\cos\X{\theta}\)</td><td><a data-eq="top-potential"></a></td><td>谷の中を行き来するのが、細かい揺れ</td></tr>
+    <tr><td>未定乗数</td><td>右辺に \(\lambda\,\partial f/\partial\X{q_j}\)</td><td><a data-eq="multiplier-equation"></a></td><td>条件を破る向きを残すと、束縛力が現れる</td></tr>
+  </tbody></table></div>
+
+<h3 id="conv">記号の約束</h3>
+<p>同じ内容でも、本によって文字の決め方や符号が違う。ほかの本やAIの説明と式が食い違ったら、まずこの表を見よう。</p>
+<div class="scroll"><table class="conv" style="min-width:600px">
+  <thead><tr><th>記号</th><th>この章での意味</th><th>ほかの本では</th></tr></thead>
+  <tbody>
+    <tr><td>\(\Omega\)</td><td>輪や円盤を回す、一定の角速度。左回りが正</td><td>力学 第10章では、首振りの角速度。この章の首振りは \(\V{\dot \phi}\)</td></tr>
+    <tr><td>\(\V{p}\)、\(\V{p_\theta}\)</td><td>一般化運動量 \(\partial L/\partial\V{\dot q}\)。座標によって、運動量にも角運動量にもなる</td><td>正準運動量、共役運動量ともいう</td></tr>
+    <tr><td>循環座標</td><td>\(L\) に現れない座標</td><td>無視できる座標（ignorable coordinate）ともいう</td></tr>
+    <tr><td>\(\X{\phi},\ \X{\theta},\ \X{\psi}\)</td><td>第5節の、首振りの方角、軸の傾き、軸のまわりの角度</td><td>オイラー角は、順番も軸の選び方も、本によって違う。\(\X{\phi}\) と \(\X{\psi}\) が逆の本もある</td></tr>
+    <tr><td>\(I_1\)</td><td>こまの<strong>先端</strong>を通る、軸に垂直な軸のまわりの慣性モーメント</td><td>重心のまわりの値を \(I_1\) と書く本では、\(I_1+M\ell^2\) となる</td></tr>
+    <tr><td>\(\X{\theta}\)</td><td>第2節では真下から、第4節では机の上の方角、第5節では鉛直からの傾き、第6節ではてっぺんから測る</td><td></td></tr>
+    <tr><td>\(\X{r}\)</td><td>第4節では穴からの距離、第6節では球の中心からの距離</td><td></td></tr>
+    <tr><td>\(M\)</td><td>第4節ではぶら下がるおもり、第5節ではこまの質量</td><td></td></tr>
+    <tr><td>\(I_3\)</td><td>こまの軸のまわりの慣性モーメント</td><td>力学 第10章では \(I\)</td></tr>
+    <tr><td>\(E'\)</td><td>エネルギーから、一定の \(\frac{I_3}2\omega_3^2\) を引いたもの</td><td></td></tr>
+    <tr><td>\(\omega_3\)</td><td>自転。軸に沿う角速度の全体 \(\V{\dot \psi}+\V{\dot \phi}\cos\X{\theta}\)</td><td>\(\V{\dot \psi}\) だけを自転とよぶ本もある</td></tr>
+    <tr><td>\(\ell\)</td><td>先端から重心までの長さ</td><td>\(h\)、\(l\) とも書く</td></tr>
+    <tr><td>\(\lambda\)</td><td>未定乗数。\(L\) に \(+\lambda f\) を加える</td><td>\(-\lambda f\) とする本では、符号が逆になる</td></tr>
+  </tbody></table></div>
+
+<h2 id="discuss" data-s="AIと議論する">AIと議論して、理解を確かめる</h2>
+<p>わかったつもりかどうかは、自分の言葉で説明してみるとわかる。ふだん使っているAIに、議論の相手になってもらおう。下のボタンを押すと、選んだ節の本文、記号の約束、進め方の指示をまとめた文章がコピーされる。このページから外へは、何も送られない。</p>
+<section class="ai" data-ai="discuss">
+  <ul>
+    <li data-sec="s1">輪を回しても、しばらくは玉が底にとどまるのはなぜか。底でも輪は回っているのに。</li>
+    <li data-sec="s2">「速さは、慣性系から見たものを書く」という決まりを忘れると、何が起こるか。</li>
+    <li data-sec="s3">遠心力と重力は、どちらも質量に比例する。式の中での出どころは、どう違うか。</li>
+    <li data-sec="s4">ある座標が \(L\) に現れないと、なぜ変わらない量が見つかるのか。座標の選び方が悪いと、見つからないこともあるのはなぜか。</li>
+    <li data-sec="s5">静かに手を離したこまの軸の先が、とがった模様を描くのはなぜか。</li>
+    <li data-sec="s6">束縛力を消す方法と、呼び戻す方法は、何が違うのか。</li>
+    <li>この章でいちばん大切だと思う考えを一つ選び、なぜ大切なのかを説明しよう。</li>
+  </ul>
+</section>
+<p class="skip">AIの説明が、いつも正しいとは限らない。式や数値が教科書と食い違ったら、<a href="#conv">記号の約束</a>の違いなのか、どちらかの誤りなのかを、自分で確かめよう。AIを使わない場合も、上の問いに紙の上で答えてみるだけで、あやしい所が見つかる。</p>
+
+<nav class="next" aria-label="次に進む">
+  <a href="../problems/am-02.html"><b>問題を解く</b>「ラグランジュ方程式を使う」10題。数学の準備運動つき</a>
+  <a href="../outline.html#ca-04"><b>数学を固める</b>多変数の微分（準備中）</a>
+  <a href="../outline.html#am-03"><b>次の章</b>最小作用の原理（準備中）</a>
+</nav>
+
+</main>
+</div>
+<script src="../assets/vendor/katex/katex.min.js"></script>
+<script src="../assets/js/tb.js"></script>
+<script src="../data/catalog.js"></script>
+<script src="../data/math-cards.js"></script>
+<script src="../data/terms.js"></script>
+<script src="../data/prompts.js"></script>
+<script src="../assets/js/ai.js"></script>
+<script src="../assets/js/sims.js"></script>
+</body>
+</html>
