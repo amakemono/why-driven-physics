@@ -923,6 +923,90 @@
     }).draw();
   };
 
+  /* ===== 力学 第4章「仕事とエネルギー」 ===== */
+  /* コースの形を変えて、球を滑らせる。線路に沿う向きの運動方程式を、小刻みに解く（エネルギーの式は使わない） */
+  TB.track = (h) => { const n = h.length - 1, m = h.map((v, i) => i === 0 ? 1.0 * (h[1] - h[0]) : i === n ? 0 : (h[i + 1] - h[i - 1]) / 2), at = (x) => { const i = max(0, min(n - 1, Math.floor(x))), t = x - i, a = h[i], b = h[i + 1], p = m[i], q = m[i + 1]; return [a + p * t + (3 * (b - a) - 2 * p - q) * t * t + (2 * (a - b) + p + q) * t * t * t, p + 2 * (3 * (b - a) - 2 * p - q) * t + 3 * (2 * (a - b) + p + q) * t * t]; }; return at; };
+  TB.slide = (h) => { const at = TB.track(h), n = h.length - 1, dt = 5e-4, out = [[0, 0]]; let x = 0, v = 0, t = 0; const f = (x, v) => { const d = at(x)[1], c = 1 / sqrt(1 + d * d); return [v * c, -9.8 * d * c]; };
+    for (let i = 1; i < 24000; i++) { const [a, b] = f(x, v), [c, e] = f(x + a * dt / 2, v + b * dt / 2); x += c * dt; v += e * dt; t += dt; if (i % 20 === 0) out.push([x, v]); if (x >= n || x < -.001) break; } return { pts: out, T: t, v, ok: x >= n, turn: out.findIndex((p, i) => i > 4 && p[1] < 0) }; };
+  S.coaster = (fig) => {
+    const { cvs, P, ctls, read } = build(fig, 2); for (const q of cvs) q.style.height = '330px'; let h = [2, 1.5, 1, .5, 0], t = 0, run = false, tried = false, sel = 0, res; const rec = [];
+    const H = slider(ctls, '出発する高さ', 1, 2.5, .1, 2, (q) => fx(q, 1) + ' m', () => { h[0] = H.v; back(); });
+    const set = (q) => { h = [H.v, ...q.map((z) => z * H.v), 0]; tried = true; back(); go(); };
+    buttons(ctls, [['滑らせる', () => go(), 'main'], ['記録を消す', () => { rec.length = 0; back(); }]]); buttons(ctls, [['まっすぐな坂', () => set([.75, .5, .25])], ['最初に急に落ちる', () => set([.25, .08, .02])], ['こぶのある坂', () => set([.3, .75, .2])]]);
+    const back = () => { t = 0; run = false; res = null; info(); L.set(false); }, go = () => { res = TB.slide(h); t = 0; run = true; L.set(true); }, end = () => res.ok ? res.T : (res.turn < 0 ? res.pts.length - 1 : res.turn + 40) * .01;
+    const cur = () => { if (!res) return [0, 0]; const i = min(res.pts.length - 1, t / .01), k = Math.floor(i), a = res.pts[k], b = res.pts[min(res.pts.length - 1, k + 1)]; return [a[0] + (b[0] - a[0]) * (i - k), a[1] + (b[1] - a[1]) * (i - k)]; };
+    const info = () => { const [x, v] = cur(), y = TB.track(h)[0] ? 0 : TB.track(h)(max(0, min(4, x)))[0], d = res && !run; read.innerHTML = `時刻 <b>${fx(t)}</b> 秒　高さ <b>${fx(y)} m</b>　速さ <b>${fx(abs(v))} m/s</b>` + (d ? res.ok ? `　いちばん下まで <b>${fx(res.T)}</b> 秒、そこでの速さ <b>${fx(res.v)} m/s</b>` : '　<b>越えられずに、引き返した</b>' : ''); };
+    const geo = (a) => { const k = (a.w - 60) / 4, z = (a.h - 78) / 2.75; return { X: (x) => 34 + x * k, Y: (y) => a.h - 40 - y * z, k, z }; };
+    const frame = (dt) => {
+      if (run && dt) { t = min(end(), t + dt); if (t >= end()) { run = false; if (res.ok) { rec.push([res.T, res.v]); if (rec.length > 12) rec.shift(); } info(); L.set(false); return; } info(); }
+      const a = P[0].begin(), g = a.g, { X, Y } = geo(a), at = TB.track(h);
+      for (let q = 0; q <= 2; q++) { a.seg(X(0) - 6, Y(q), X(4) + 6, Y(q), C.grid); a.text(q + ' m', 4, Y(q), C.ink2, 'left', 'middle'); }
+      g.save(); g.setLineDash([5, 5]); a.seg(X(0), Y(h[0]), X(4), Y(h[0]), C.rule, 1.5); g.restore();
+      g.strokeStyle = C.ink; g.lineWidth = 3; g.beginPath(); for (let i = 0; i <= 160; i++) { const x = i / 40; i ? g.lineTo(X(x), Y(at(x)[0])) : g.moveTo(X(x), Y(at(x)[0])); } g.stroke();
+      for (let i = 1; i < 4; i++) a.ringdot(X(i), Y(h[i]), 9, C.shu);
+      const [x, v] = cur(), xx = max(0, min(4, x)), [y, d] = at(xx), c = 1 / sqrt(1 + d * d), px = X(xx) - d * c * 9, py = Y(y) - c * 9; if (abs(v) > .2) { const z = v > 0 ? min(9, (a.w - 6 - px) / (v * c)) : 9; if (z * abs(v) > 11) a.arrow(px, py, px + v * c * z, py - v * d * c * z, C.v, 3); } a.dot(px, py, 9, C.x);
+      a.text('速度', 40, 6, C.v, 'left', 'top', '700'); if (!tried) a.text('丸をつまんで上下に動かす', X(2) - 10, Y(h[2]) - 34, C.ink, 'left', 'bottom', '700');
+      const b = P[1].begin(); b.view(36, 28, b.w - 52, b.h - 76, [0, 3.2], [0, 8]); b.axes({ xt: [0, 1, 2, 3], yt: [0, 2, 4, 6, 8], xl: '着くまでの時間（秒）' }); b.text('いちばん下での速さ（m/s）', b.vx - 28, 4, C.v, 'left', 'top', '700');
+      rec.forEach(([T, w], i) => b.dot(b.X(min(3.15, T)), b.Y(w), 6, i === rec.length - 1 ? C.v : C.ink2)); if (!rec.length) b.text('下まで着くと、点がつく', b.vx + b.vw / 2, b.vy + b.vh / 2, C.ink2, 'center', 'middle');
+    };
+    drag(cvs[0], (px, py, ty) => { const { X, Y, z } = geo(P[0]); if (ty === 'pointerdown') sel = max(1, min(3, Math.round((px - X(0)) / (X(1) - X(0))))); h[sel] = max(0, min(2.6, (Y(0) - py) / z)); tried = true; back(); }, () => go());
+    const L = loop(cvs[0], frame, false); info(); L.draw();
+  };
+
+  /* 道を描いて、仕事を足し合わせる */
+  TB.field = { g: { n: '重力（下向きに5 N）', F: () => [0, -5] }, f: { n: '摩擦（動きと逆に3 N）', F: (x, y, u) => [-3 * u[0], -3 * u[1]] }, w: { n: '渦を巻く力', F: (x, y) => [-3 * (y - 1.5), 3 * (x - 2)] } };
+  S.workpath = (fig) => {
+    const { cvs, P, ctls, read } = build(fig, 2); for (const q of cvs) q.style.height = '350px'; const A = [.7, .8], B = [3.3, 2.2]; let k = 'g', path = [A], W = 0, len = 0, done = false, tried = false, held = false; const rec = { g: [], f: [], w: [] };
+    const bs = buttons(ctls, Object.entries(TB.field).map(([q, o]) => [o.n, () => { k = q; mark(); back(); }])), mark = () => bs.forEach((b, i) => b.setAttribute('aria-pressed', Object.keys(TB.field)[i] === k)); mark();
+    const auto = (pts) => { back(); tried = true; for (let i = 1; i < pts.length; i++) for (let j = 1; j <= 40; j++) step([pts[i - 1][0] + (pts[i][0] - pts[i - 1][0]) * j / 40, pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * j / 40]); finish(); L.draw(); };
+    buttons(ctls, [['まっすぐ', () => auto([A, B])], ['上回り', () => auto([A, [.7, 2.8], [3.3, 2.8], B])], ['下回り', () => auto([A, [.7, .2], [3.3, .2], B])], ['記録を消す', () => { rec[k] = []; back(); }]]);
+    const back = () => { path = [A]; W = 0; len = 0; done = false; info(); L?.draw(); };
+    const step = (p) => { const q = path.at(-1), d = [p[0] - q[0], p[1] - q[1]], s = Math.hypot(...d); if (s < .015) return; const F = TB.field[k].F((p[0] + q[0]) / 2, (p[1] + q[1]) / 2, [d[0] / s, d[1] / s]); W += F[0] * d[0] + F[1] * d[1]; len += s; path.push(p); };
+    const finish = () => { done = true; rec[k].push([len, W]); info(); };
+    const info = () => { read.innerHTML = `道の長さ <b>${fx(len, 1)} m</b>　力がした仕事 <b>${fx(W, 1)} J</b>${done ? '　Bに着いた。もう一度Aからつまむと、別の道を試せる' : path.length > 1 && !held ? '　Bまで運ぶと、記録される' : ''}`; };
+    const geo = (a) => { const s = min((a.w - 20) / 4, (a.h - 34) / 3), x0 = (a.w - 4 * s) / 2, y0 = a.h - 10; return { s, X: (x) => x0 + x * s, Y: (y) => y0 - y * s, x0, y0 }; };
+    const frame = () => {
+      const a = P[0].begin(), g = a.g, { X, Y, s } = geo(a), G = TB.field[k]; g.strokeStyle = C.rule; g.strokeRect(X(0), Y(3), 4 * s, 3 * s);
+      if (k !== 'f') for (let i = 0; i < 8; i++) for (let j = 0; j < 6; j++) { const x = .25 + i * .5, y = .25 + j * .5, [u, v] = G.F(x, y), z = .055 * s, m = Math.hypot(u, v); if (m > .5) { a.seg(X(x) - u * z / 2, Y(y) + v * z / 2, X(x) + u * z / 2, Y(y) - v * z / 2, C.rule, 2); const t = atan2(-v, u), hx = X(x) + u * z / 2, hy = Y(y) - v * z / 2; a.seg(hx, hy, hx - 6 * cos(t - .5), hy - 6 * sin(t - .5), C.rule, 2); a.seg(hx, hy, hx - 6 * cos(t + .5), hy - 6 * sin(t + .5), C.rule, 2); } }
+      g.strokeStyle = C.x; g.lineWidth = 3; g.lineJoin = 'round'; g.beginPath(); path.forEach((p, i) => i ? g.lineTo(X(p[0]), Y(p[1])) : g.moveTo(X(p[0]), Y(p[1]))); g.stroke();
+      a.ringdot(X(A[0]), Y(A[1]), 8, C.ink2); a.ringdot(X(B[0]), Y(B[1]), 10, C.shu); a.text('A', X(A[0]) - 16, Y(A[1]), C.ink, 'right', 'middle', '700'); a.text('B', X(B[0]) + 16, Y(B[1]), C.shu, 'left', 'middle', '700');
+      const p = path.at(-1), q = path[max(0, path.length - 6)], d = [p[0] - q[0], p[1] - q[1]], m = Math.hypot(...d) || 1, F = G.F(p[0], p[1], [d[0] / m, d[1] / m]); if (Math.hypot(...F) > .3 && (k !== 'f' || path.length > 1)) a.arrow(X(p[0]), Y(p[1]), X(p[0]) + F[0] * 11, Y(p[1]) - F[1] * 11, C.a, 3.5); a.dot(X(p[0]), Y(p[1]), 8, C.x);
+      a.text('受ける力', X(0) + 2, 4, C.a, 'left', 'top', '700'); if (!tried) a.text('Aの丸をつまんで、Bまで運ぶ', X(.9), Y(.8) - 8, C.ink, 'left', 'bottom', '700');
+      const b = P[1].begin(), r = rec[k]; b.view(42, 28, b.w - 58, b.h - 76, [0, 12], k === 'w' ? [-28, 28] : [-28, 4]); b.axes({ xt: [0, 4, 8, 12], yt: k === 'w' ? [-20, -10, 0, 10, 20] : [-20, -10, 0], xl: '道の長さ（m）', zero: true, yf: (z) => fx(z, 0) }); b.text('仕事（J）', b.vx - 34, 4, C.a, 'left', 'top', '700');
+      r.forEach(([u, w], i) => b.dot(b.X(min(11.9, u)), b.Y(max(-27.5, min(27.5, w))), 6, i === r.length - 1 ? C.a : C.ink2)); if (!r.length) b.text('Bに着くと、点がつく', b.vx + b.vw / 2, b.vy + b.vh * .6, C.ink2, 'center', 'middle');
+    };
+    drag(cvs[0], (px, py, ty) => { const { s, x0, y0 } = geo(P[0]), p = [max(0, min(4, (px - x0) / s)), max(0, min(3, (y0 - py) / s))]; if (ty === 'pointerdown') { tried = true; const q = path.at(-1); held = !done && path.length > 1 && Math.hypot(p[0] - q[0], p[1] - q[1]) < .4; if (!held) { if (Math.hypot(p[0] - A[0], p[1] - A[1]) > .5) { L.draw(); return; } back(); held = true; } } if (!held || done) return; step(p); if (Math.hypot(p[0] - B[0], p[1] - B[1]) < .12) { step(B); finish(); held = false; } else info(); L.draw(); }, () => { held = false; if (!done) info(); });
+    let L; L = loop(cvs[0], frame, false); info(); L.draw();
+  };
+
+  /* ポテンシャルの地形の上を動く（m = 1 kg） */
+  TB.land = { U: (x) => (x * x - 1) ** 2 + .25 * x + .25, F: (x) => -4 * x * (x * x - 1) - .25 };
+  S.landscape = (fig) => {
+    const { cvs, P, ctls, read } = build(fig, 2), { U, F } = TB.land, XR = [-1.75, 1.75]; for (const q of cvs) q.style.height = '330px'; let x0 = -1.45, x = x0, v = 0, held = true, tried = false;
+    const s = slider(ctls, '球を置く位置', -1.6, 1.6, .01, x0, (q) => fx(q) + ' m', () => hold(s.v)); const [go] = buttons(ctls, [['放す', () => held ? free() : hold(x0), 'main'], ['少しつつく', () => { if (!held) return; tried = true; v = .12; free(1); }]]); go.style.minWidth = '7.5em';
+    const E = () => v * v / 2 + U(x), hold = (q) => { x0 = x = max(-1.6, min(1.6, q)); v = 0; held = true; s.v = x0; go.textContent = '放す'; info(); L.set(false); }, free = (k) => { if (!k) v = 0; held = false; tried = true; go.textContent = '置き直す'; info(); L.set(true); };
+    const info = () => { const u = U(x), k = v * v / 2; read.innerHTML = `位置 <b>${fx(x)} m</b>　ポテンシャル <b>${fx(u)} J</b>　運動エネルギー <b>${fx(k)} J</b>　合計 <b>${fx(u + k)} J</b>　力 <b>${fx(F(x))} N</b>`; };
+    const frame = (dt) => {
+      if (!held && dt) { const n = 20, h = dt / n; for (let i = 0; i < n; i++) { v += F(x) * h / 2; x += v * h; v += F(x) * h / 2; } info(); }
+      const a = P[0].begin(), g = a.g; a.view(40, 28, a.w - 52, a.h - 76, XR, [0, 3.2]); a.axes({ xt: [-1.5, -1, -.5, 0, .5, 1, 1.5], yt: [0, 1, 2, 3], xf: (q) => fx(q, 1), xl: '位置 x（m）' }); a.text('ポテンシャルエネルギー（J）', 8, 4, C.ink, 'left', 'top', '700');
+      const e = E(); g.save(); g.beginPath(); g.rect(a.vx, a.vy, a.vw, a.vh); g.clip(); g.fillStyle = C.v; g.globalAlpha = .13; g.beginPath(); for (let i = 0; i <= 300; i++) { const q = XR[0] + (XR[1] - XR[0]) * i / 300, w = (XR[1] - XR[0]) / 300; if (U(q) < e) g.rect(a.X(q), a.Y(e), a.X(q + w) - a.X(q) + .5, a.Y(U(q)) - a.Y(e)); } g.fill(); g.restore();
+      a.fn(U, ...XR, C.ink, 2.8); a.seg(a.vx, a.Y(e), a.vx + a.vw, a.Y(e), C.volt, 1.8); a.text('合計 E', a.X(.05), a.Y(e) - 5, C.volt, 'center', 'bottom', '700');
+      const px = a.X(x), py = a.Y(U(x)); if (abs(v) > .05) a.arrow(px, py - 24, px + v * 32, py - 24, C.v, 3); a.dot(px, py - 9, 9, C.x); if (!tried) a.text('球をつまんで動かし、放す', px + 14, py - 40, C.ink, 'left', 'bottom', '700');
+      const b = P[1].begin(); b.view(36, 28, b.w - 50, b.h - 76, XR, [-8, 8]); b.axes({ xt: [-1, 1], yt: [-6, -3, 0, 3, 6], xl: '位置 x（m）', zero: 'both', yf: (q) => fx(q, 0), xf: (q) => fx(q, 0) }); b.text('力（N）　正は右向き', b.vx - 28, 4, C.a, 'left', 'top', '700'); b.fn(F, ...XR, C.a, 2.5); b.dot(b.X(x), b.Y(max(-8, min(8, F(x)))), 6, C.x);
+    };
+    drag(cvs[0], (px) => { const a = P[0]; tried = true; hold(XR[0] + (px - a.vx) / a.vw * (XR[1] - XR[0])); }, () => { if (held) free(); });
+    const L = loop(cvs[0], frame, false); info(); L.draw();
+  };
+  S.heroCoaster = (cv) => {         // 起伏のあるコースを、行き過ぎずに走る球（高さから速さが決まる）
+    const p = new Plot(cv), f = (u) => .5 + .3 * cos(2 * PI * u) + .14 * cos(4 * PI * u + .6) + .1 * cos(6 * PI * u); let u = .08;
+    loop(cv, (dt) => {
+      p.begin(); const { w: W, h: H, g } = p, Y = (q) => H * (.93 - .78 * f(q)), v = (q) => sqrt(max(.02, 1.09 - f(q))), d = (f(u + .002) - f(u - .002)) / .004 * .78 * H / W; u = (u + dt * v(u) * .3 / sqrt(1 + d * d)) % 1;
+      g.beginPath(); g.moveTo(0, H); for (let i = 0; i <= 200; i++) g.lineTo(W * i / 200, Y(i / 200)); g.lineTo(W, H); g.fillStyle = '#ffffff14'; g.fill(); g.strokeStyle = '#ffffffc0'; g.lineWidth = 3; g.beginPath(); for (let i = 0; i <= 200; i++) i ? g.lineTo(W * i / 200, Y(i / 200)) : g.moveTo(0, Y(0)); g.stroke();
+      for (let i = 1; i < 30; i++) p.seg(W * i / 30, Y(i / 30), W * i / 30, H, '#ffffff22', 1.5);
+      const c = 1 / sqrt(1 + d * d), x = W * u - d * c * 12, y = Y(u) - c * 13, V = v(u) * 80; p.arrow(x, y, x + V * c, y - V * d * c, '#ffb27a', 4); p.dot(x, y, 12, '#e8502f', '#ffffff');
+    }).draw();
+  };
+
   /* ===== 扉絵 ===== */
   S.heroSpring = (cv) => {          // 記録紙に描かれる、おもりの揺れ
     const p = new Plot(cv); let t = 0; const w = '#ffffff';

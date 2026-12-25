@@ -101,6 +101,19 @@ Object.assign(TB.cards, {
   cross: { t: '外積', ch: 'la-01', k: 'ベクトル積 右ねじ', g: String.raw`
     <p>\(\boldsymbol a\times\boldsymbol b\) は、\(\boldsymbol a\) と \(\boldsymbol b\) の両方に垂直なベクトル。大きさは \(|\boldsymbol a||\boldsymbol b|\sin\theta\) で、二つが平行なら0になる。</p>
     <p>向きは、\(\boldsymbol a\) から \(\boldsymbol b\) へ回した右ねじが進む向き。順番を入れかえると、逆向きになる。</p>` },
+  /* 力学 第4章で足したカード */
+  lineint: { t: '線積分', ch: 'va-01', k: '道に沿った積分 仕事', g: String.raw`
+    \[\int_{\mathrm A}^{\mathrm B}\boldsymbol F\cdot\dd\boldsymbol r\]
+    <p>道を短い矢印 \(\dd\boldsymbol r\) に分け、それぞれの場所の \(\boldsymbol F\) との内積を、道に沿って足したもの。</p>
+    <p>計算するときは、道を一つの変数で \(\boldsymbol r(s)\) と表し、\(\int\boldsymbol F\cdot\dv{\boldsymbol r}{s}\,\dd s\) とする。すると、ふつうの積分になる。同じ2点を結んでも、道が違えば、値は違ってよい。</p>` },
+  partial: { t: '偏微分', ch: 'ca-04', k: '多変数 ∂', g: String.raw`
+    \[\frac{\partial f}{\partial x}=\lim_{h\to0}\frac{f(x+h,y)-f(x,y)}{h}\]
+    <p>変数がいくつもある関数を、一つだけ動かして微分する。ほかの変数は、ただの定数とみなせばよい。\(f=x^2y\) なら、\(\dfrac{\partial f}{\partial x}=2xy\)、\(\dfrac{\partial f}{\partial y}=x^2\)。</p>` },
+  grad: { t: '勾配', ch: 'va-01', k: 'グラディエント ナブラ', g: String.raw`
+    \[\nabla U=\left(\frac{\partial U}{\partial x},\ \frac{\partial U}{\partial y},\ \frac{\partial U}{\partial z}\right)\]
+    <p>それぞれの向きの傾き（<b>偏微分</b>）を並べたベクトル。\(U\) が最も急に増える向きを指し、長さがその傾きになる。</p>
+    <p>地図の等高線でいえば、線に垂直で、上り坂の向きである。\(U=mgy\) なら \(\nabla U=(0,\ mg,\ 0)\)。</p>` },
+
   loglaw: { t: '対数と指数の微分関係', ch: 'de-02', k: '対数微分', g: String.raw`
     \[\frac{\dot E}{E}=\dv{}{t}\ln E\]
     <p>「割合の変化」どうしが比例していれば、もとの量はべき乗の関係になる。
