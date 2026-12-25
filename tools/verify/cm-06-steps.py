@@ -17,6 +17,7 @@ for _ in range(20):
     eq('合成',x(t),A*(x0/A*cos(w*t)+v0/(w*A)*sin(w*t)),A*(cos(ph)*cos(w*t)+sin(ph)*sin(w*t)),A*cos(w*t-ph)); eq('速度',D(x,t),-x0*w*sin(w*t)+v0*cos(w*t))
     X,G=u(),9.8; eq('重力',m*G-k*X,-k*(X-m*G/k))
     W,F=u(),u(); Z=(F/m)/(w*w-W*W+2j*g*W); d=atan2(2*g*W,w*w-W*W); assert 0<=d<=pi
+    P1=.5*F*W*abs(Z)*sin(d); eq('仕事率の山',P1,F*F/m*g*W*W/((w*w-W*W)**2+4*g*g*W*W)); g1=1e-4*w; W1=w+2*g1; eq('山の近似',F*F/m*g1*W1*W1/((w*w-W1*W1)**2+4*g1*g1*W1*W1),F*F/4/m*g1/((W1-w)**2+g1*g1),t=1e-3)
     eq('共振',abs(Z),(F/m)/sqrt((w*w-W*W)**2+4*g*g*W*W)); eq('実部',(Z*cexp(1j*W*t)).real,abs(Z)*cos(W*t-d))
     f=lambda s:abs(Z)*cos(W*s-d); eq('共振の解',D(lambda s:D(f,s,1e-4),t,1e-4)+2*g*D(f,t)+w*w*f(t),F/m*cos(W*t),t=1e-4)
     # 数学編

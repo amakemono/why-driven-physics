@@ -30,3 +30,11 @@ y=rk(lambda t,y:[y[1],10*M.cos(t)-2*y[1]-5*y[0]],[0,0],30);show('数学編例題
 y=rk(lambda t,y:[y[1],M.cos(3*t)-9*y[0]],[0,0],7.3);show('共鳴',y[0],7.3*M.sin(21.9)/6,1e-5)
 y=rk(lambda t,y:[y[1],-3*y[1]-2*y[0]],[1,0],1);show('例 2e^-t-e^-2t',y[0],2*M.exp(-1)-M.exp(-2),1e-8)
 print('臨界 5% ω0t',[round(t/1000,2) for t in range(1,9000) if abs((1+t/1000)*M.exp(-t/1000)-.05)<1e-5][:1], 'Z寿命',6.582e-25/2.495,' e^-2π',M.exp(-2*M.pi))
+def quarter(th,h=1e-4):               # 振り子（ω0=1）の周期を、運動方程式から
+    y=[th,0.];s=0
+    while True:
+        z=rk(lambda t,y:[y[1],-M.sin(y[0])],y,h,1)
+        if z[0]<0: return 4*(s+h*y[0]/(y[0]-z[0]))
+        y=z;s+=h
+show('振り子 30度の伸び%',(quarter(M.pi/6)/(2*M.pi)-1)*100,1.7,.05);show('1 mの振り子',2*M.pi*M.sqrt(1/9.8),2.0,.01)
+g=.2;show('振幅の山の位置',max((1/M.hypot(1-w*w,2*g*w),w) for w in [i/1e4 for i in range(5000,12000)])[1],M.sqrt(1-2*g*g),1e-3)
