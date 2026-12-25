@@ -45,6 +45,7 @@ function math(name, src, big) {
 const oldNames = ['hooke', 'linearity'];   // 「もの-何」の決まりより前につけた名前。名前は変えないので、そのまま使う
 const usedTerms = new Set();
 function scan(name, s, dir) {
+  for (const t of s.matchAll(/<table[\s\S]*?<\/table>/g)) { if (/colspan|rowspan/.test(t[0])) continue; const n = [...t[0].matchAll(/<tr[\s\S]*?<\/tr>/g)].map((r) => (r[0].match(/<t[dh][\s>]/g) || []).length); if (new Set(n).size > 1) err(name, '表の列の数が、行によって違う', n.join(',')); }
   for (const m of s.replace(/\\\([\s\S]*?\\\)|\\\[[\s\S]*?\\\]/g, '').matchAll(/\[[wm]:\w+|\{\{[\w-]+|\[\[|\*\*|\$/g)) err(name, '下書きの略記が残っている', m[0]);   // 章を組み立てる途中の印
   for (const m of s.matchAll(/data-m="([^"]+)"/g)) if (!TB.cards[m[1]]) err(name, '数学カードがない', m[1]);
   for (const m of s.matchAll(/data-w="([^"]+)"/g)) { usedTerms.add(m[1]); if (!TB.terms[m[1]]) err(name, '用語がない', m[1]); }
