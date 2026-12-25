@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>用語集</title>
+<link rel="stylesheet" href="assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="assets/css/book.css">
+<style>
+main.text{padding-right:0;max-width:940px}
+.w{display:grid;grid-template-columns:230px minmax(0,1fr);gap:4px 36px;border-top:1px solid var(--rule);padding:26px 0 22px;scroll-margin-top:0}
+.w:target{border-top:3px solid var(--volt)}
+.w header h3{margin:0!important;font-size:23px!important}
+.w header small{display:block;font-size:13.5px;line-height:1.7;color:var(--ink2)}
+.w h5{font:700 14px/1.6 var(--gothic);color:var(--volt);margin:1.1em 0 .1em}
+.w p{margin:0 0 .4em}
+.w .dm{margin:.7em 0;padding:8px 0;background:var(--soft);border-radius:6px}
+#wq{width:100%;max-width:26em;font-size:16px;min-height:44px;border:1px solid var(--ink2);border-radius:6px;padding:4px 14px;background:var(--bg)}
+@media(max-width:900px){.w{grid-template-columns:minmax(0,1fr);gap:10px}}
+</style>
+</head>
+<body data-vol="glossary">
+<div class="hero flat"><div class="in"><div>
+  <h1>用語集</h1>
+  <p class="lead">名前のついた言葉には、名前をつけるだけの理由があります。ここでは、言葉の意味に加えて、なぜ名前がついているのか、ほかの分野のどこでまた出会うのかを短くまとめます。本文で「語」の印がついた言葉を押すと、読んでいる場所で同じ説明が開きます。</p>
+</div></div></div>
+<div class="page">
+<nav class="toc"></nav>
+<main class="text">
+  <p><label for="wq">用語・よみ・英語で絞り込む</label><br><input id="wq" type="search" autocomplete="off" placeholder="例：共振、しんぷく、phase"></p>
+  <p id="wnone" hidden>見つかりませんでした。別の言葉で試してください。</p>
+</main>
+</div>
+<script src="assets/vendor/katex/katex.min.js"></script>
+<script src="assets/js/tb.js"></script>
+<script src="data/catalog.js"></script>
+<script src="data/math-cards.js"></script>
+<script src="data/terms.js"></script>
+<script>
+TB.page = () => {
+  const { $, $$, el } = TB, main = $('main'), rows = ['あいうえお', 'かきくけこがぎぐげご', 'さしすせそざじずぜぞ', 'たちつてとだぢづでど', 'なにぬねの', 'はひふへほばびぶべぼぱぴぷぺぽ', 'まみむめも', 'やゆよ', 'らりるれろ', 'わをん'];
+  const list = Object.entries(TB.terms).sort((a, b) => a[1].r.localeCompare(b[1].r, 'ja'));
+  rows.forEach((r, i) => {
+    const hit = list.filter(([, w]) => r.includes(w.r[0])); if (!hit.length) return;
+    const sec = el(`<section><h2 id="k${i}">${r[0]}行</h2></section>`); main.append(sec);
+    for (const [id, w] of hit) sec.append(el(`<article class="w" id="t-${id}" data-k="${(w.t + w.r + w.en).toLowerCase()}"><header><h3>${w.t}</h3><small>${w.r}</small><small lang="en">${w.en}</small></header><div>${TB.termBody(w)}</div></article>`));
+  });
+  $('#wq').oninput = (e) => {
+    const q = e.target.value.trim().toLowerCase(); let n = 0;
+    for (const a of $$('.w', main)) { a.hidden = !a.dataset.k.includes(q); if (!a.hidden) n++; }
+    for (const s of $$('section', main)) s.hidden = !$$('.w', s).some((a) => !a.hidden);
+    $('#wnone').hidden = n > 0;
+  };
+};
+</script>
+</body>
+</html>

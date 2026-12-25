@@ -1,0 +1,13 @@
+# 個人の設定
+.claude/settings.local.json
+.claude/worktrees/
+
+# 道具が作るもの
+__pycache__/
+*.pyc
+node_modules/
+
+# OSが作るもの
+Thumbs.db
+desktop.ini
+.DS_Store

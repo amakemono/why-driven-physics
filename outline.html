@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>全体構成</title>
+<link rel="stylesheet" href="assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="assets/css/book.css">
+<style>
+.top{background:var(--c-physics);color:#fff}
+.top .in{max-width:1240px;margin:0 auto;padding:clamp(26px,4vw,48px) max(16px,2.5vw) 34px}
+.top h1{font-size:clamp(32px,4.6vw,50px);margin:0 0 8px;line-height:1.2}
+.top .in>p{max-width:60em;margin:0 0 24px;color:#ffffffe0}
+.map{position:relative;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:repeat(4,auto);gap:26px 36px}
+.map svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.map svg path{fill:none;stroke:#ffffff70;stroke-width:2;transition:stroke .15s,stroke-width .15s}
+.map svg path.on{stroke:#fff;stroke-width:3.5}
+.map a{position:relative;display:block;background:#2d4990;border:1px solid #ffffff55;border-radius:8px;padding:12px 12px 11px;color:#fff;text-decoration:none;line-height:1.5}
+.map a b{display:block;font-family:var(--mincho);font-size:clamp(16px,1.5vw,19px)}
+.map a small{font-size:13px;color:#ffffffd0}
+.map a.on{background:#fff;color:var(--c-physics)}.map a.on small{color:#3d4b70}
+.map a.sel{background:var(--shu);border-color:#fff;color:#fff}.map a.sel small{color:#fff}
+.mrow{margin-top:26px;border-top:1px solid #ffffff40;padding-top:16px}
+.mrow p{margin:0 0 10px;font-size:14.5px;color:#ffffffe0}
+.mrow div{display:flex;flex-wrap:wrap;gap:7px}
+.mrow a{color:#fff;text-decoration:none;font-size:14px;border-radius:6px;padding:5px 12px;background:var(--c-math);border:1px solid #ffffff40}
+.mrow a.on{background:#fff;color:var(--c-math)}
+.dim .mrow a:not(.on){opacity:.4}
+.body{max-width:1240px;margin:0 auto;padding:0 max(16px,2.5vw) 70px}
+.body h2{font-size:clamp(25px,3vw,33px);margin:1.9em 0 .6em}
+.jump{display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid var(--rule);padding:14px 0 0}
+.jump a{flex:none;padding:8px 14px;text-decoration:none;font-size:15px}
+.part{display:grid;grid-template-columns:260px minmax(0,1fr);gap:10px 48px;border-top:2px solid var(--p);padding:22px 0 34px}
+.part.m{--p:var(--t-math)}.part.p{--p:var(--t-physics)}
+.part>header{position:sticky;top:72px;align-self:start}
+.part h3{font-size:25px;margin:0 0 6px;color:var(--p)}
+.part header p{font-size:14.5px;line-height:1.85;margin:0 0 8px}
+.part header .pre{font-size:13.5px;color:var(--ink2)}
+.part ol{list-style:none;margin:0;padding:0}
+.part li{display:grid;grid-template-columns:2em minmax(0,1fr);gap:0 8px;padding:12px 0 13px;border-bottom:1px solid var(--rule);line-height:1.75}
+.part li:target{background:var(--soft);box-shadow:0 0 0 8px var(--soft)}
+.part li .n{font-family:var(--mincho);font-weight:700;font-size:18px;color:var(--p)}
+.part li b{font-family:var(--mincho);font-size:18px}
+.part li .q{display:block;font-size:15.5px}
+.part li .k,.part li .m{display:block;font-size:13.5px;color:var(--ink2)}
+.part li .m a{color:var(--t-math)}.part.m li .m a{color:var(--t-physics)}
+.tag{display:inline-block;background:var(--shu);color:#fff;font:700 13px/1.6 var(--gothic);border-radius:4px;padding:0 8px;margin-left:8px;vertical-align:2px;text-decoration:none}
+.routes{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:0 44px}
+.routes div{border-top:1px solid var(--rule);padding:14px 0}
+.routes h3{margin:0 0 4px;font-size:19px}
+.routes p{margin:0;font-size:14.5px;line-height:1.85}
+@media(max-width:900px){.part{grid-template-columns:minmax(0,1fr)}.part>header{position:static}
+ .map{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;grid-template-rows:none}.map svg{display:none}.map a{grid-column:auto!important;grid-row:auto!important}}
+</style>
+</head>
+<body data-vol="outline">
+<div class="top"><div class="in">
+  <h1>全体構成</h1>
+  <p id="sum"></p>
+  <div class="map" id="map"><svg aria-hidden="true"></svg></div>
+  <div class="mrow"><p id="mtxt">部に触れると、先に読む部と、使う数学が光ります。</p><div id="mrow"></div></div>
+</div></div>
+<div class="body">
+  <nav class="jump" aria-label="ページ内の移動"><a href="#made">四冊の役割</a><a href="#route">読み進め方</a><a href="#physics">物理編の全章</a><a href="#math">数学編の全章</a><a href="#rule">記号の約束</a></nav>
+
+  <h2 id="made">四冊の役割と、章のつくり</h2>
+  <div class="scroll"><table style="min-width:640px">
+    <thead><tr><th style="width:7em">巻</th><th>1章に入れるもの</th><th>ほかの巻とのつながり</th></tr></thead>
+    <tbody>
+      <tr><td><b>物理編</b></td><td>初学者への導入、運動方程式などの立式、式の導出、物理的意義、歴史、よくある誤解、動かせる図、確認問題、次の分野への見通し</td><td>数学の語から「数学カード」が開き、数学編の該当節へ進める</td></tr>
+      <tr><td><b>数学編</b></td><td>初学者への導入、定義、定理と証明、計算の手順、動かせる図、つまずきやすい点</td><td>その章がどの物理で使われるかを自動で表示する</td></tr>
+      <tr><td><b>問題集</b></td><td>数学の準備運動、基本、標準、発展の4段階で8〜12題。段階ヒント、答え合わせ、できばえの記録</td><td>各問に、対応する物理編の節と解説へのリンク</td></tr>
+      <tr><td><b>解説集</b></td><td>着眼点、解答、答えの確かめ方、物理的な意味、別の解き方</td><td>使った数学はカードで確認でき、関連する後の章も示す</td></tr>
+      <tr><td><b><a href="glossary.html">用語集</a></b></td><td>言葉の意味に加え、なぜ名前がついているのか、ほかの分野のどこで出会うのか</td><td>四冊すべての本文から、「語」の印でその場に開く</td></tr>
+    </tbody></table></div>
+
+  <h3>どの章も、初めて学ぶ人のために始める</h3>
+  <p>物理編も数学編も、章の流れを次の順にそろえます。</p>
+  <ol>
+    <li><b>導入</b>　問いから始めます。歴史や日常、ほかの分野を手がかりに、その問いがなぜ大切なのかを示します。例：「海の上で時刻を知るには」。章の途中の節は、短い問いから始めます。例：「中央を通る速さは、どれだけだろうか」</li>
+    <li><b>立てる</b>　方程式をいきなり出さず、対象を決め、力や量を調べ、式を組み立てます。測って確かめる量は、<b>実際にどう測るのか</b>まで示します。知っている人には、飛ばす先を示します。</li>
+    <li><b>解く</b>　導入の問いに、計算で答えを出します。式変形は一続きに書き、行の間に「何をしたか」を添えます。</li>
+    <li><b>広げる</b>　条件を加え、現実の現象に近づけます。例：抵抗、外からの力</li>
+    <li><b>深める</b>　学んだ後だからこそ面白い見方は、後半に置きます。例：「なぜ『ばね』なのか」</li>
+    <li><b>つなぐ</b>　次の分野でどう使われるかを見通し、まとめと問題へ進みます。</li>
+  </ol>
+
+  <h3>章をまたいで守ること</h3>
+  <ul>
+    <li><b>手順は、初めて学ぶ章で一度だけ、丁寧に。</b>たとえば「座標を決める、力を書き出す、\(ma=F\) に入れる」という運動方程式の立て方は、<a href="#cm-02">力学 第2章「運動の法則」</a>で練習します。後の章ではくり返さず、その章へ戻れるようにします。</li>
+    <li><b>名前の由来と、名前がついた理由は、用語集に。</b>本文は、話の流れを止めずに進みます。「なぜ、わざわざそうよぶのか」が気になったら、「語」の印を押すと、その場で<a href="glossary.html">用語集</a>の説明が開きます。</li>
+    <li><b>重要な式は、四角い枠で囲む。</b>見返したいときに、枠だけを拾って読めます。</li>
+    <li><b>本文の式には、すべて番号をつける。</b>後の文から式の番号で引用し、番号を押すと、その場で式が開きます。何行も続く式変形では、一つの式が終わる行に番号をつけます。</li>
+    <li><b>章の終わりに「記号の約束」の表を置く。</b>同じ文字でも、本によって意味や符号が違います。その章での意味と、ほかの本での書き方を並べます。</li>
+  </ul>
+
+  <h2 id="route">読み進め方</h2>
+  <div class="routes">
+    <div><h3>順に読む（標準）</h3><p>力学 → 解析力学 → 波動と連続体 → 電磁気学 → 熱力学 → 統計力学1〜5章 → 量子力学 → 統計力学6〜10章 → 特殊相対論 → 場の量子論。その先は、発展の三つの部から選ぶ。解析力学8章は、波動と連続体6章「幾何光学」の後に読むとわかりやすい。数学編は、必要になったところで該当章だけを読む。</p></div>
+    <div><h3>量子力学へ急ぐ</h3><p>力学1〜7章 → 解析力学1〜5章 → 波動と連続体1〜4章 → 量子力学。12章「磁場中の量子力学」の前に、電磁気学10章「電磁ポテンシャルとゲージ」を読む。数学は線形代数、常微分方程式、フーリエ解析、ヒルベルト空間を優先する。</p></div>
+    <div><h3>宇宙と時空へ進む</h3><p>力学 → 解析力学1〜3章 → 電磁気学 → 特殊相対論 → 一般相対論入門。数学はベクトル解析、変分法、テンソルと微分幾何を優先する。</p></div>
+    <div><h3>物質の性質を探る</h3><p>熱力学 → 統計力学1〜5章 → 量子力学1〜16章 → 統計力学6〜9章 → 固体物理。数学はフーリエ解析、線形代数を優先し、固体物理の9章の前にトポロジーの初歩を読む。</p></div>
+    <div><h3>情報と物理をつなぐ</h3><p>前半（1〜3章）は、熱力学と統計力学の後に読める。後半（4〜8章）は、量子力学の2章「状態と重ね合わせ」、3章「物理量・測定・不確定性」、18章「もつれとベルの不等式」から進む。数学は確率と統計、線形代数を優先する。</p></div>
+    <div><h3>物質の最小単位を探る</h3><p>特殊相対論と量子力学の後に、原子核と素粒子1〜3章を読む。4章からは、場の量子論を学んでから進む。数学は群とリー代数を優先する。</p></div>
+  </div>
+
+  <h2 id="physics">物理編</h2><div id="p-physics"></div>
+  <h2 id="math">数学編</h2><div id="p-math"></div>
+
+  <h2 id="rule">記号の約束</h2>
+  <div class="scroll"><table style="min-width:560px">
+    <tbody>
+      <tr><td style="width:11em"><b>単位系</b></td><td>国際単位系（SI）。場の量子論と、原子核と素粒子では、自然単位 \(\hbar=c=1\) に切りかえ、章の頭で換算方法を示す</td></tr>
+      <tr><td><b>計量の符号</b></td><td>\((+,-,-,-)\)。一般相対論で広く使われる逆符号との対応表をつける</td></tr>
+      <tr><td><b>フーリエ変換</b></td><td>\(\tilde f(k)=\int f(x)\,\ee^{-\ii kx}\,\dd x\)、逆変換に \(1/2\pi\) をつける</td></tr>
+      <tr><td><b>量の色</b></td><td><b class="q-x">位置は青</b>、<b class="q-v">速度は橙</b>、<b class="q-a">加速度と力は青緑</b>。数式、本文、図で共通にする。色だけに頼らず、記号や語を必ず添える</td></tr>
+      <tr><td><b>式の番号</b></td><td>「章.番号」とする。例：力学 第6章の11番目の式は (6.11)。問題集と解説集では、問題ごとに (1) から始める</td></tr>
+      <tr><td><b>歴史の書き方</b></td><td>興味を引く有名な逸話は、伝説でも取り入れる。史実かどうか疑わしいものは「〜といわれる」と書く</td></tr>
+    </tbody></table></div>
+</div>
+<script src="assets/vendor/katex/katex.min.js"></script>
+<script src="assets/js/tb.js"></script>
+<script src="data/catalog.js"></script>
+<script src="data/math-cards.js"></script>
+<script src="data/terms.js"></script>
+<script>
+TB.page = () => {
+  const { $, $$, el } = TB, P = (v) => TB.parts.filter((p) => p.vol === v), phys = P('physics'), math = P('math'), by = (id) => TB.parts.find((p) => p.id === id);
+  const cnt = (a) => a.reduce((s, p) => s + p.ch.length, 0);
+  $('#sum').textContent = `物理編${phys.length}部${cnt(phys)}章と、それを支える数学編${math.length}部${cnt(math)}章。左から右へ進むと、力学から場の量子論、素粒子まで届きます。「発展」の三つの部は、興味に合わせて選べます。`;
+  // 全体図
+  const map = $('#map'), svg = $('svg', map);
+  phys.forEach((p, i) => { const a = el(`<a href="#${p.id}" data-p="${p.id}" style="grid-column:${p.at};grid-row:${p.row}"><b></b><small>第${i + 1}部 ・ ${p.ch.length}章${p.adv ? ' ・ 発展' : ''}</small></a>`); $('b', a).textContent = p.t; map.append(a); });
+  $('#mrow').append(...math.map((p) => { const a = el(`<a href="#${p.id}" data-p="${p.id}"></a>`); a.textContent = p.t; return a; }));
+  const hide = new Set(['am-gr', 'sm-qf']);          // 図が読みにくくなる線は省き、触れたときの光で示す
+  const draw = () => {
+    const o = map.getBoundingClientRect(), box = (id) => $(`[data-p=${id}]`, map).getBoundingClientRect(); svg.replaceChildren();
+    for (const p of phys) for (const q of p.pre) {
+      if (hide.has(q + '-' + p.id)) continue; const a = box(q), b = box(p.id), x1 = a.right - o.left, y1 = a.top + a.height / 2 - o.top, x2 = b.left - o.left, y2 = b.top + b.height / 2 - o.top, m = Math.min(60, (x2 - x1) / 2);
+      const e = document.createElementNS('http://www.w3.org/2000/svg', 'path'); e.setAttribute('d', `M${x1} ${y1}C${x1 + m} ${y1} ${x2 - m} ${y2} ${x2} ${y2}`); e.dataset.e = q + '-' + p.id; svg.append(e);
+    }
+  };
+  new ResizeObserver(draw).observe(map);
+  const all = (id, s = new Set()) => { for (const q of by(id).pre) if (!s.has(q)) { s.add(q); all(q, s); } return s; };
+  const pick = (id) => {
+    $$('.on,.sel').forEach((e) => e.classList.remove('on', 'sel')); $('.top').classList.toggle('dim', !!id);
+    if (!id) { $('#mtxt').textContent = '部に触れると、先に読む部と、使う数学が光ります。'; return; }
+    const p = by(id), pre = all(id), ms = new Set(p.ch.flatMap((c) => c.m.map((m) => m.slice(0, 2)))), al = new Set([...pre, id]);
+    $(`[data-p=${id}]`).classList.add('sel'); pre.forEach((q) => $(`[data-p=${q}]`).classList.add('on')); ms.forEach((q) => $(`#mrow [data-p=${q}]`).classList.add('on'));
+    $$('path', svg).forEach((e) => { const [a, b] = e.dataset.e.split('-'); e.classList.toggle('on', al.has(a) && al.has(b)); });
+    $('#mtxt').textContent = `${p.t}：${p.lead}`;
+  };
+  for (const a of $$('a', map)) { a.onmouseenter = a.onfocus = () => pick(a.dataset.p); a.onmouseleave = a.onblur = () => pick(null); }
+  // 全章
+  const usedBy = {}; for (const p of phys) for (const c of p.ch) for (const m of c.m) (usedBy[m] ||= []).push(c.id);
+  const ref = (id) => { const c = TB.ch(id); return `<a href="#${id}">${c.part.t}${c.part.ch.findIndex((d) => d.id === id) + 1}「${c.t}」</a>`; };
+  for (const [v, ps] of [['physics', phys], ['math', math]]) $('#p-' + v).innerHTML = ps.map((p, i) => `
+    <section class="part ${v[0]}" id="${p.id}"><header><h3>${v === 'physics' ? `第${i + 1}部 ` : ''}${p.t}</h3><p>${p.adv ? '【発展】' : ''}${p.lead}</p>${p.pre ? `<p class="pre">先に読む部：${p.pre.length ? p.pre.map((q) => by(q).t).join('、') : 'なし（ここから始める）'}</p>` : ''}</header>
+    <ol>${p.ch.map((c, j) => `<li id="${c.id}"><span class="n">${j + 1}</span><div><b>${c.t}</b>${c.ready ? `<a class="tag" href="${v}/${c.id}.html">サンプルを読む</a>` : ''}
+      ${c.q ? `<span class="q">${c.q}</span>` : ''}<span class="k">${c.k}</span>
+      ${c.m ? `<span class="m">使う数学：${c.m.map(ref).join('、')}</span>` : usedBy[c.id] ? `<span class="m">使う物理：${usedBy[c.id].slice(0, 5).map(ref).join('、')}${usedBy[c.id].length > 5 ? ` ほか${usedBy[c.id].length - 5}章` : ''}</span>` : ''}</div></li>`).join('')}</ol></section>`).join('');
+};
+</script>
+</body>
+</html>

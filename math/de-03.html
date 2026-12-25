@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>定数係数の2階線形微分方程式（常微分方程式 第3章）</title>
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<style>
+.uses{columns:2 280px;column-gap:40px;list-style:none;padding:0!important}
+.uses li{break-inside:avoid;border-top:1px solid var(--rule);padding:9px 0;margin:0!important;font-size:14.5px;line-height:1.7}
+.uses a{color:var(--t-physics);font-weight:700}
+</style>
+</head>
+<body data-vol="math" data-ch="de-03">
+<div class="hero"><div class="in">
+  <div>
+    <p class="where"><a href="../outline.html#de">数学編 ・ 常微分方程式</a> ・ 第3章</p>
+    <h1>定数係数の<br>2階線形微分方程式</h1>
+    <p class="ask">動きの規則はわかった。では、1分後にどこにいるのか</p>
+    <p class="lead">運動方程式は「いま、どちらへ加速するか」しか教えてくれない。そこから未来の位置を読みとるのが、微分方程式を解くという仕事である。この章では、振動にも電気回路にも量子力学にも現れる \(\ddot x+b\dot x+cx=f(t)\) を、2次方程式を解くだけの問題に変えてしまう。</p>
+  </div>
+  <canvas data-sim="heroCircle" role="img" aria-label="円周上を回る点の高さが、右側に正弦波として描かれていく図"></canvas>
+</div></div>
+
+<div class="page">
+<nav class="toc"></nav>
+<main class="text">
+
+<section class="goals">
+  <div><h2>この章でできるようになること</h2>
+    <ul>
+      <li>「線形」の意味を説明し、重ね合わせが使える理由を言える</li>
+      <li>特性方程式を立て、根の種類から解の形をすぐに書ける</li>
+      <li>複素数の解から、実数の解を取り出せる</li>
+      <li>右辺がある方程式の特解を、複素数の方法で求められる</li>
+    </ul></div>
+  <div><h2>先に知っておくこと</h2>
+    <ul>
+      <li><a data-ch="ca-01">極限と微分</a>（合成関数と積の微分）</li>
+      <li><a data-ch="cx-01">複素数</a>の四則演算</li>
+      <li>この章を使う物理：<a href="../physics/cm-06.html">力学 第6章「振動」</a></li>
+    </ul></div>
+</section>
+
+<h2 id="s1" data-s="1 規則から、未来を読む"><span class="n">1</span>規則から、未来を読む</h2>
+
+<p>静かに閉まる扉を考えよう。上についた装置の中で、ばねが扉を引き戻し、油が動きにブレーキをかけている。扉の開きを \(x\) とすると、力を調べて得られる運動方程式は、たとえば次のようになる。</p>
+<div data-eq="door-eom">\[\ddot x=-3\,\dot x-2\,x\]</div>
+<p>右辺の \(-2x\) がばね、\(-3\dot x\) が油のブレーキである。開き \(x=1\) から静かに手を離したら、扉は2秒後にどこまで閉まっているだろうか。勢いよく閉まって、枠にぶつからないだろうか。</p>
+
+<p>ふつうの方程式では、わからないものは<strong>数</strong>である。ところがこの式でわからないのは、時刻とともに変わる \(x(t)\)、つまり<strong>関数</strong>である。このように、未知の関数とその微分を含む式を<a data-w="ode">微分方程式</a>という。</p>
+
+<h3>一歩ずつなら、進められる</h3>
+<p>解き方を知らなくても、できることはある。いまの位置と速度がわかれば、式から加速度がわかる。加速度がわかれば、0.1秒後の速度がわかる。速度がわかれば、0.1秒後の位置がわかる。これをくり返せばよい。</p>
+<div class="scroll"><table style="min-width:440px">
+  <thead><tr><th>時刻</th><th>位置 \(x\)</th><th>速度 \(\dot x\)</th><th>加速度 \(-3\dot x-2x\)</th></tr></thead>
+  <tbody>
+    <tr><td>0</td><td>1</td><td>0</td><td>−2</td></tr>
+    <tr><td>0.1</td><td>1</td><td>−0.2</td><td>−1.4</td></tr>
+    <tr><td>0.2</td><td>0.98</td><td>−0.34</td><td>−0.94</td></tr>
+    <tr><td>0.3</td><td>0.946</td><td>−0.434</td><td>−0.59</td></tr>
+  </tbody></table></div>
+<p>コンピューターによる天気予報も、ロケットの軌道計算も、考え方はこれと同じである。微分方程式とは、未来を少しずつ組み立てていくための規則なのだ。</p>
+
+<p>しかし、この方法には弱点がある。2秒後を知るには20行の計算がいる。ばねを固いものに替えたら、最初からやり直しになる。何より、行をいくら増やしても、<strong>なぜ</strong>扉がぶつからずに閉まるのか、ブレーキをどこまで弱めると揺れ始めるのかは見えてこない。それを一目で教えてくれる式が欲しい。</p>
+
+<h3>1739年の思いつき</h3>
+<p>この種の方程式をまとめて解く方法を見つけたのは、オイラーである。1739年、彼は恩師ヨハン・ベルヌーイへの手紙に、その方法を書き送った。鍵は、微分しても形の変わらない関数を入れてみることだった。すると微分方程式は、中学校で習う2次方程式に姿を変える。</p>
+<p>この方程式の値打ちは、扉の設計にとどまらない。ばねの振動、ラジオの選局、地震に耐えるビル、量子力学の井戸の中の電子。どれも同じ形の式に従うので、一度解けば、すべてに使える。この章では、次の問いを順に解いていく。</p>
+<ul class="asks">
+  <li><b>解はいくつあるのか。全部見つけたと、どうしてわかるのか</b><a href="#s3">第3節</a></li>
+  <li><b>どうすれば解が見つかるのか</b><a href="#s4">第4節で、扉の問いに答える</a></li>
+  <li><b>揺れるか揺れないかは、何で決まるのか</b><a href="#s5">第5節</a></li>
+  <li><b>外から力を加え続けたら、どうなるのか</b><a href="#s7">第7節</a></li>
+</ul>
+
+<h2 id="s2" data-s="2 線形とは何か"><span class="n">2</span>線形とは何か</h2>
+
+<p>扉の<a data-eq="door-eom"></a>の項をすべて左辺に集め、係数を文字に、右辺を一般の関数にしたものが、この章で扱う方程式である。\(b,c\) は定数、\(f(t)\) は与えられた関数、点は時間 \(t\) での微分を表す。</p>
+<div class="key" data-eq="second-order"><b>この章の方程式</b>
+\[\ddot x+b\,\dot x+c\,x=f(t)\]</div>
+<p>左辺をまとめて、一つの「機械」と考えよう。関数 \(x\) を入れると、別の関数が出てくる。</p>
+\[L[x]=\ddot x+b\,\dot x+c\,x\]
+<p>微分は、和の微分が微分の和になり、定数倍を外に出せる。そのため、この機械も同じ性質をもつ。</p>
+<div data-eq="linearity">\[L[c_1x_1+c_2x_2]=c_1L[x_1]+c_2L[x_2]\]</div>
+<p>これが<a data-w="linear">線形</a>という言葉の意味である。右辺が0の方程式 \(L[x]=0\) を<a data-w="homogeneous">同次</a>、0でないものを<strong>非同次</strong>という。</p>
+
+<div class="thm"><b>定理1（重ね合わせの原理）</b>
+<p>\(x_1,x_2\) が同次方程式 \(L[x]=0\) の解なら、任意の定数 \(c_1,c_2\) に対して \(c_1x_1+c_2x_2\) も解である。</p></div>
+<details class="proof"><summary>証明</summary><p><a data-eq="linearity"></a>から \(L[c_1x_1+c_2x_2]=c_1L[x_1]+c_2L[x_2]=c_1\cdot0+c_2\cdot0=0\)。（証明終）</p></details>
+
+<div class="box warn"><span class="kind">つまずきやすい点</span>
+<h4>線形でない方程式では、足し算ができない</h4>
+<p>振り子の正確な方程式 \(\ddot\theta+\omega_0^2\sin\theta=0\) は線形ではない。\(\sin(\theta_1+\theta_2)\neq\sin\theta_1+\sin\theta_2\) だからである。二つの解を足しても、解にはならない。物理で「小さい揺れ」を仮定するのは、多くの場合、線形にして重ね合わせを使えるようにするためである。</p></div>
+
+<h2 id="s3" data-s="3 解はいくつあるか"><span class="n">3</span>解はいくつあるか</h2>
+
+<p>解を探し始める前に、いくつ見つければ十分なのかを知っておきたい。答えは二つである。根拠は、次の定理にある。</p>
+
+<div class="thm"><b>定理2（解の一意性）</b>
+<p>方程式 \(\ddot x+b\dot x+cx=f(t)\) の解で、ある時刻の値 \(x(0)\) と \(\dot x(0)\) が等しいものは、一つしかない。</p></div>
+<details class="proof"><summary>証明（エネルギーに似た量を使う）</summary>
+<p>同じ初期値をもつ二つの解の差を \(y\) とすると、\(\ddot y+b\dot y+cy=0,\ y(0)=\dot y(0)=0\) である。\(y\) がつねに0であることを示せばよい。</p>
+<p>\(E(t)=y^2+\dot y^2\) とおく。これは0以上で、\(E(0)=0\) である。微分して方程式を使うと、</p>
+\[\dot E=2y\dot y+2\dot y\ddot y=2(1-c)\,y\dot y-2b\,\dot y^2\]
+<p>となる。\(2|y\dot y|\le y^2+\dot y^2\) を使えば、\(K=|1-c|+2|b|\) として \(\dot E\le KE\) が成り立つ。すると</p>
+\[\dv{}{t}\left(E\,\ee^{-Kt}\right)=(\dot E-KE)\,\ee^{-Kt}\le0\]
+<p>なので、\(t\ge0\) で \(E(t)\le E(0)\,\ee^{Kt}=0\)。\(E\ge0\) と合わせて \(E=0\)、したがって \(y=0\) である。\(t<0\) は、時間を逆向きにとって同じ議論をすればよい。（証明終）</p></details>
+
+<aside class="mnote"><b>物理の言葉でいえば</b><p>いまの位置と速度がわかれば、未来は一つに決まる。古典力学の決定論とは、数学としては、この一意性定理のことである。</p></aside>
+
+<div class="thm"><b>定理3（一般解の形）</b>
+<p>同次方程式の、互いに定数倍でない二つの解を \(x_1,x_2\) とする。このとき、すべての解は \(c_1x_1+c_2x_2\) の形に、ただ一通りに書ける。</p></div>
+<details class="proof"><summary>証明</summary>
+<p>任意の解 \(x\) をとる。\(c_1,c_2\) を選んで、\(t=0\) での値と微分を一致させたい。</p>
+\[\begin{pmatrix}x_1(0)&x_2(0)\\\dot x_1(0)&\dot x_2(0)\end{pmatrix}\begin{pmatrix}c_1\\c_2\end{pmatrix}=\begin{pmatrix}x(0)\\\dot x(0)\end{pmatrix}\]
+<p>この行列の行列式が0なら、二つの列は比例する。すると、ある定数倍の解と初期値が一致し、定理2から \(x_1,x_2\) は一方が他方の定数倍になってしまう。これは仮定に反する。よって行列式は0でなく、\(c_1,c_2\) がただ一組決まる。初期値が一致するので、定理2から \(x=c_1x_1+c_2x_2\) である。（証明終）</p></details>
+
+<p>線形代数の言葉では、<strong>同次方程式の解の全体は2次元のベクトル空間になる</strong>。独立な解を二つ見つければ、それが基底であり、仕事は終わる。</p>
+
+<h2 id="s4" data-s="4 指数関数を入れてみる"><span class="n">4</span>指数関数を入れてみる</h2>
+
+<p>では、二つの解をどう見つけるか。\(\ddot x,\dot x,x\) を足して0にしたいのだから、三つが同じ形の関数であれば都合がよい。微分しても形が変わらない関数といえば、指数関数である。</p>
+\[\dv{}{t}\ee^{\lambda t}=\lambda\,\ee^{\lambda t}\]
+<p>微分という操作が、「\(\lambda\) をかける」というただのかけ算になる。実際に代入してみよう。</p>
+\[L[\ee^{\lambda t}]=(\lambda^2+b\lambda+c)\,\ee^{\lambda t}\]
+<p>\(\ee^{\lambda t}\) は決して0にならない。したがって、解になる条件は次の2次方程式だけである。これを<a data-w="chareq">特性方程式</a>という。</p>
+<div class="key" data-eq="char-eq"><b>特性方程式</b>
+\[P(\lambda)=\lambda^2+b\lambda+c=0,\qquad\lambda=\frac{-b\pm\sqrt{b^2-4c}}{2}\]</div>
+
+<aside class="mnote"><b>一段上から見ると</b><p>\(\ee^{\lambda t}\) は、微分という演算の「固有ベクトル」で、\(\lambda\) は<a data-w="eigen">固有値</a>である。この見方は <a data-ch="la-04"></a> と、量子力学の <a data-ch="qm-04">運動量の波動関数</a> で再び現れる。</p></aside>
+
+<div class="scroll"><table style="min-width:540px">
+  <thead><tr><th>判別式</th><th>根</th><th>一般解</th></tr></thead>
+  <tbody>
+    <tr><td>\(b^2-4c>0\)</td><td>異なる2実根 \(\lambda_1,\lambda_2\)</td><td>\(c_1\ee^{\lambda_1t}+c_2\ee^{\lambda_2t}\)</td></tr>
+    <tr><td>\(b^2-4c<0\)</td><td>複素数の組 \(\sigma\pm\ii\omega\)</td><td>\(\ee^{\sigma t}(c_1\cos\omega t+c_2\sin\omega t)\)　→ 第5節</td></tr>
+    <tr><td>\(b^2-4c=0\)</td><td>重根 \(\lambda\)</td><td>\((c_1+c_2t)\,\ee^{\lambda t}\)　→ 第6節</td></tr>
+  </tbody></table></div>
+
+<div class="deriv" data-title="第1節の扉を解く：\(\ddot x+3\dot x+2x=0,\ \ x(0)=1,\ \dot x(0)=0\)">
+  <p>\(x=\ee^{\lambda t}\) を代入すると、特性方程式になる。</p>
+  <ol>
+    <li>\[\lambda^2+3\lambda+2&=0\]</li>
+    <li>\[(\lambda+1)(\lambda+2)&=0\]<p>左辺を因数分解する</p></li>
+    <li>\[\lambda&=-1,\ -2\]<p>どちらかのかっこが0になる</p></li>
+  </ol>
+  <p>根が二つ見つかったので、<a data-w="general">一般解</a>と、その速度は次のように書ける。</p>
+  <ol>
+    <li>\[x&=c_1\ee^{-t}+c_2\ee^{-2t}\]</li>
+    <li>\[\dot x&=-c_1\ee^{-t}-2c_2\ee^{-2t}\]<p>時間で微分する</p></li>
+  </ol>
+  <p>\(t=0\) を入れて、初期条件と比べる。</p>
+  <ol>
+    <li>\[c_1+c_2=1,\quad -c_1-2c_2=0\]</li>
+    <li>\[c_1=2,\quad c_2=-1\]<p>二つの式を足すと、\(-c_2=1\)</p></li>
+  </ol>
+  <p>したがって、扉の動きは次の式で表される。</p>
+  <ol>
+    <li data-eq="door-motion">\[x&=2\ee^{-t}-\ee^{-2t}\]</li>
+  </ol>
+</div>
+
+<p>第1節の問いに答えよう。<a data-eq="door-motion"></a>から、2秒後の開きは \(2\ee^{-2}-\ee^{-4}\simeq0.25\) で、もとの4分の1まで閉まっている。しかも \(x=\ee^{-t}(2-\ee^{-t})\) と書けば、\(t\ge0\) では決して0にならないとわかる。扉は、枠にぶつからずに静かに近づいていく。20行の計算では見えなかったことが、式からは一目で読みとれる。</p>
+
+<h2 id="s5" data-s="5 複素数の根と振動"><span class="n">5</span>複素数の根と振動</h2>
+
+<p>根が複素数になったら、\(\ee^{(\sigma+\ii\omega)t}\) をどう読めばよいのだろうか。鍵になるのがオイラーの公式である。</p>
+
+<div class="thm" data-eq="euler-formula"><b>定理4（オイラーの公式）</b>
+\[\ee^{\ii\theta}=\cos\theta+\ii\sin\theta\]</div>
+<details class="proof"><summary>証明（微分だけを使う）</summary>
+<p>\(\ee^{\ii\theta}\) を、微分すると \(\ii\) 倍になり、\(\theta=0\) で1となる関数とする。このとき \(\ee^{-\ii\theta}\) は、微分すると \(-\ii\) 倍になる。\(g(\theta)=\ee^{-\ii\theta}(\cos\theta+\ii\sin\theta)\) を微分すると、</p>
+\[g'(\theta)=\ee^{-\ii\theta}\left(-\ii\cos\theta+\sin\theta-\sin\theta+\ii\cos\theta\right)=0\]
+<p>なので、\(g\) は定数で、\(g(0)=1\) に等しい。同様に \(\ee^{\ii\theta}\ee^{-\ii\theta}\) も定数1なので、両辺に \(\ee^{\ii\theta}\) をかけて公式を得る。（証明終）</p></details>
+
+<p><a data-eq="euler-formula"></a>によれば、\(\ee^{\ii\omega t}\) は、複素平面で単位円の上を速さ \(\omega\) で回る点である。\(\ee^{\sigma t}\) は、その半径を伸び縮みさせる。</p>
+
+<figure class="sim" data-sim="phasor">
+  <figcaption><b>振動は、回転の影である</b>複素平面を回る点の「実部」を下へ記録すると、振動の波形になる。</figcaption>
+  <ol class="try">
+    <li>\(\sigma=0\) では円、\(\sigma<0\) では内向きの渦になる。影はどう変わるか。</li>
+    <li>回る速さを2倍にすると、波の山と山の間隔はどうなるか。</li>
+  </ol>
+</figure>
+
+<h3>複素数の解から、実数の解を取り出す</h3>
+<p>物理で欲しいのは実数の解である。係数 \(b,c\) が実数なら、複素数の解 \(z=u+\ii v\) を代入すると</p>
+\[L[z]=L[u]+\ii L[v]=0\]
+<p>となる。実部と虚部がそれぞれ0でなければならないので、<strong>実部 \(u\) も虚部 \(v\) も、単独で解になる</strong>。\(z=\ee^{(\sigma+\ii\omega)t}\) からは、\(\ee^{\sigma t}\cos\omega t\) と \(\ee^{\sigma t}\sin\omega t\) という独立な二つの解が得られる。定理3により、これで一般解がそろった。</p>
+
+<figure class="sim wide" data-sim="roots">
+  <figcaption><b>根の位置が、運動の運命を決める</b>左の複素平面で根をつまんで動かすと、右に解の波形が現れる。二つの根は、実軸を離れると必ず上下対称の組になる。</figcaption>
+  <ol class="try">
+    <li>根を左右に動かすと、消える速さが変わる。上下に動かすと、揺れる速さが変わる。</li>
+    <li>二つの根を実軸の上で衝突させてから、上下に引き離してみよう。衝突の瞬間が「重根」、物理でいう<a data-w="critical">臨界減衰</a>である。</li>
+    <li>根が虚軸を越えて右へ出ると、揺れはひとりでに育つ。橋や翼のフラッターは、これと同じ状況である。</li>
+  </ol>
+</figure>
+
+<fieldset class="quiz"><legend>確認　特性方程式の根が \(-1\pm3\ii\) だった。解の様子として正しいものはどれか。</legend>
+  <div class="opts">
+    <button>角振動数1で揺れながら、\(\ee^{-3t}\) で消える<span class="fb">実部と虚部の役割が逆になっている。実部が伸び縮み、虚部が回転を表す。</span></button>
+    <button data-ok>角振動数3で揺れながら、\(\ee^{-t}\) で消える<span class="fb">一般解は \(\ee^{-t}(c_1\cos3t+c_2\sin3t)\) である。</span></button>
+    <button>揺れずに、二つの速さで消える<span class="fb">それは、異なる二つの実根をもつ場合である。</span></button>
+  </div>
+</fieldset>
+
+<h2 id="s6" data-s="6 根が重なるとき"><span class="n">6</span>根が重なるとき</h2>
+
+<p>\(b^2=4c\) のとき、<a data-eq="char-eq"></a>の根は \(\lambda=-b/2\) の一つだけになる。解は \(\ee^{\lambda t}\) しか見つからないが、定理3によれば、もう一つあるはずである。</p>
+<p>根が少しだけずれていて、\(\lambda\) と \(\lambda+\varepsilon\) だったと考えよう。二つの指数関数が解なので、その差を \(\varepsilon\) で割ったものも解になる。ここで \(\varepsilon\to0\) とすると、微分の定義がそのまま現れる。</p>
+\[\lim_{\varepsilon\to0}\frac{\ee^{(\lambda+\varepsilon)t}-\ee^{\lambda t}}{\varepsilon}=\frac{\partial}{\partial\lambda}\ee^{\lambda t}=t\,\ee^{\lambda t}\]
+<p>極限の議論は見つけるための道具なので、本当に解であることは、直接代入して確かめておく。</p>
+
+<div class="deriv" data-title="\(t\,\ee^{\lambda t}\) が解であることの確認">
+  <p>代入に必要な微分を、先に求めておく。</p>
+  <ol>
+    <li>\[x&=t\,\ee^{\lambda t}\]</li>
+    <li>\[\dot x&=(1+\lambda t)\,\ee^{\lambda t}\]<p>積の微分</p></li>
+    <li>\[\ddot x&=(2\lambda+\lambda^2t)\,\ee^{\lambda t}\]<p>もう一度、積の微分</p></li>
+  </ol>
+  <p>これらを \(L[x]\) に入れる。</p>
+  <ol>
+    <li>\[L[x]&=\ddot x+b\,\dot x+c\,x\]</li>
+    <li>\[&=\left\{(2\lambda+\lambda^2t)+b(1+\lambda t)+c\,t\right\}\ee^{\lambda t}\]<p>代入して、指数関数でくくる</p></li>
+    <li>\[&=\left\{(\lambda^2+b\lambda+c)\,t+(2\lambda+b)\right\}\ee^{\lambda t}\]<p>\(t\) の項と、定数の項に分ける</p></li>
+    <li>\[&=0\]<p>\(\lambda\) は根だから、\(t\) の係数は0。重根では \(\lambda=-b/2\) だから、定数の項も0</p></li>
+  </ol>
+</div>
+
+<h2 id="s7" data-s="7 右辺があるとき"><span class="n">7</span>右辺があるとき</h2>
+
+<div class="thm"><b>定理5（非同次方程式の一般解）</b>
+<p>\(L[x]=f\) の解を一つ見つけ、それを \(x_p\)（特解）とする。すべての解は、同次方程式の一般解を加えて \(x=x_p+c_1x_1+c_2x_2\) と書ける。</p></div>
+<details class="proof"><summary>証明</summary><p>\(x\) を任意の解とすると、\(L[x-x_p]=f-f=0\)。つまり、差 \(x-x_p\) は同次方程式の解なので、定理3から \(c_1x_1+c_2x_2\) と書ける。（証明終）</p></details>
+
+<p>物理では、\(x_p\) が「外力に従う動き」、残りが「最初の条件の名残」になる。減衰があれば、名残はやがて消える。</p>
+
+<h3>複素数の方法</h3>
+<p>右辺が指数関数 \(F\ee^{\mu t}\) なら、同じ形 \(X\ee^{\mu t}\) を入れてみる。\(L[\ee^{\mu t}]=P(\mu)\ee^{\mu t}\) だから、割り算だけで解ける。</p>
+<div class="key" data-eq="exp-particular"><b>指数関数で押すときの特解</b>
+\[x_p=\frac{F}{P(\mu)}\,\ee^{\mu t}\qquad(P(\mu)\neq0)\]</div>
+<p>右辺が \(F\cos\omega t\) のときは、これを \(F\ee^{\ii\omega t}\) の実部とみなし、\(\mu=\ii\omega\) として計算してから、最後に実部をとればよい。\(L\) の係数が実数なので、実部をとる操作と \(L\) は順番を入れかえられる。</p>
+
+<div class="deriv" data-title="例：\(\ddot x+2\dot x+5x=10\cos t\)">
+  <p>右辺を \(10\,\ee^{\ii t}\) に置きかえ、\(x=X\,\ee^{\ii t}\) を代入する。\(\ee^{\ii t}\) は両辺で消える。</p>
+  <ol>
+    <li>\[(\ii^2+2\ii+5)\,X&=10\]</li>
+    <li>\[(4+2\ii)\,X&=10\]<p>\(\ii^2=-1\)</p></li>
+    <li>\[X&=\frac{10}{4+2\ii}\]<p>かっこで割る</p></li>
+    <li>\[&=\frac{10(4-2\ii)}{20}\]<p>分母と分子に \(4-2\ii\) をかける</p></li>
+    <li>\[&=2-\ii\]<p>約分する</p></li>
+  </ol>
+  <p>実部をとれば、もとの方程式の特解になる。</p>
+  <ol>
+    <li>\[x_p&=\Re\left[(2-\ii)(\cos t+\ii\sin t)\right]\]</li>
+    <li>\[&=2\cos t+\sin t\]<p>かっこを開いて、実部だけを残す</p></li>
+  </ol>
+  <p>最後に、同次方程式の一般解を加える。特性方程式 \(\lambda^2+2\lambda+5=0\) の根は \(-1\pm2\ii\) なので、</p>
+  <ol>
+    <li>\[x&=2\cos t+\sin t+\ee^{-t}(c_1\cos2t+c_2\sin2t)\]</li>
+  </ol>
+</div>
+
+<h3>割り算ができないとき：共鳴</h3>
+<p>\(P(\mu)=0\) なら、<a data-eq="exp-particular"></a>は使えない。右辺が、もともとの解と同じ形をしている場合である。このときも、第6節と同じく \(t\) をかけるとうまくいく。\(P'(\mu)\neq0\) なら、</p>
+\[x_p=\frac{F}{P'(\mu)}\,t\,\ee^{\mu t}\]
+<p>となる。たとえば \(\ddot x+\omega_0^2x=\cos\omega_0t\) では、\(P'(\ii\omega_0)=2\ii\omega_0\) から \(x_p=\dfrac{t\sin\omega_0t}{2\omega_0}\) を得る。揺れは時間に比例して、限りなく大きくなる。減衰のない<a data-w="resonance">共振</a>は、数学では「割る数が0になる」という形で姿を見せる。</p>
+
+<div class="box"><span class="kind">手順のまとめ</span>
+<h4>どんな問題も、この四段で解ける</h4>
+<ol>
+  <li>右辺を0にして、特性方程式を解く</li>
+  <li>根の種類（異なる実根、複素数の組、重根）から、同次方程式の一般解を書く</li>
+  <li>右辺があれば、特解を一つ見つけて加える</li>
+  <li>最後に、初期条件で定数を決める。特解を加える前に決めてはいけない</li>
+</ol></div>
+
+<h2 id="s8" data-s="8 この数学が使われる場所"><span class="n">8</span>この数学が使われる場所</h2>
+
+<p>同じ<a data-eq="second-order"></a>に従うものは、同じようにふるまう。ばねの振動と電気回路は、文字を読みかえるだけで互いに翻訳できる。</p>
+<div class="scroll"><table style="min-width:520px">
+  <thead><tr><th></th><th>ばねとおもり</th><th>コイル・抵抗・コンデンサーの回路</th></tr></thead>
+  <tbody>
+    <tr><td>方程式</td><td>\(m\ddot x+2m\gamma\dot x+kx=F(t)\)</td><td>\(L\ddot q+R\dot q+\dfrac{q}{C}=V(t)\)</td></tr>
+    <tr><td>慣性</td><td>質量 \(m\)</td><td>インダクタンス \(L\)</td></tr>
+    <tr><td>抵抗</td><td>\(2m\gamma\)</td><td>電気抵抗 \(R\)</td></tr>
+    <tr><td>復元</td><td>ばね定数 \(k\)</td><td>電気容量の逆数 \(1/C\)</td></tr>
+    <tr><td>固有角振動数</td><td>\(\sqrt{k/m}\)</td><td>\(1/\sqrt{LC}\)</td></tr>
+  </tbody></table></div>
+<p>この章を参照する物理編の章は、次のとおりである。</p>
+<ul class="uses" id="uses"></ul>
+
+<nav class="next" aria-label="次に進む">
+  <a href="../physics/cm-06.html"><b>物理へ戻る</b>力学 第6章「振動」</a>
+  <a href="../problems/cm-06.html"><b>練習する</b>数学の準備運動（問題集のはじめの3題）</a>
+  <a href="../outline.html#de-04"><b>次の章</b>連立方程式と相平面（準備中）</a>
+</nav>
+</main>
+</div>
+<script src="../assets/vendor/katex/katex.min.js"></script>
+<script src="../assets/js/tb.js"></script>
+<script src="../data/catalog.js"></script>
+<script src="../data/math-cards.js"></script>
+<script src="../data/terms.js"></script>
+<script src="../assets/js/sims.js"></script>
+<script>
+TB.page = () => {
+  const ul = document.getElementById('uses');
+  for (const p of TB.parts) for (const c of p.ch) if (c.m?.includes(document.body.dataset.ch)) {
+    const li = TB.el('<li><a></a><br><span></span></li>'); li.firstChild.dataset.ch = c.id;
+    li.lastChild.textContent = c.q; ul.append(li);
+  }
+};
+</script>
+</body>
+</html>

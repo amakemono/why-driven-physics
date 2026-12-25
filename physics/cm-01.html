@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>運動の記述（力学 第1章）</title>
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+</head>
+<body data-vol="physics" data-ch="cm-01">
+<div class="hero"><div class="in">
+  <div>
+    <p class="where"><a href="../outline.html#cm">物理編 ・ 第1部 力学</a> ・ 第1章</p>
+    <h1>運動の記述</h1>
+    <p class="ask">「いまの速さ」は一瞬の量なのに、どうして測れるのか</p>
+    <p class="lead">速さは、進んだ距離を、かかった時間で割ったものである。では、時間が進まない「一瞬」の速さとは何だろうか。この章では、動きを正確に言い表す言葉を作る。位置、速度、加速度という三つの言葉がそろうと、坂を転がる球も、カーブを曲がる車も、地球を回る宇宙ステーションも、同じやり方で語れるようになる。</p>
+  </div>
+  <canvas data-sim="heroStrobe" role="img" aria-label="曲線の上を動く点と、その時々の向きと速さを示す矢印、一定の時間ごとに残る跡の図"></canvas>
+</div></div>
+
+<div class="page">
+<nav class="toc"></nav>
+<main class="text">
+
+<section class="goals">
+  <div><h2>この章でできるようになること</h2>
+    <ul>
+      <li>平均の速さと一瞬の速さの違いを、測り方に沿って説明できる</li>
+      <li>位置の式から速度と加速度を求め、逆に、一定の加速度から速度と位置を求められる</li>
+      <li>グラフの傾きと面積から、動きの様子を読みとれる</li>
+      <li>速さが一定でも、曲がれば加速度があることを説明し、円運動の加速度を求められる</li>
+      <li>極座標で書いた加速度の、それぞれの項が何を表すかを説明できる</li>
+      <li>次元を調べて、式の誤りを見分けられる</li>
+    </ul></div>
+  <div><h2>先に知っておくこと</h2>
+    <ul>
+      <li>物理：なし。この教科書は、ここから始まる</li>
+      <li>数学：<a data-ch="ca-01">微分</a>と<a data-ch="ca-03">積分</a>の計算、<a data-ch="la-01">ベクトル</a>。読みながら必要な所だけ参照してもよい</li>
+    </ul></div>
+</section>
+
+<h2 id="s1" data-s="1 一瞬の速さを測る"><span class="n">1</span>一瞬の速さを測る</h2>
+
+<p>2009年、ウサイン・ボルトは100 mを9.58秒で走った。100を9.58で割ると、秒速10.4 m、時速では約38 kmになる。では、ボルトの最高の速さは時速38 kmだったのだろうか。</p>
+
+<p>そうではない。止まった所から走り出すのだから、初めは遅く、途中はもっと速かったはずである。大会では、20 mごとの通過時刻も測られていた。</p>
+
+<div class="scroll"><table style="min-width:520px">
+  <thead><tr><th>区間</th><th>0〜20 m</th><th>20〜40 m</th><th>40〜60 m</th><th>60〜80 m</th><th>80〜100 m</th></tr></thead>
+  <tbody>
+    <tr><td>かかった時間（秒）</td><td>2.89</td><td>1.75</td><td>1.67</td><td>1.61</td><td>1.66</td></tr>
+    <tr><td>速さ（m/s）</td><td>6.9</td><td>11.4</td><td>12.0</td><td>12.4</td><td>12.0</td></tr>
+  </tbody></table></div>
+
+<p>区間に分けると、60〜80 mが最も速く、秒速12.4 m、時速約45 kmだったとわかる。だが、これもまだ20 mの間の平均にすぎない。もっと細かく分ければ、もっと正確になる。どこまで細かく分ければ、「いまの速さ」になるのだろうか。</p>
+
+<p>困ったことに、時間の間隔を本当に0にすると、進む距離も0になる。0を0で割っても、答えは出ない。写真に写った一瞬のボルトは、止まっているのと区別がつかない。それでも車のメーターは、「いま」の速さを示し続けている。</p>
+
+<p>この問いは、言葉の遊びではない。車が人にぶつかったときの激しさは、出発してからの平均ではなく、<strong>ぶつかる瞬間の速さ</strong>で決まる。探査機が目的の星に届くかどうかも、エンジンを止めた瞬間の速さしだいである。一瞬の速さを決められなければ、次に何が起こるかを計算できない。</p>
+
+<h3>坂を転がる球で試す</h3>
+
+<p>だんだん速くなるもので、実際に測ってみよう。ゆるい坂の上から、球を静かに放す。坂の途中に、光の門を二つ置く。球が光をさえぎった時刻が、1000分の1秒まで記録される。二つの門の間の距離を、時刻の差で割れば、その間の平均の速さがわかる。</p>
+
+<fieldset class="quiz guess"><legend>予想してみよう　知りたいのは、門Aを通る瞬間の速さである。門Bを門Aに近づけていくと、測った平均の速さは、どうなっていくだろうか。</legend>
+  <div class="opts">
+    <button>0に近づく<span class="fb">距離がどんどん0に近づくのだから、という予想である。では、割るほうの時間はどうなるだろうか。</span></button>
+    <button>近づけるたびに変わり、決まった値にはならない<span class="fb">球はたえず速くなっているので、間隔を変えれば平均も必ず変わる、という予想である。変わり方の大きさにも注目してみよう。</span></button>
+    <button>ある値に落ち着いていく<span class="fb">距離も時間も小さくなるが、割った答えは決まった値に向かう、という予想である。その値は、門Bを手前に置いても同じだろうか。</span></button>
+  </div>
+</fieldset>
+
+<figure class="sim wide" data-sim="gates">
+  <figcaption><b>二つの門で、球の速さを測る</b>門Aは、放した所から40 cmの位置に固定してある。門Bをつまんで動かし、球を転がすと、右のグラフに平均の速さが記録される。縦の線は、時計の読みの粗さ（1000分の1秒）による、値のあいまいさを示す。</figcaption>
+  <ol class="try">
+    <li>門Bを、60 cm先から少しずつ近づけて測ろう。平均の速さは、どんな値に向かっていくか。</li>
+    <li>門Bを、門Aより手前に置いたらどうなるか。同じ値に向かうだろうか。</li>
+    <li>門Bを1 cmまで近づけると、測った値はどのくらい信用できるか。</li>
+    <li>点がたまったら「点に直線を当てる」を押そう。間隔が0になる所で、直線はどんな値を通るか。</li>
+  </ol>
+</figure>
+
+<p>三つのことがわかる。</p>
+<ul>
+  <li>平均の速さは、0にもならず、あてもなく変わり続けもしない。先に置いても手前に置いても、門Bを近づければ、<strong>同じ秒速0.80 mに向かっていく</strong>。</li>
+  <li>近づけすぎると、かえって測れなくなる。1 cmを通る時間は約0.012秒しかない。時計が0.001秒までしか読めないので、値に1割近い幅のあいまいさが出る。</li>
+  <li>それでも、点の並びをたどれば、間隔が0になったときの値を読みとれる。そこには一度も門を置いていないのに、である。</li>
+</ul>
+
+<p>一瞬の速さは、直接には測れない。測れるのは、いつも短い間の平均である。しかし、<strong>間隔を縮めたときに、平均が落ち着いていく先</strong>なら決められる。車のメーターも、タイヤの回転を短い時間だけ調べて、その間の平均を示している。</p>
+
+<p>「落ち着く先を見る」というこの考えが、この章を通して何度も活躍する。次の問いに、順に答えていこう。</p>
+
+<ul class="asks">
+  <li><b>一瞬の速さを、計算で求められるか</b><a href="#s2">第2節</a></li>
+  <li><b>車が止まるまでに、どれだけ進んでしまうのか</b><a href="#s3">第3節</a></li>
+  <li><b>同じ速さのままカーブを曲がる車は、加速しているのか</b><a href="#s4">第4節</a>、<a href="#s5">第5節</a></li>
+  <li><b>まっすぐ飛ぶ飛行機なのに、レーダーから見ると、なぜ距離の変わり方が一定でないのか</b><a href="#s6">第6節</a></li>
+  <li><b>火星に着いた探査機は、なぜ失われたのか</b><a href="#s7">第7節</a></li>
+</ul>
+
+<h2 id="s2" data-s="2 速度"><span class="n">2</span>速度</h2>
+
+<p class="skip">位置を時間で微分すると速度になることを、極限から説明できる人は、<a href="#s3">第3節</a>へ進んでかまわない。</p>
+
+<p>門の実験では、グラフの点をたどって0.80 m/sを読みとった。何度も球を転がさずに、計算で同じ値を出せないだろうか。そのためには、球がいつ、どこにいるかを、式で表しておく必要がある。</p>
+
+<h3>位置を、時刻の式で表す</h3>
+
+<p>球を放した所を原点とし、坂に沿って下向きに測った距離を \(\X{x}\) とする。放した時刻を \(t=0\) として、球の位置を0.5秒ごとに調べると、次のようになっている。</p>
+
+<div class="scroll"><table style="min-width:420px">
+  <thead><tr><th>時刻 \(t\)（秒）</th><th>0</th><th>0.5</th><th>1.0</th><th>1.5</th></tr></thead>
+  <tbody><tr><td>位置 \(\X{x}\)（m）</td><td>0</td><td>0.10</td><td>0.40</td><td>0.90</td></tr></tbody></table></div>
+
+<p>時間が2倍になると距離は4倍、3倍になると9倍になっている。距離は時間の2乗に比例する。17世紀の初め、ガリレオが坂の実験で見つけた規則である。比例の係数を \(b\) と書こう。この坂では \(b=0.40\) m/s²である。</p>
+<div data-eq="ramp-position">\[\X{x}(t)=bt^2\]</div>
+
+<h3>間隔を、計算で縮める</h3>
+
+<p>時刻 \(t\) から、短い時間 \(\Delta t\) の間の平均の速さを求める。\(\Delta\)（デルタ）は「変化した量」を表す印で、\(\Delta t\) で一つの量である。</p>
+
+<div class="deriv" data-title="坂を転がる球の、平均の速さ">
+  <ol>
+    <li>\[\frac{\Delta\X{x}}{\Delta t}&=\frac{\X{x}(t+\Delta t)-\X{x}(t)}{\Delta t}\]<p>進んだ距離を、かかった時間で割る</p></li>
+    <li>\[&=\frac{b(t+\Delta t)^2-bt^2}{\Delta t}\]<p><a data-eq="ramp-position"></a>を入れる</p></li>
+    <li>\[&=\frac{2bt\,\Delta t+b\,(\Delta t)^2}{\Delta t}\]<p>2乗を開くと、\(bt^2\) が打ち消し合う</p></li>
+    <li data-eq="ramp-average">\[&=2bt+b\,\Delta t\]<p>\(\Delta t\) で割る。\(\Delta t\) は0ではないので、割ってよい</p></li>
+  </ol>
+</div>
+
+<p><a data-eq="ramp-average"></a>は、門の実験のグラフそのものである。平均の速さは、\(\Delta t\) に対して傾き \(b\) の直線に並ぶ。そして \(\Delta t\) を0に近づけると、\(2bt\) に向かう。門Aを通る \(t=1.0\) 秒では、\(2\times0.40\times1.0=0.80\) m/sとなり、グラフから読んだ値と一致する。</p>
+
+<h3>落ち着く先を、速度と決める</h3>
+
+<p>この \(2bt\) のように、\(\Delta t\) を0に近づけたときに値が落ち着いていく先を、<a data-m="derivative">極限</a>といい、\(\displaystyle\lim_{\Delta t\to0}\) と書く。一瞬の速さは、平均の速さの極限として決めればよい。球に限らず、どんな動きにも使える形で書いておこう。</p>
+
+<div class="anat" data-eq="velocity-def"><b>速度の定義</b>
+  <div class="big">\(\displaystyle\T{v}{\V{v}}=\T{l}{\lim_{\Delta t\to0}}\frac{\T{x}{\Delta\X{x}}}{\T{t}{\Delta t}}=\T{d}{\dv{\X{x}}{t}}\)</div>
+  <ul>
+    <li><button data-t="v"><b>速度 \(\V{v}\)［m/s］</b>いまの位置の、変わる速さ。向きを符号で表す</button></li>
+    <li><button data-t="l"><b>極限</b>時間の間隔を縮めたとき、落ち着いていく先をとる</button></li>
+    <li><button data-t="x"><b>位置の変化 \(\Delta\X{x}\)［m］</b>後の位置から、前の位置を引く。戻れば負になる</button></li>
+    <li><button data-t="t"><b>かかった時間 \(\Delta t\)［s］</b>短いが、0ではない</button></li>
+    <li><button data-t="d"><b>微分</b>この手続き全体を、一つの記号で書いたもの</button></li>
+  </ul>
+</div>
+
+<p>位置を時間で<a data-m="derivative">微分</a>したものを<a data-w="velocity">速度</a>という。時間での微分は、文字の上に点を打って \(\V{\dot x}\) とも書く。球の場合は \(\V{v}=2bt\) である。</p>
+
+<p>速度には符号がある。\(\X{x}\) が増える向きに動けば正、減る向きに動けば負になる。向きを気にせず、大きさ \(|\V{v}|\) だけを言うときは「速さ」とよぶ。車のメーターが示すのは速さである。</p>
+
+<div class="box"><span class="kind">よくある疑問</span>
+<h3>結局、0で割っているのでは？</h3>
+<p>割り算をするときには「\(\Delta t\) は0ではない」と言い、割り終わったとたんに「0に近づける」と言う。都合がよすぎると感じるなら、その違和感はもっともである。ニュートンとライプニッツが17世紀にこの計算を始めた後、哲学者バークリーは同じ所を鋭く突き、消えていく量を「死んだ量の幽霊」とからかった。すっきりした答えが出たのは、19世紀のことである。</p>
+<p>その答えは、門の実験ですでに見たものだった。<strong>\(\Delta t\) を0にするのではない。0に近づけたとき、平均がどこへ向かうかだけを問う。</strong>球の場合、平均と \(2bt\) の差は \(b\,\Delta t\) である。差を0.01 m/sより小さくしたければ、\(\Delta t\) を0.025秒より短くすればよい。どれほど厳しい精度を求められても、同じように応えられる。しかも、差をいくらでも小さくできる値は、\(2bt\) のほかにない。一度も0で割らずに、値がただ一つに決まる。</p></div>
+
+<h3>グラフでは、傾きになる</h3>
+
+<p>横軸に時刻、縦軸に位置をとってグラフを描くと、平均の速さは、グラフの上の2点を結ぶ直線の傾きになる。2点を近づけると、直線は接線に近づく。だから、<strong>速度とは、位置のグラフの接線の傾きである</strong>。急な所では速く、水平な所では一瞬止まっていて、右下がりの所では戻っている。</p>
+
+<div class="box hist"><span class="kind">歴史</span>
+<h3>飛んでいる矢は、止まっている？</h3>
+<p>古代ギリシャのゼノンは、こう論じたという。飛んでいる矢も、どの一瞬をとっても、決まった一か所にある。一か所にあるものは、動いていない。ならば、止まっている瞬間をいくら集めても、矢は動かないはずだ。</p>
+<p>写真一枚からは、確かに動きはわからない。ここまでの話から言えば、速度は、その瞬間の位置だけで決まる量ではない。<strong>その前後のごく短い間に、位置がどう変わるか</strong>まで見て、初めて決まる。止まっている矢と飛んでいる矢は、その瞬間の位置が同じでも、すぐ前とすぐ後の位置が違う。</p></div>
+
+<fieldset class="quiz"><legend>確認　位置が \(\X{x}=3t^2\)（m、\(t\) は秒）で表されるとき、\(t=2\) 秒の速度はどれか。</legend>
+  <div class="opts">
+    <button>6 m/s<span class="fb">位置12 mを2秒で割った値で、最初の2秒間の平均である。いまの速度は、もっと大きい。</span></button>
+    <button data-ok>12 m/s<span class="fb">微分して \(\V{v}=6t\)。平均6 m/sの2倍になる。止まった状態から、一定の割合で速くなってきたからである。</span></button>
+    <button>0 m/s<span class="fb">一瞬の間に進む距離は0に近づくが、時間も同じように0に近づく。割った答えは、0にはならない。</span></button>
+  </div>
+</fieldset>
+
+<h2 id="s3" data-s="3 加速度"><span class="n">3</span>加速度</h2>
+
+<p>時速300 kmで走る新幹線の中でも、テーブルのコーヒーはこぼれない。それなのに、時速30 kmのバスが急に止まると、立っている人はよろける。体が感じているのは、速さではなく、<strong>速度の変わり方</strong>らしい。これを表す量も必要になる。</p>
+
+<p>作り方は、速度のときとまったく同じである。速度の変化を時間で割り、間隔を縮めて、落ち着く先を見る。</p>
+
+<div class="key" data-eq="acceleration-def"><b>加速度の定義</b>
+\[\A{a}=\lim_{\Delta t\to0}\frac{\Delta\V{v}}{\Delta t}=\dv{\V{v}}{t}=\A{\ddot x}\]
+<p>点が二つなら、時間で2回微分したことを表す</p></div>
+
+<p>これを<a data-w="acceleration">加速度</a>という。単位は、m/sを秒で割った m/s² になる。「1秒ごとに、速度が何 m/s 変わるか」と読めばよい。坂の球では \(\V{v}=2bt\) なので、\(\A{a}=2b=0.80\) m/s²。毎秒0.80 m/sずつ速くなっていく。</p>
+
+<div class="scroll"><table style="min-width:440px">
+  <thead><tr><th>動き</th><th>加速度のおよその大きさ</th></tr></thead>
+  <tbody>
+    <tr><td>発進する新幹線</td><td>0.7 m/s²</td></tr>
+    <tr><td>急ブレーキをかけた車</td><td>7 m/s²</td></tr>
+    <tr><td>空気の影響なしに落ちるもの</td><td>9.8 m/s²</td></tr>
+  </tbody></table></div>
+
+<h3>逆にたどる：速度から位置へ</h3>
+
+<p>車の運転では、逆の問いが切実になる。ブレーキを踏んだ。速度の変わり方はわかっている。では、止まるまでにどれだけ進んでしまうのか。加速度から速度を、速度から位置を求めなければならない。</p>
+
+<p>速度が一定なら、進む距離は「速度×時間」で、速度のグラフの下にできる長方形の面積になる。速度が変わるときは、時間を細かく区切る。区切りの中では速度はほとんど変わらないので、細い長方形を並べて足せばよい。区切りを縮めると、足した面積は、グラフの下の面積に落ち着く。これが<a data-m="integral">積分</a>である。</p>
+<div data-eq="position-integral">\[\X{x}(t)=\X{x_0}+\int_0^t\V{v}(t')\,\dd t'\]</div>
+<p>\(\X{x_0}\) は \(t=0\) での位置である。速度をすべて知っていても、<strong>どこから始めたか</strong>を別に教えてもらわないと、いまの位置は決まらない。</p>
+
+<figure class="sim wide" data-sim="drive">
+  <figcaption><b>速度のグラフを描いて、車を走らせる</b>速度のグラフの丸を上下に動かすと、2秒ごとの速度を決められる。「走らせる」を押すと、車がそのとおりに動き、位置のグラフが描かれる。塗られた面積が、出発点からの移動にあたる。</figcaption>
+  <ol class="try">
+    <li>8秒後に、ちょうど出発点へ戻るように、速度のグラフを作ろう。面積はどうなっているか。</li>
+    <li>速度が0になる瞬間、加速度（速度のグラフの傾き）も0だろうか。</li>
+    <li>速度が負のとき、加速度も負なら、車は速くなるか、遅くなるか。</li>
+  </ol>
+</figure>
+
+<p>出発点に戻るのは、横軸より上の面積と、下の面積が等しいときである。下の面積は、負の移動として引かれる。速度が0になっても、加速度は0とは限らない。グラフが横軸を横切る瞬間、車は一瞬止まるが、速度は変わり続けている。だから、すぐに逆へ動き出せる。</p>
+
+<div class="box warn"><span class="kind">よくある誤解</span>
+<h3>負の加速度は、「減速」とは限らない</h3>
+<p>後ろ向き（負の向き）に走る車が、さらに速く後ろへ走り出したとしよう。速度は −2 m/sから −4 m/sへ変わるので、加速度は負である。しかし、車は速くなっている。<strong>速くなるのは、加速度が速度と同じ向きのとき、遅くなるのは逆向きのときである。</strong>符号だけを見て「負だから減速」と決めてはいけない。</p></div>
+
+<h3>加速度が一定のとき</h3>
+
+<p>最もよく使う場合を、式にしておこう。最初の速度を \(\V{v_0}\) とする。</p>
+
+<div class="deriv" data-title="一定の加速度から、速度と位置を求める">
+  <ol>
+    <li>\[\V{v}&=\V{v_0}+\int_0^t\A{a}\,\dd t'\]<p>加速度を積分すると、速度の変化になる</p></li>
+    <li data-eq="const-velocity">\[&=\V{v_0}+\A{a}t\]<p>\(\A{a}\) は一定なので、時間をかけるだけでよい</p></li>
+  </ol>
+  <p>これをもう一度積分する。</p>
+  <ol>
+    <li>\[\X{x}&=\X{x_0}+\int_0^t(\V{v_0}+\A{a}t')\,\dd t'\]</li>
+    <li data-eq="const-position">\[&=\X{x_0}+\V{v_0}t+\frac12\A{a}t^2\]<p>坂の球は、\(\X{x_0}=0,\ \V{v_0}=0\) の場合で、\(b=\A{a}/2\) にあたる</p></li>
+  </ol>
+  <p>ブレーキの問いでは、時間を聞かれていない。二つの式から、\(t\) を消しておこう。</p>
+  <ol>
+    <li>\[\X{x}-\X{x_0}&=\frac12(2\V{v_0}+\A{a}t)\,t\]<p>\(t/2\) でくくる</p></li>
+    <li>\[&=\frac12(\V{v_0}+\V{v})\,t\]<p>\(\V{v_0}+\A{a}t=\V{v}\) を使う。最初と最後の平均に、時間をかけた形になった</p></li>
+    <li data-nonum>\[&=\frac{\V{v}^2-\V{v_0^2}}{2\A{a}}\]<p>\(t=(\V{v}-\V{v_0})/\A{a}\) を入れ、\((\V{v}+\V{v_0})(\V{v}-\V{v_0})\) をまとめる</p></li>
+  </ol>
+</div>
+
+<div class="key" data-eq="const-speed"><b>加速度が一定のとき、速さと距離の関係</b>
+\[\V{v}^2-\V{v_0^2}=2\A{a}(\X{x}-\X{x_0})\]</div>
+
+<p>時速60 km（16.7 m/s）の車が、7.0 m/s²で減速して止まるとする。\(\V{v}=0\)、\(\A{a}=-7.0\) m/s²を入れると、進む距離は \(16.7^2/(2\times7.0)\simeq20\) mになる。時速120 kmなら約80 mで、<strong>速さが2倍なら、止まるまでの距離は4倍</strong>になる。止まるのにかかる時間が2倍で、その間の平均の速さも2倍だからである。</p>
+
+<h2 id="s4" data-s="4 向きが変わる動き"><span class="n">4</span>向きが変わる動き</h2>
+
+<p>ここまでは、一本の線の上の動きだった。車の速さを時速40 kmに保ったまま、カーブを曲がるところを考えよう。メーターの針は動かない。それでも、乗っている人の体は横に振られる。速さが変わらないのに、何かが変わっている。</p>
+
+<h3>位置も速度も、矢印にする</h3>
+
+<p>平面の上の位置は、原点からの矢印、つまり<a data-m="vector">ベクトル</a>で表す。位置のベクトルを \(\X{\boldsymbol r}\) と書き、横と縦の成分を \((\X{x},\X{y})\) とする。速度と加速度の作り方は、これまでと変わらない。短い時間の変化を時間で割り、落ち着く先を見る。引き算も割り算も、成分ごとにすればよい。</p>
+<div class="key" data-eq="vector-kinematics"><b>平面での速度と加速度</b>
+\[\V{\boldsymbol v}=\dv{\X{\boldsymbol r}}{t}=(\V{\dot x},\ \V{\dot y}),\qquad\A{\boldsymbol a}=\dv{\V{\boldsymbol v}}{t}=(\A{\ddot x},\ \A{\ddot y})\]</div>
+
+<p>速度の矢印は、いつも道の接線の向きを向く。短い時間に動いた向きが、道に沿っているからである。長さは速さを表す。</p>
+
+<h3>曲がる車は、加速しているか</h3>
+
+<fieldset class="quiz guess"><legend>予想してみよう　一定の速さで、円い道を左へ曲がっている車がある。車の加速度の矢印は、どちらを向いているだろうか。</legend>
+  <div class="opts">
+    <button>加速度は0である<span class="fb">速さが変わらないのだから、という予想である。では、速度の矢印は変わっていないだろうか。</span></button>
+    <button>進む向き（前）<span class="fb">車は前へ進んでいるから、という予想である。前向きの加速度があれば、メーターの針はどうなるだろうか。</span></button>
+    <button>曲がる内側（左）<span class="fb">左へ曲がるのだから、速度の変化も左を向く、という予想である。</span></button>
+    <button>曲がる外側（右）<span class="fb">乗っていると体が外へ振られるから、という予想である。振られたのは体だろうか、それとも車のほうが動いたのだろうか。</span></button>
+  </div>
+</fieldset>
+
+<figure class="sim wide" data-sim="turn">
+  <figcaption><b>曲がる車の、速度の変化を調べる</b>左は、円い道を上から見た図。点Aと点Bでの速度を矢印で示す。右では、二つの速度の矢印を、根元をそろえて並べる。先端どうしを結ぶ矢印が、AからBまでの速度の変化である。</figcaption>
+  <ol class="try">
+    <li>点Bをつまんで、点Aに近づけよう。「速度の変化÷時間」の大きさと向きは、どこに落ち着くか。</li>
+    <li>点Bを近づけたまま、速さを2倍にすると、大きさは何倍になるか。</li>
+    <li>道の半径を2倍にすると、どうなるか。</li>
+  </ol>
+</figure>
+
+<p>速度の変化は、0ではなかった。矢印の長さが同じでも、<strong>向きが変われば、速度は変わっている</strong>。点Bを点Aに近づけると、変化の向きは、進む向きから90°の所、つまり円の中心に向かって落ち着く。速さが10 m/s、半径が50 mなら、大きさは2.0 m/s²に落ち着く。曲がる車は、内側へ加速しているのである。</p>
+
+<p>体が外へ振られるように感じるのは、体がまっすぐ進もうとしている間に、車のほうが内側へ曲がっていくからである。車に乗った人の立場から見た説明は、<a data-ch="cm-08"></a> で扱う。</p>
+
+<h3>速さを変える分と、向きを変える分</h3>
+
+<p>では、加速度がどちらを向けば、速さが変わるのだろうか。速さの2乗 \(\V{v}^2=\V{\boldsymbol v}\cdot\V{\boldsymbol v}\) の変わり方を調べれば、答えが出る。<a data-m="dot">内積の微分</a>から、</p>
+<div data-eq="speed-change">\[\dv{}{t}\V{v}^2=2\,\V{\boldsymbol v}\cdot\A{\boldsymbol a}\]</div>
+<p>となる。内積に効くのは、加速度のうち、速度に沿った分だけである。だから、加速度は二つの役に分けて読める。</p>
+<ul>
+  <li><strong>速度に沿った分</strong>は、速さを変える。同じ向きなら速くなり、逆向きなら遅くなる。</li>
+  <li><strong>速度に垂直な分</strong>は、向きだけを変える。速さは変えない。</li>
+</ul>
+<p>車で言えば、アクセルとブレーキは前者を、ハンドルは後者を作る。どれも加速度を作る装置である。</p>
+
+<h2 id="s5" data-s="5 円を描く動き"><span class="n">5</span>円を描く動き</h2>
+
+<p>前の図では、速さを2倍にすると加速度は4倍、半径を2倍にすると半分になった。この規則は、どこから来るのだろうか。一定の速さで円を回る動きなら、式で確かめられる。</p>
+
+<p>円の中心を原点とし、半径を \(r\) とする。1秒あたりに回る角度（ラジアン）を<a data-w="angvel">角速度</a>といい、\(\omega\) と書く。\(t=0\) に \(\X{x}\) 軸の上にいたとすると、時刻 \(t\) の角度は \(\omega t\) である。</p>
+
+<div class="deriv" data-title="一定の速さで円を回るものの、速度と加速度">
+  <ol>
+    <li>\[\X{\boldsymbol r}&=(r\cos\omega t,\ r\sin\omega t)\]</li>
+    <li data-eq="circle-velocity">\[\V{\boldsymbol v}&=(-r\omega\sin\omega t,\ r\omega\cos\omega t)\]<p>成分ごとに<a data-m="trigdiff">三角関数を微分</a>する</p></li>
+    <li>\[\A{\boldsymbol a}&=(-r\omega^2\cos\omega t,\ -r\omega^2\sin\omega t)\]<p>もう一度微分する。\(\omega\) がもう一つ前に出る</p></li>
+    <li>\[&=-\omega^2\,\X{\boldsymbol r}\]<p>\(-\omega^2\) でくくると、位置のベクトルが残る</p></li>
+  </ol>
+</div>
+
+<p>マイナスの符号は、加速度が位置と逆向き、つまり<strong>いつも中心を向く</strong>ことを示す。大きさは \(r\omega^2\) である。<a data-eq="circle-velocity"></a>から、速さは \(\V{v}=r\omega\) なので、\(\omega=\V{v}/r\) を入れて書き直せる。</p>
+
+<div class="key" data-eq="centripetal-accel"><b>一定の速さで円を回るときの加速度（中心向き）</b>
+\[\A{a}=r\omega^2=\frac{\V{v}^2}{r}\]</div>
+
+<p>これを<a data-w="centripetal">向心加速度</a>という。1周の時間 \(T\) は、\(2\pi\) ラジアン回る時間だから、次のようになる。</p>
+<div data-eq="circle-period">\[T=\frac{2\pi}{\omega}=\frac{2\pi r}{\V{v}}\]</div>
+
+<h3>なぜ、速さの2乗なのか</h3>
+
+<p>速さが2倍になると、二つのことが同時に起こる。</p>
+<ul>
+  <li>同じ時間に、2倍の角度だけ<strong>向きが変わる</strong>。</li>
+  <li>しかも、向きを変える<strong>矢印そのものが</strong>2倍長い。</li>
+</ul>
+<p>この二つがかけ合わさって、速度の変化は4倍になる。半径を2倍にすると、矢印の長さは同じだが、同じ時間に変わる角度が半分になる。</p>
+
+<p>高速道路の、半径300 mのカーブを時速100 km（27.8 m/s）で曲がると、加速度は \(27.8^2/300\simeq2.6\) m/s²になる。高度400 kmを回る国際宇宙ステーションでは、軌道の半径が \(6.78\times10^6\) m、1周が約93分なので、加速度は約8.7 m/s²である。地上で落ちるものの加速度9.8 m/s²の、9割近い。この近さは、偶然ではない。続きは <a data-ch="cm-07"></a> で明らかになる。</p>
+
+<fieldset class="quiz"><legend>確認　ひもの先に石をつけて、水平な円を描くように回している。ひもが切れた瞬間、石はどちらへ飛び出すか。上から見た向きで答えよう。</legend>
+  <div class="opts">
+    <button>円の外側へ、中心からまっすぐ遠ざかる向き<span class="fb">切れる直前の石の速度に、外向きの分はあっただろうか。<a data-eq="circle-velocity"></a>で確かめよう。</span></button>
+    <button data-ok>そのときの速度の向き、つまり円の接線の向き<span class="fb">速度は接線を向いている。内側へ曲げるものがなくなるので、その向きのまま進む。結果として、中心からは遠ざかっていく。</span></button>
+    <button>しばらく円に沿って曲がり続ける<span class="fb">曲がるには、内側への加速度がいる。ひもが切れると、それを生むものがなくなる。</span></button>
+  </div>
+</fieldset>
+
+<h2 id="s6" data-s="6 距離と方角で追う"><span class="n">6</span>距離と方角で追う</h2>
+
+<p>空港のレーダーは、飛行機の \(\X{x}\) や \(\X{y}\) を直接には測らない。電波が返ってくるまでの時間から<strong>距離</strong>を、アンテナの向きから<strong>方角</strong>を測る。地球から見る人工衛星も、太陽から見る惑星も、中心からの距離と方角で追うほうが自然である。では、その二つから、速度や加速度をどう求めればよいのだろうか。</p>
+
+<fieldset class="quiz guess"><legend>予想してみよう　飛行機が、一定の速さで、まっすぐ飛んでいる。レーダーから飛行機までの距離は、どう変わるだろうか。</legend>
+  <div class="opts">
+    <button>一定の割合で縮み、通り過ぎると、一定の割合で伸びる<span class="fb">飛行機の速さが一定なのだから、という予想である。最も近づいた瞬間に、縮む割合が急に伸びる割合へ切りかわることになる。</span></button>
+    <button>近づくにつれて縮み方がゆるみ、なめらかに伸び始める<span class="fb">最も近い所では、飛行機はレーダーから見て真横に動いている、という予想である。</span></button>
+    <button>近づくほど速く縮む<span class="fb">近くの飛行機ほど、速く動いて見えるから、という予想である。速く変わって見えるのは、距離だろうか、方角だろうか。</span></button>
+  </div>
+</fieldset>
+
+<figure class="sim wide" data-sim="radar">
+  <figcaption><b>まっすぐ飛ぶ飛行機を、レーダーから見る</b>飛行機は、高度6.0 kmを、いつも秒速240 mで右へ飛ぶ。速度の矢印を、レーダーから遠ざかる向きの分と、横向きの分に分けて示す。右は、距離の時間変化。</figcaption>
+  <ol class="try">
+    <li>飛行機をつまんで、左から右へ動かそう。速度の二つの分は、それぞれどこで大きく、どこで小さくなるか。</li>
+    <li>右のグラフの傾きは、どこで最も速く変わっているか。</li>
+  </ol>
+</figure>
+
+<p>遠くでは、飛行機はほとんどまっすぐレーダーへ近づいてくる。真上に来ると、近づく速さは0になり、速度のすべてが横向きになる。距離のグラフの傾きは、真上の近くで最も速く変わる。飛行機は少しも加速していないのに、<strong>距離の変わり方だけを見ると、加速しているように見える</strong>。だから、距離を2回微分しただけでは、本当の加速度にならない。何を補えばよいのかを調べよう。</p>
+
+<h3>一緒に向きを変える、二つの矢印</h3>
+
+<p>中心からの距離 \(\X{r}\) と、\(\X{x}\) 軸から反時計回りに測った角度 \(\X{\theta}\) で位置を表すやり方を、<a data-w="polarcoord">極座標</a>という。向きを表すために、長さ1の矢印を二つ用意する。中心から遠ざかる向きの \(\boldsymbol e_r\) と、それに垂直で、\(\X{\theta}\) が増える向きの \(\boldsymbol e_\theta\) である。</p>
+\[\boldsymbol e_r=(\cos\X{\theta},\ \sin\X{\theta}),\qquad\boldsymbol e_\theta=(-\sin\X{\theta},\ \cos\X{\theta})\]
+
+<p>位置は \(\X{\boldsymbol r}=\X{r}\,\boldsymbol e_r\) と、短く書ける。ただし、\(\X{x}\) 軸や \(\X{y}\) 軸の向きと違って、<strong>この二つの矢印は、ものが動くと一緒に向きを変える</strong>。だから、微分するときに、矢印の変化も数えなければならない。</p>
+
+<div class="deriv" data-title="二つの矢印は、どう変わるか">
+  <ol>
+    <li>\[\dv{\boldsymbol e_r}{t}&=(-\V{\dot\theta}\sin\X{\theta},\ \V{\dot\theta}\cos\X{\theta})\]<p>\(\X{\theta}\) も時間で変わるので、<a data-m="chain">合成関数の微分</a>で \(\V{\dot\theta}\) が前に出る</p></li>
+    <li data-eq="basis-r">\[&=\V{\dot\theta}\,\boldsymbol e_\theta\]<p>遠ざかる向きの矢印は、横へ倒れていく</p></li>
+  </ol>
+  <p>もう一つの矢印も、同じように微分する。</p>
+  <ol>
+    <li>\[\dv{\boldsymbol e_\theta}{t}&=(-\V{\dot\theta}\cos\X{\theta},\ -\V{\dot\theta}\sin\X{\theta})\]</li>
+    <li data-eq="basis-theta">\[&=-\V{\dot\theta}\,\boldsymbol e_r\]<p>横向きの矢印は、中心のほうへ倒れていく</p></li>
+  </ol>
+</div>
+
+<h3>速度と加速度</h3>
+
+<p>準備はできた。\(\X{\boldsymbol r}=\X{r}\,\boldsymbol e_r\) を、<a data-m="product">積の微分</a>の規則で2回微分する。</p>
+
+<div class="deriv" data-title="極座標での速度と加速度">
+  <ol>
+    <li>\[\V{\boldsymbol v}&=\V{\dot r}\,\boldsymbol e_r+\X{r}\,\dv{\boldsymbol e_r}{t}\]<p>距離の変化と、向きの変化</p></li>
+    <li data-eq="polar-velocity">\[&=\V{\dot r}\,\boldsymbol e_r+\X{r}\V{\dot\theta}\,\boldsymbol e_\theta\]<p><a data-eq="basis-r"></a>を入れる。図で見た「遠ざかる向きの分」と「横向きの分」である</p></li>
+  </ol>
+  <p>それぞれの項を、もう一度微分する。</p>
+  <ol>
+    <li>\[\dv{}{t}\left(\V{\dot r}\,\boldsymbol e_r\right)&=\A{\ddot r}\,\boldsymbol e_r+\V{\dot r}\V{\dot\theta}\,\boldsymbol e_\theta\]<p>積の微分をして、<a data-eq="basis-r"></a>を入れる</p></li>
+    <li>\[\dv{}{t}\left(\X{r}\V{\dot\theta}\,\boldsymbol e_\theta\right)&=\V{\dot r}\V{\dot\theta}\,\boldsymbol e_\theta+\X{r}\A{\ddot\theta}\,\boldsymbol e_\theta-\X{r}\V{\dot\theta}^2\,\boldsymbol e_r\]<p>三つの積の微分。最後の項は<a data-eq="basis-theta"></a>から出る</p></li>
+  </ol>
+  <p>二つを足して、向きごとにまとめると、加速度になる。\(\V{\dot r}\V{\dot\theta}\) が二つ出てくることに注意しよう。</p>
+</div>
+
+<div class="anat" data-eq="polar-acceleration"><b>極座標での加速度</b>
+  <div class="big">\(\A{\boldsymbol a}=\bigl(\T{r}{\A{\ddot r}}\T{c}{-\X{r}\V{\dot\theta}^2}\bigr)\boldsymbol e_r+\bigl(\T{t}{\X{r}\A{\ddot\theta}}+\T{k}{2\V{\dot r}\V{\dot\theta}}\bigr)\boldsymbol e_\theta\)</div>
+  <ul>
+    <li><button data-t="r"><b>\(\A{\ddot r}\)</b>距離の変わり方が、変わる分</button></li>
+    <li><button data-t="c"><b>\(-\X{r}\V{\dot\theta}^2\)</b>横向きの速度が、中心のほうへ向きを変える分。円運動の向心加速度と同じもの</button></li>
+    <li><button data-t="t"><b>\(\X{r}\A{\ddot\theta}\)</b>回る速さが変わる分</button></li>
+    <li><button data-t="k"><b>\(2\V{\dot r}\V{\dot\theta}\)</b>回りながら遠ざかる（近づく）ときに現れる分</button></li>
+  </ul>
+</div>
+
+<p>最後の項に2がつくのは、同じ大きさの効果が二つあるからである。一つは、遠ざかる向きの速度が、回転につれて横へ向きを変えること。もう一つは、中心から離れるほど、同じ角速度でも横向きに速く動かなければならないことである。</p>
+
+<h3>知っている動きで、確かめる</h3>
+
+<p>長い式を手に入れたら、答えのわかっている場合に当てはめてみる。一つ目は円運動である。\(\X{r}\) が一定で、\(\V{\dot\theta}=\omega\) も一定なら、残るのは \(-\X{r}\omega^2\) だけになる。<a data-eq="centripetal-accel"></a>と一致する。</p>
+
+<p>二つ目は、まっすぐ飛ぶ飛行機である。本当の加速度は0なので、\(\boldsymbol e_r\) の向きでは \(\A{\ddot r}=\X{r}\V{\dot\theta}^2\) になっているはずだ。距離だけの計算から、本当にそうなるだろうか。飛行機の速さを \(V\)、真上を通るときの距離を \(h\)、真上を通る時刻を \(t=0\) とする。</p>
+
+<div class="deriv" data-title="まっすぐ飛ぶ飛行機までの距離を、2回微分する">
+  <ol>
+    <li>\[\X{r}^2&=h^2+V^2t^2\]<p>三平方の定理</p></li>
+    <li>\[\X{r}\V{\dot r}&=V^2t\]<p>両辺を時間で微分して、2で割る</p></li>
+    <li data-eq="flight-second">\[\V{\dot r}^2+\X{r}\A{\ddot r}&=V^2\]<p>もう一度微分する</p></li>
+  </ol>
+  <p>一方、速さの2乗は、二つの分の2乗の和である。<a data-eq="polar-velocity"></a>から、</p>
+  <ol>
+    <li data-eq="flight-speed">\[\V{\dot r}^2+\X{r}^2\V{\dot\theta}^2&=V^2\]</li>
+  </ol>
+  <p>二つの式を見比べる。</p>
+  <ol>
+    <li>\[\X{r}\A{\ddot r}&=\X{r}^2\V{\dot\theta}^2\]<p><a data-eq="flight-second"></a>と<a data-eq="flight-speed"></a>の右辺は同じなので、左辺の残りも等しい</p></li>
+    <li>\[\A{\ddot r}&=\X{r}\V{\dot\theta}^2\]<p>\(\X{r}\) で割る</p></li>
+  </ol>
+</div>
+
+<p>確かに、二つの項がぴったり打ち消し合う。真上では \(\A{\ddot r}=V^2/h=240^2/6000=9.6\) m/s²にもなるが、これは飛行機の加速度ではない。<strong>距離と方角という見方が生み出した、見かけの変化</strong>である。\(-\X{r}\V{\dot\theta}^2\) は、それを取り除く役目をしている。</p>
+
+<h2 id="s7" data-s="7 単位と次元"><span class="n">7</span>単位と次元</h2>
+
+<p>1999年、アメリカの火星探査機が、火星に着いた直後に消息を絶った。原因は、エンジンの噴射の強さを表す数値だった。地上の一つのプログラムはヤード・ポンド法で数値を書き出し、それを受けとる側は、メートル法だと思って読んでいた。約4.5倍のずれが9か月の旅の間に積み重なり、探査機は予定よりはるかに低い所を通って、大気の中で失われたとみられている。</p>
+
+<p>数値は、<strong>何を1として測ったか</strong>がわからなければ、意味をもたない。物理の量は、いつも「数×単位」である。</p>
+
+<h3>時間と長さの1を、どう決めるか</h3>
+
+<p>この教科書は、国際単位系（SI）を使う。時間の1秒は、セシウム原子が出す決まった電波が、9 192 631 770回振動する時間である。長さの1 mは、光が真空中を1/299 792 458秒の間に進む距離と決められている。つまり、いまでは<strong>長さは、時間から決まる</strong>。レーダーが距離を時間で測るのも、同じ考えである。</p>
+
+<p>この章で出てきた量は、すべて長さと時間の組み合わせだった。どの単位を使うかは人の都合だが、「速度は、長さを時間で割ったもの」という骨組みは、単位を変えても変わらない。この骨組みを<a data-w="dimension">次元</a>という。長さを \(\mathsf L\)、時間を \(\mathsf T\) と書き、量に \([\ ]\) をつけて次元を表す。</p>
+
+<div class="scroll"><table style="min-width:440px">
+  <thead><tr><th>量</th><th>次元</th><th>SIの単位</th></tr></thead>
+  <tbody>
+    <tr><td>位置、距離</td><td>\(\mathsf L\)</td><td>m</td></tr>
+    <tr><td>速度</td><td>\(\mathsf{L\,T^{-1}}\)</td><td>m/s</td></tr>
+    <tr><td>加速度</td><td>\(\mathsf{L\,T^{-2}}\)</td><td>m/s²</td></tr>
+    <tr><td>角度（弧の長さ÷半径）</td><td>なし（ただの数）</td><td>rad</td></tr>
+    <tr><td>角速度</td><td>\(\mathsf{T^{-1}}\)</td><td>rad/s</td></tr>
+  </tbody></table></div>
+
+<h3>次元は、式の誤りを見つける</h3>
+
+<p>3 mと2秒は、足せない。足したり、引いたり、等号で結んだりできるのは、次元が同じ量だけである。これは、計算の途中でいつでも使える検査になる。円運動の加速度が \(\V{v}^2/r\) だったか、\(\V{v}/r\) だったかを忘れたとしよう。</p>
+<div data-eq="dimension-check">\[\left[\frac{\V{v}^2}{r}\right]=\frac{(\mathsf{L\,T^{-1}})^2}{\mathsf L}=\mathsf{L\,T^{-2}},\qquad\left[\frac{\V{v}}{r}\right]=\frac{\mathsf{L\,T^{-1}}}{\mathsf L}=\mathsf{T^{-1}}\]</div>
+<p>加速度の次元をもつのは、前のほうだけである。\(\cos\) や指数関数の中身が、ただの数になっているかも確かめるとよい。\(\cos\omega t\) は \(\mathsf{T^{-1}}\times\mathsf T\) で、合格である。</p>
+
+<p>ただし、この検査には限界もある。\(\frac12\A{a}t^2\) の \(\frac12\) を忘れても、次元は変わらない。<strong>次元が合わなければ必ず間違いだが、合っていても正しいとは限らない。</strong>それでも、この検査は思いのほか強い。方程式を解かずに答えの形を言い当てることさえできる。その話は <a data-ch="cm-11"></a> で扱う。</p>
+
+<fieldset class="quiz"><legend>確認　速さ \(\V{v}\) で走る車が、加速度の大きさ \(\A{a}\) で減速して止まるまでの距離として、次元からありえないものはどれか。</legend>
+  <div class="opts">
+    <button>\(\V{v}^2/2\A{a}\)<span class="fb">\(\mathsf{L^2T^{-2}}/\mathsf{L\,T^{-2}}=\mathsf L\) で、長さになる。<a data-eq="const-speed"></a>から出る、正しい答えである。</span></button>
+    <button>\(\V{v}^2/\A{a}\)<span class="fb">次元は長さになる。係数が違うので正しい答えではないが、次元の検査では見つけられない。</span></button>
+    <button data-ok>\(\V{v}/\A{a}\)<span class="fb">\(\mathsf{L\,T^{-1}}/\mathsf{L\,T^{-2}}=\mathsf T\) で、時間になる。これは、止まるまでの時間の式である。</span></button>
+  </div>
+</fieldset>
+
+<h2 id="s8" data-s="8 この先へ続く道"><span class="n">8</span>この先へ続く道</h2>
+
+<p>動きを言い表す言葉がそろった。しかし、まだ「どう動くか」しか語っていない。<strong>なぜ、そう動くのか</strong>には、一つも答えていない。</p>
+
+<ol class="ladder">
+  <li><div class="w">加速度の原因を探す<a data-ch="cm-02">力学 第2章</a></div><div><p>力が決めるのは、位置でも速度でもなく、加速度である。だから、微分を2回まで用意しておく必要があった。</p></div></li>
+  <li><div class="w">揺れを言い表す<a data-ch="cm-06">力学 第6章</a></div><div><p>加速度が、いつも位置と逆向きで、位置に比例する。円運動で見たこの関係を直線の上に移すと、振動になる。</p></div></li>
+  <li><div class="w">惑星を追う<a data-ch="cm-07">力学 第7章</a></div><div><p>太陽からの距離と方角で惑星を追う。極座標での加速度の二つの向きが、惑星の軌道と、軌道を進む速さの規則を、それぞれ教えてくれる。</p></div></li>
+  <li><div class="w">回る人の立場で見る<a data-ch="cm-08">力学 第8章</a></div><div><p>\(\X{r}\V{\dot\theta}^2\) と \(2\V{\dot r}\V{\dot\theta}\) は、回転する台の上に立つ人には「力」に見える。遠心力とコリオリ力である。</p></div></li>
+  <li><div class="w">時計を疑う<a data-ch="sr-02">特殊相対論 第2章</a></div><div><p>この章では、誰の時計でも同じ時刻を指すと、黙って決めていた。光の速さに近づくと、それが成り立たなくなる。</p></div></li>
+  <li><div class="w">曲がった世界を進む<a data-ch="gr-02">一般相対論入門 第2章</a></div><div><p>まっすぐな飛行も、極座標では \(\A{\ddot r}=\X{r}\V{\dot\theta}^2\) という姿になった。曲がった時空での「まっすぐ」も、同じ形の式で書かれる。</p></div></li>
+  <li><div class="w">一瞬の速度を手放す<a data-ch="qm-03">量子力学 第3章</a></div><div><p>原子の大きさまで行くと、位置と速度の両方を、いくらでも正確に決めることはできなくなる。間隔を縮めれば一つの値に落ち着く、という前提そのものが問い直される。</p></div></li>
+</ol>
+
+<h2 id="s9" data-s="9 まとめ"><span class="n">9</span>まとめ</h2>
+<div class="scroll"><table style="min-width:600px">
+  <thead><tr><th>何を表すか</th><th>式</th><th>本文</th><th>覚え方</th></tr></thead>
+  <tbody>
+    <tr><td>速度</td><td>\(v=\dfrac{\mathrm dx}{\mathrm dt}\)</td><td><a data-eq="velocity-def"></a></td><td>平均の速さが、間隔を縮めたときに落ち着く先。位置のグラフの傾き</td></tr>
+    <tr><td>加速度</td><td>\(a=\dfrac{\mathrm dv}{\mathrm dt}=\ddot x\)</td><td><a data-eq="acceleration-def"></a></td><td>1秒ごとに、速度がどれだけ変わるか</td></tr>
+    <tr><td>速度から位置へ</td><td>\(x=x_0+\int_0^tv\,\mathrm dt'\)</td><td><a data-eq="position-integral"></a></td><td>速度のグラフの面積。始めの位置は別にもらう</td></tr>
+    <tr><td>加速度が一定</td><td>\(v=v_0+at\)、\(\ x=x_0+v_0t+\frac12at^2\)</td><td><a data-eq="const-velocity"></a>、<a data-eq="const-position"></a></td><td>速度は時間に比例して変わり、距離には2乗の項がつく</td></tr>
+    <tr><td>時間を消した形</td><td>\(v^2-v_0^2=2a(x-x_0)\)</td><td><a data-eq="const-speed"></a></td><td>速さが2倍なら、止まる距離は4倍</td></tr>
+    <tr><td>平面での速度と加速度</td><td>\(\boldsymbol v=\dot{\boldsymbol r},\ \ \boldsymbol a=\ddot{\boldsymbol r}\)</td><td><a data-eq="vector-kinematics"></a></td><td>成分ごとに微分する</td></tr>
+    <tr><td>速さの変わり方</td><td>\(\dfrac{\mathrm d}{\mathrm dt}v^2=2\,\boldsymbol v\cdot\boldsymbol a\)</td><td><a data-eq="speed-change"></a></td><td>沿った分は速さを、垂直な分は向きを変える</td></tr>
+    <tr><td>円運動の加速度</td><td>\(a=r\omega^2=v^2/r\)</td><td><a data-eq="centripetal-accel"></a></td><td>いつも中心向き。速さが2倍なら4倍</td></tr>
+    <tr><td>円運動の1周の時間</td><td>\(T=2\pi/\omega=2\pi r/v\)</td><td><a data-eq="circle-period"></a></td><td>円周を、速さで割る</td></tr>
+    <tr><td>極座標での速度</td><td>\(\dot r\,\boldsymbol e_r+r\dot\theta\,\boldsymbol e_\theta\)</td><td><a data-eq="polar-velocity"></a></td><td>遠ざかる分と、横向きの分</td></tr>
+    <tr><td>極座標での加速度</td><td>\((\ddot r-r\dot\theta^2)\,\boldsymbol e_r+(r\ddot\theta+2\dot r\dot\theta)\,\boldsymbol e_\theta\)</td><td><a data-eq="polar-acceleration"></a></td><td>矢印の向きが変わる分も数える</td></tr>
+    <tr><td>次元の検査</td><td>\([v]=\mathsf{L\,T^{-1}},\ [a]=\mathsf{L\,T^{-2}}\)</td><td><a data-eq="dimension-check"></a></td><td>合わなければ、必ず間違い。合っても、正しいとは限らない</td></tr>
+  </tbody></table></div>
+
+<h3 id="conv">記号の約束</h3>
+<p>同じ動きでも、本によって文字の決め方や符号が違う。ほかの本やAIの説明と式が食い違ったら、まずこの表を見よう。</p>
+<div class="scroll"><table class="conv" style="min-width:600px">
+  <thead><tr><th>記号</th><th>この章での意味</th><th>ほかの本では</th></tr></thead>
+  <tbody>
+    <tr><td>\(\V{v}\)</td><td>第3節までは速度（直線の上の動きで、符号が向きを表す）。第4節からは速さで、いつも0以上</td><td>速さを \(|\boldsymbol v|\)、直線の上の速度を \(v_x\) と書き分ける本もある</td></tr>
+    <tr><td>\(\V{\boldsymbol v},\ \X{\boldsymbol r}\)</td><td>太字は、向きをもつ量（ベクトル）</td><td>矢印をつけて \(\vec v,\ \vec r\) とも書く</td></tr>
+    <tr><td>\(\V{\dot x},\ \A{\ddot x}\)</td><td>点は<strong>時間</strong>での微分。一つで1回、二つで2回</td><td>\(x',\ x''\) とも書く。ダッシュは、場所での微分に使われることが多い</td></tr>
+    <tr><td>\(t'\)</td><td>積分の中で動かす時刻。微分の印ではない</td><td>\(s\) や \(\tau\) とも書く。省いて \(\int_0^tv\,\mathrm dt\) と書く本もある</td></tr>
+    <tr><td>\(\X{x_0},\ \V{v_0}\)</td><td>\(t=0\) での位置と速度</td><td>\(x(0),\ v(0)\) や \(x_i,\ v_i\) とも書く</td></tr>
+    <tr><td>\(b\)</td><td>坂を転がる球の \(\X{x}=bt^2\) の係数。加速度の<strong>半分</strong></td><td>この章だけの記号。<a data-ch="cm-03">いろいろな力と運動</a>の \(b\) は、抵抗力の係数で別のもの</td></tr>
+    <tr><td>\(\A{a}\)</td><td>第3節では符号つきの加速度。第5節の円運動では、中心向きの加速度の<strong>大きさ</strong></td><td>外向きを正とする本では、円運動の加速度は \(-v^2/r\) になる</td></tr>
+    <tr><td>\(\X{r}\)</td><td>中心からの距離。第5節の円運動では、一定の半径</td><td>平面の極座標では \(\rho\) と書く本もある</td></tr>
+    <tr><td>\(\X{\theta}\)</td><td>\(\X{x}\) 軸から反時計回りに測った角度（ラジアン）</td><td>\(\varphi\) とも書く。立体の極座標では、\(\theta\) を<strong>縦の軸からの角度</strong>に使う</td></tr>
+    <tr><td>\(\boldsymbol e_r,\ \boldsymbol e_\theta\)</td><td>長さ1の矢印。ものの位置によって向きが変わる</td><td>\(\hat{\boldsymbol r},\ \hat{\boldsymbol\theta}\) とも書く</td></tr>
+    <tr><td>\(\omega\)</td><td>角速度。1秒あたりに回る角度（ラジアン）</td><td>1分間の回転数（rpm）で書くこともある。\(\omega=2\pi\times\text{回転数}/60\)</td></tr>
+  </tbody></table></div>
+
+<h2 id="discuss" data-s="AIと議論する">AIと議論して、理解を確かめる</h2>
+<p>わかったつもりかどうかは、自分の言葉で説明してみるとわかる。ふだん使っているAIに、議論の相手になってもらおう。下のボタンを押すと、選んだ節の本文、記号の約束、進め方の指示をまとめた文章がコピーされる。このページから外へは、何も送られない。</p>
+<section class="ai" data-ai="discuss">
+  <ul>
+    <li data-sec="s1">時間が進まなければ、距離も進まない。それなのに、「いまの速さ」に決まった値があると言えるのはなぜか。</li>
+    <li data-sec="s2">速度を計算するとき、\(\Delta t\) で割ってから \(\Delta t\) を0に近づける。これは「0で割る」のと、どこが違うのか。</li>
+    <li data-sec="s3">「加速度が負なら減速している」という説明は、どんなときに成り立たないか。</li>
+    <li data-sec="s4">メーターの針が動かないまま曲がる車を、なぜ「加速している」と言うのか。</li>
+    <li data-sec="s5">速さを2倍にして同じカーブを曲がると、加速度が2倍ではなく4倍になるのはなぜか。</li>
+    <li data-sec="s6">まっすぐ一定の速さで飛ぶ飛行機なのに、レーダーからの距離を2回微分すると0にならないのはなぜか。</li>
+    <li data-sec="s7">次元の合っている式は、正しいと言ってよいか。</li>
+    <li>この章でいちばん大切だと思う考えを一つ選び、なぜ大切なのかを説明しよう。</li>
+  </ul>
+</section>
+<p class="skip">AIの説明が、いつも正しいとは限らない。式や数値が教科書と食い違ったら、<a href="#conv">記号の約束</a>の違いなのか、どちらかの誤りなのかを、自分で確かめよう。AIを使わない場合も、上の問いに紙の上で答えてみるだけで、あやしい所が見つかる。</p>
+
+<nav class="next" aria-label="次に進む">
+  <a href="../problems/cm-01.html"><b>問題を解く</b>「運動の記述」11題。数学の準備運動つき</a>
+  <a href="../outline.html#ca-01"><b>数学を固める</b>極限と微分（準備中）</a>
+  <a href="../outline.html#cm-02"><b>次の章</b>運動の法則（準備中）</a>
+</nav>
+
+</main>
+</div>
+<script src="../assets/vendor/katex/katex.min.js"></script>
+<script src="../assets/js/tb.js"></script>
+<script src="../data/catalog.js"></script>
+<script src="../data/math-cards.js"></script>
+<script src="../data/terms.js"></script>
+<script src="../data/prompts.js"></script>
+<script src="../assets/js/ai.js"></script>
+<script src="../assets/js/sims.js"></script>
+</body>
+</html>

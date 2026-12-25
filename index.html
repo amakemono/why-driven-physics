@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>物理と数学</title>
+<link rel="stylesheet" href="assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="assets/css/book.css">
+<style>
+.cover{background:var(--c-physics);color:#fff;overflow:hidden}
+.cover .in{max-width:1240px;margin:0 auto;padding:clamp(30px,5vw,64px) max(16px,2.5vw) 0}
+.cover h1{font-size:clamp(38px,6.2vw,68px);line-height:1.15;margin:0 0 14px}
+.cover p{max-width:38em;margin:0 0 20px;font-size:16.5px;color:#ffffffe8}
+.cover canvas{display:block;width:100%;height:clamp(210px,30vw,340px)}
+.cta{display:flex;flex-wrap:wrap;gap:10px}
+.cta a{display:inline-block;padding:11px 22px;border-radius:7px;text-decoration:none;font-weight:700;background:#fff;color:var(--c-physics)}
+.cta a.alt{background:none;color:#fff;border:1px solid #ffffff90}
+.wrap{max-width:1240px;margin:0 auto;padding:clamp(34px,5vw,64px) max(16px,2.5vw) 0}
+.wrap h2{font-size:clamp(24px,3vw,32px);margin:0 0 .7em}
+.vols{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+.vols a{display:block;color:#fff;text-decoration:none;border-radius:8px;padding:22px 22px 18px;line-height:1.75;font-size:14.5px}
+.vols a:hover b{text-decoration:underline;text-underline-offset:.2em;text-decoration-thickness:2px}
+.vols b{display:block;font-family:var(--mincho);font-size:25px;line-height:1.4}
+.vols em{display:block;font-style:normal;font-size:15px;margin-bottom:10px;color:#ffffffd6}
+.tries{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:0 44px;margin:0;padding:0;list-style:none}
+.tries li{border-top:1px solid var(--rule);padding:14px 0 16px;line-height:1.8;font-size:15px}
+.tries b{display:block;font-family:var(--mincho);font-size:18px}
+#resume a{font-weight:700}
+@media(max-width:480px){.tries{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body data-vol="home">
+<div class="cover">
+  <div class="in">
+    <h1>物理と数学</h1>
+    <p>力学から場の量子論、素粒子まで。物理の教科書、数学の教科書、問題集、解説集の四冊を一つにつなぎ、読みながら式に触れ、図を動かし、つまずいた数学へその場で戻れるようにした学習書です。</p>
+    <div class="cta"><a href="physics/cm-06.html">サンプル章「振動」を読む</a><a class="alt" href="physics/cm-01.html">第1章「運動の記述」を読む</a><a class="alt" href="physics/cm-03.html">「いろいろな力と運動」を読む</a><a class="alt" href="outline.html">全体構成を見る</a></div>
+  </div>
+  <canvas data-sim="heroChain" role="img" aria-label="一つのおもりが、ばねでつながって波になり、右へ行くほど細かくなって連続な場になる図"></canvas>
+</div>
+<div class="wrap" id="resume" hidden><p>続きから読む：<a></a></p></div>
+<div class="wrap">
+  <h2>四冊のサンプル</h2>
+  <div class="vols">
+    <a href="physics/cm-06.html" style="background:var(--c-physics)"><b>物理編</b><em>力学 第6章「振動」</em>現象と問いから始め、式の意味、歴史、よくある誤解までを扱う。動かせる図が8つ。</a>
+    <a href="math/de-03.html" style="background:var(--c-math)"><b>数学編</b><em>常微分方程式 第3章「定数係数の2階線形微分方程式」</em>物理編で使う数学を、定理と証明の形できちんと説明する。動かせる図が2つ。</a>
+    <a href="problems/cm-06.html" style="background:var(--c-problems)"><b>問題集</b><em>「振動」12題</em>段階ヒントと答え合わせつき。できばえを記録し、弱点だけを解き直せる。</a>
+    <a href="solutions/cm-06.html" style="background:var(--c-solutions)"><b>解説集</b><em>「振動」12題の解説</em>着眼点、計算、答えの確かめ方、物理的な意味の順に、答えの先まで説明する。</a>
+  </div>
+</div>
+<div class="wrap">
+  <h2>試してほしいこと</h2>
+  <ol class="tries">
+    <li><b>一瞬の速さを測る</b><a href="physics/cm-01.html#s1">「運動の記述」の第1節</a>では、坂を転がる球を二つの門で測ります。門を近づけていくと、平均の速さがどこへ向かうかを試してください。<a href="problems/cm-01.html">問題11題</a>と<a href="solutions/cm-01.html">解説</a>もあります。</li>
+    <li><b>何も知らない状態から読む</b><a href="physics/cm-06.html#s1">「振動」の第1節</a>は、海で時刻を知るという問いから始まります。ばねを引いて放し、1往復の時間を測ってみてください。</li>
+    <li><b>見えない力を測る</b><a href="physics/cm-06.html#s2">第2節の図</a>で、ばねにおもりをつるします。つり合いを使って、目に見えない力の大きさを読みとります。</li>
+    <li><b>雨粒の速さの謎を解く</b><a href="physics/cm-03.html#s1">「いろいろな力と運動」の第1節</a>では、紙カップを落とし、写真の間隔から速さを測ります。4枚重ねると何倍の速さになるか、予想してから試してください。<a href="problems/cm-03.html">問題11題</a>と<a href="solutions/cm-03.html">解説</a>もあります。</li>
+    <li><b>名前の理由を知る</b>「語」の印がついた語を押すと、その言葉がなぜ大切で、どの分野につながるのかが開きます。まとめて読むなら<a href="glossary.html">用語集</a>へどうぞ。</li>
+    <li><b>数学へ寄り道する</b><a href="physics/cm-06.html#s3">物理編の第3節</a>で「数」の印がついた語を押すと、読んでいる行の横に数学の要点が開きます。式の番号を押すと、離れた所の式もその場で見られます。</li>
+    <li><b>式を分解する</b><a href="physics/cm-06.html#s2">運動方程式</a>の各部分に触れると、その部分の意味と単位が光ります。</li>
+    <li><b>近似が破れる瞬間を見る</b><a href="physics/cm-06.html#s7">谷底の図</a>で振幅を大きくすると、教科書の公式がどこから使えなくなるかがわかります。</li>
+    <li><b>根をつまんで動かす</b><a href="math/de-03.html#s5">数学編の図</a>で、2次方程式の根の位置と、解の波形が連動します。</li>
+    <li><b>導出を自力で追う</b>式変形の右上にある「隠して、自力で追う」を押すと、次にすることだけが示され、答えの行は隠れます。自分で計算してから、一行ずつ確かめられます。</li>
+    <li><b>問題を解いて記録する</b><a href="problems/cm-06.html">問題集</a>で答えを入れて判定し、○△×をつけると、次回は弱点だけに絞れます。記録はこのブラウザの中だけに残ります。</li>
+  </ol>
+</div>
+<div class="wrap">
+  <h2>全体の規模</h2>
+  <p id="sum"></p>
+  <p><a href="outline.html">部どうしのつながりと、全章の「問い」を見る</a></p>
+</div>
+<script src="assets/vendor/katex/katex.min.js"></script>
+<script src="assets/js/tb.js"></script>
+<script src="data/catalog.js"></script>
+<script src="data/math-cards.js"></script>
+<script src="data/terms.js"></script>
+<script src="assets/js/sims.js"></script>
+<script>
+{
+  const n = (v) => TB.parts.filter((p) => p.vol === v), c = (v) => n(v).reduce((s, p) => s + p.ch.length, 0);
+  document.getElementById('sum').textContent = `物理編は${n('physics').length}部${c('physics')}章、数学編は${n('math').length}部${c('math')}章の計画です。問題集と解説集は各章に対応し、1章あたり8〜12題を目安にしています。いま読めるのは、四冊すべてで仕上げた「振動」と、物理編・問題集・解説集がそろった「運動の記述」「いろいろな力と運動」です。`;
+  const last = TB.store.get('last');
+  if (last && /^(physics|math)\/[a-z]{2}-\d\d\.html#[\w-]+$/.test(last.u)) { const r = document.getElementById('resume'), a = r.querySelector('a'); r.hidden = false; a.href = last.u; a.textContent = `${last.t} ・ ${last.s}`; }
+}
+</script>
+</body>
+</html>

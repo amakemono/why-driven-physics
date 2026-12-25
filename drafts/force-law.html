@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>下書き：力の法則は、どこまで自由に選べるか</title>
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+</head>
+<!-- 下書き（2026-12-25）。力学の部の最後（第12章の想定）に置く「見方を変える章」の試し書き。
+     台帳には足していない。ほかのページからリンクしていない。点検の道具（tools/check.cjs）の対象外。
+     章にするときに足すもの：台帳の行、問題と解説、議論の部品（ai.js。いまは問いだけを並べた）、tools/verify の検算。
+     章にするときに移すもの：下の script にある図の部品 worlds・cone・chase を、assets/js/sims.js へ。
+     用語集に足したい言葉：対称性、等方性、一様性、ガリレイの相対性原理、保存則。
+     数学カードに足したいもの：勾配と、少しずらしたときの変化（va-01、ca-04）。 -->
+<body data-vol="physics">
+<div class="hero flat"><div class="in"><div>
+  <p class="where">下書き（力学の最後の章）</p>
+  <h1>力の法則は、どこまで自由に選べるか</h1>
+  <p class="ask">実験をしないで、力の法則をどこまで言い当てられるだろうか</p>
+  <p class="lead">ここまでの章では、重力やばねの力を実験から受け取り、運動を求めてきた。この章では、向きを逆にする。力をまだ何も知らないつもりになり、「法則は、どこでも、いつでも同じ」といった少数の約束だけから、ありえない力を消していく。学んできた法則が、別の姿で見えてくる。</p>
+</div></div></div>
+<div class="page">
+<nav class="toc"></nav>
+<main class="text">
+
+<p class="skip">この章は、力学をひととおり学んだ人のための章である。後の部を読むのに必要ではないので、難しければ飛ばし、いつか戻ってくればよい。</p>
+
+<section class="goals">
+  <div><h2>この章でできるようになること</h2>
+    <ul>
+      <li>「法則がどこでも同じ」とはどういうことかを、動きをずらす操作で説明できる</li>
+      <li>粒子が一つだけの世界で、加速度が0になることを導ける</li>
+      <li>静止した二つの粒子の間の力が、二つを結ぶ線に沿うことを説明できる</li>
+      <li>運動量、角運動量、エネルギーの保存を、同じ一つの議論から導ける</li>
+      <li>ものの配置を見て、どの量が保存するかを見分けられる</li>
+      <li>原理から決まることと、実験でしか決まらないことを区別できる</li>
+    </ul></div>
+  <div><h2>先に知っておくこと</h2>
+    <ul>
+      <li>物理：<a data-ch="cm-02">運動の法則</a>、<a data-ch="cm-04">仕事とエネルギー</a>、<a data-ch="cm-05">運動量と角運動量</a></li>
+      <li>数学：<a data-ch="la-01">内積と外積</a>、<a data-ch="va-01">勾配</a></li>
+    </ul></div>
+</section>
+
+<h2 id="s1" data-s="1 見えない星を、言い当てる"><span class="n">1</span>見えない星を、言い当てる</h2>
+
+<p>冬の夜空でいちばん明るい星、シリウスは、まっすぐ進んでいない。長い年月をかけて位置を測ると、およそ50年の周期で、わずかにふらついている。1844年、天文学者ベッセルはこれを見て、<strong>シリウスのそばに、見えない星がある</strong>と述べた。18年後、新しい望遠鏡を試していたクラークが、シリウスの光に埋もれていた暗い星を、本当に見つけた。</p>
+
+<p>いま、遠くの星のまわりの惑星を探すときにも、同じ考えが使われている。惑星は見えなくても、星がふらつけば、そこに何かがある。</p>
+
+<p>考えてみると、大胆な話である。シリウスまで行って、力を測った人はいない。私たちが法則を確かめたのは、地球と、そのまわりだけである。それなのに、なぜ「何かが引いている」と言い切れるのか。<strong>一つだけの星が、自分でふらつく</strong>ことは、ないのだろうか。</p>
+
+<fieldset class="quiz guess"><legend>予想してみよう　ほかに何もない宇宙に、粒子が一つだけある。力の法則は、まだ何も知らない。この粒子の動きについて、実験をしないで言えることはあるだろうか。</legend>
+  <div class="opts">
+    <button>何も言えない<span class="fb">自然がどんな法則を選ぶかは自由だ、という予想である。では、「急に右へ曲がる」という法則があったとしよう。右とは、何に対しての右だろうか。</span></button>
+    <button>止まっている、とだけ言える<span class="fb">動く理由がない、という予想である。では、その粒子を、横を通りすぎる人が見たら、止まって見えるだろうか。</span></button>
+    <button>まっすぐ、同じ速さで動く、と言える<span class="fb">慣性の法則を思い出した人もいるだろう。だが、いまは法則を何も知らないことにしている。どんな理由があれば、そう言えるのだろうか。</span></button>
+  </div>
+</fieldset>
+
+<p>手がかりは、「法則は、地球でもシリウスでも同じはずだ」という、ふだん口にもしない約束にある。この約束を正面から使うと、どれだけのことが言えるのか。順に調べよう。</p>
+
+<ul class="asks">
+  <li><b>「法則がどこでも同じ」とは、何をすれば確かめられるのか</b><a href="#s2">第2節</a></li>
+  <li><b>一つだけの星は、ふらつけるのか</b><a href="#s3">第3節</a></li>
+  <li><b>重力も電気の力も、二つを結ぶ線に沿うのは偶然なのか</b><a href="#s4">第4節</a></li>
+  <li><b>三つの保存則は、なぜ三つなのか</b><a href="#s5">第5節</a></li>
+  <li><b>原理だけでは、何が決まらないのか</b><a href="#s6">第6節</a></li>
+</ul>
+
+<h2 id="s2" data-s="2 約束を、確かめられる形にする"><span class="n">2</span>約束を、確かめられる形にする</h2>
+
+<p>「法則はどこでも同じ」と言うだけでは、計算に使えない。何をして、何が変わらなければ「同じ」なのか。ここを決めないと、先へ進めないのである。</p>
+
+<p>まず、運動の法則がどんな形をしているかを思い出そう。力学では、いまの位置と速度がわかれば、加速度が決まり、先の動きが決まった。これを最初の約束とする。</p>
+
+<p>次に、ある動きを、<strong>まるごと別の場所へずらす</strong>ことを考える。ずらした所から、同じように投げる。法則がどこでも同じなら、跡は、もとの跡をそのままずらしたものになるはずである。回しても、時刻を遅らせても、考え方は変わらない。</p>
+
+<ol>
+  <li><strong>位置と速度で決まる</strong>　いまの位置と速度から、加速度が決まる。</li>
+  <li><strong>いつでも同じ</strong>　同じことを明日やり直しても、同じ動きになる。</li>
+  <li><strong>どこでも同じ</strong>　まるごとずらしても、ずれた所で同じ動きになる。</li>
+  <li><strong>どの向きでも同じ</strong>　まるごと回しても、回った向きで同じ動きになる。</li>
+  <li><strong>動く人から見ても同じ</strong>　一定の速度で動く人が見ても、同じ法則が成り立つ。</li>
+</ol>
+
+<p>このように、ある操作をしても法則が変わらないことを、<strong>対称性</strong>という。最後の約束は、なめらかに進む船の中の経験から来ている。窓のない船室では、落としたものは足もとに落ち、水はまっすぐしたたる。船が進んでいるかどうかは、船室の中の実験ではわからない。1632年の本でガリレオが説いた話である。</p>
+
+<p>約束は、当たり前に見える。ところが、いままでに学んだ力を入れてみると、破っているものがいくつもある。下の四つの世界で試そう。</p>
+
+<figure class="sim wide" data-sim="worlds">
+  <figcaption><b>まるごと動かして、法則が同じかを調べる</b>矢印は投げる速度で、先をつまむと変えられる。操作を選ぶと、輪は「もとの跡を、そのまま動かしたもの」、点は「動かした所から、同じ世界で投げ直した跡」を表す。点がすべて輪に重なれば、その約束は守られている。</figcaption>
+  <ol class="try">
+    <li>四つの世界で、三つの操作をすべて試し、下の表を埋めよう。</li>
+    <li>約束を一つも破らない世界は、どれか。</li>
+    <li>約束を破る世界には、粒子のほかに、何があるだろうか。</li>
+  </ol>
+</figure>
+
+<p>約束をすべて守ったのは、何もない宇宙だけである。地面の近くでは、「下」という特別な向きがある。空気の中では、空気に対して止まっている人だけが、特別である。杭につないだばねでは、杭の場所が特別になる。</p>
+
+<p>では、約束は間違いなのだろうか。よく見ると、破った世界には、どれも<strong>粒子のほかに何かがある</strong>。地球、空気、杭である。私たちは粒子だけを動かし、地球や杭を置き去りにした。地球ごと回せば、落ちる向きも一緒に回る。だから約束は、<strong>力を及ぼすものをすべて数に入れた世界</strong>について結ぶ。破れて見えるときは、何かを数え落としているのである。</p>
+
+<h2 id="s3" data-s="3 粒子が一つだけの世界"><span class="n">3</span>粒子が一つだけの世界</h2>
+
+<p>約束がそろったので、力を何も知らないまま計算を始めよう。最も簡単な、粒子が一つだけの世界から調べる。残る法則は、いくつあるだろうか。</p>
+
+<div class="deriv" data-title="約束を一つずつ使い、加速度の式を削る">
+  <p>約束1から、加速度は、位置と速度と時刻の、何かの関数である。どんな関数かは、まだわからないので \(\boldsymbol f\) とおく。</p>
+  <ol>
+    <li>\[\A{\boldsymbol a}&=\boldsymbol f(\X{\boldsymbol r},\V{\boldsymbol v},t)\]</li>
+    <li>\[&=\boldsymbol f(\X{\boldsymbol r},\V{\boldsymbol v})\]<p>いつでも同じ：時刻を変えても加速度は変わらないので、\(t\) は入れない</p></li>
+    <li>\[&=\boldsymbol f(\V{\boldsymbol v})\]<p>どこでも同じ：場所を変えても加速度は変わらないので、\(\X{\boldsymbol r}\) も入れない</p></li>
+    <li>\[&=\boldsymbol a_0\]<p>動く人から見ても同じ：見る人しだいで \(\V{\boldsymbol v}\) は何にでもなるのに、加速度は変わらない。\(\V{\boldsymbol v}\) も入れず、一定のベクトルだけが残る</p></li>
+    <li data-nonum>\[&=\boldsymbol 0\]<p>どの向きでも同じ：どう回しても変わらない矢印は、長さ0のものしかない</p></li>
+  </ol>
+</div>
+
+<div class="key" data-eq="lone-motion"><b>ほかに何もない世界の、一つの粒子</b>
+\[\A{\boldsymbol a}=\boldsymbol 0\]
+<p>速度は変わらない。止まっていれば止まり続け、動いていれば、まっすぐ同じ速さで進む。</p></div>
+
+<p>出てきたのは、慣性の法則である。ニュートンが最初の法則として置いたものが、約束から導かれた。</p>
+
+<p>シリウスの謎にも、答えが出る。<strong>一つだけの星は、ふらつけない。</strong>ふらついているなら、一つだけではない。ベッセルは、シリウスまで行かなくてもよかったのである。使ったのは、法則はそこでも同じだという約束だった。</p>
+
+<h3>どの約束が、何を消したのか</h3>
+
+<p>何も測らずに法則が出てきたのなら、手品のようである。だが、種はある。約束そのものが、長い経験から選ばれたものなのだ。約束を外してみると、それぞれの働きがわかる。</p>
+<ul>
+  <li><strong>「どの向きでも」を外す</strong>と、一定の加速度 \(\boldsymbol a_0\) が生き残る。地面の近くの重力が、この形をしている。</li>
+  <li><strong>「動く人から見ても」を外す</strong>と、\(\boldsymbol f(\V{\boldsymbol v})\) が生き残る。どの向きも同じなら、この力は速度に沿うしかない。空気の抵抗が、この形をしている。</li>
+</ul>
+<p>先ほどの図で約束を破っていた世界が、ちょうど現れた。</p>
+
+<aside class="mnote"><b>「どこでも」だけを外すと？</b><p>何も増えない。「いつでも」と「動く人から見ても」があれば、「どこでも」は自動で成り立つからである。動く人から見た位置は、時刻とともにずれていく。いつ見ても法則が同じなら、位置をずらしても同じことになる。杭につないだばねが、二つの約束を同時に破っていたのは、このためである。</p></aside>
+
+<h2 id="s4" data-s="4 粒子が二つの世界"><span class="n">4</span>粒子が二つの世界</h2>
+
+<p>粒子が一つでは、力は生まれなかった。二つなら、互いに力を及ぼせる。そのとき、約束はどこまで力の形を決めるだろうか。重力も、電気の力も、二つを結ぶ線に沿ってはたらく。その理由が、ここにあるかもしれない。</p>
+
+<div class="deriv" data-title="粒子1の加速度は、何で決まるか">
+  <p>粒子1の加速度は、二つの粒子の位置と速度で決まる。「いつでも同じ」なので、時刻は初めから入れない。</p>
+  <ol>
+    <li>\[\A{\boldsymbol a_1}&=\boldsymbol f(\X{\boldsymbol r_1},\X{\boldsymbol r_2},\V{\boldsymbol v_1},\V{\boldsymbol v_2})\]</li>
+    <li>\[&=\boldsymbol f(\X{\boldsymbol r_1}-\X{\boldsymbol r_2},\boldsymbol 0,\V{\boldsymbol v_1},\V{\boldsymbol v_2})\]<p>どこでも同じ：全体をずらし、粒子2を原点に置く</p></li>
+    <li data-eq="pair-relative">\[&=\boldsymbol f(\X{\boldsymbol r_1}-\X{\boldsymbol r_2},\boldsymbol 0,\V{\boldsymbol v_1}-\V{\boldsymbol v_2},\boldsymbol 0)\]<p>動く人から見ても同じ：粒子2と一緒に動く人から見る</p></li>
+  </ol>
+</div>
+
+<p>残ったのは、<strong>相手から見た位置と、相手から見た速度</strong>だけである。宇宙のどこにいるか、全体がどんな速さで動いているかは、力に影響しない。</p>
+
+<p>まだ使っていないのは、「どの向きでも同じ」である。互いに止まっている二つの粒子で考えよう。粒子1の加速度は、どちらを向くことができるだろうか。</p>
+
+<figure class="sim wide" data-sim="cone">
+  <figcaption><b>斜めの加速度は、許されるか</b>止まっている二つの粒子を、結ぶ線のまわりに、まるごと回す。青緑の矢印は、粒子1の加速度の候補である。</figcaption>
+  <ol class="try">
+    <li>「まるごと回す」を押そう。粒子の配置と矢印のうち、回す前と変わったのはどれか。</li>
+    <li>回しても矢印が変わらないようにするには、傾きをいくらにすればよいか。</li>
+  </ol>
+</figure>
+
+<p>結ぶ線のまわりに回しても、二つの粒子の配置は、何一つ変わらない。配置が同じなら、加速度も同じでなければならない。ところが、斜めの矢印は、回すと別の向きになってしまう。変わらずにいられるのは、<strong>結ぶ線に沿った矢印だけ</strong>である。長さは、残る唯一の量である距離だけで決まる。</p>
+
+<div class="key" data-eq="pair-accel"><b>互いに止まっている、二つの粒子</b>
+\[\A{\boldsymbol a_1}=g_1(r)\,\frac{\X{\boldsymbol r_1}-\X{\boldsymbol r_2}}{r},\qquad r=|\X{\boldsymbol r_1}-\X{\boldsymbol r_2}|\]
+<p>\(g_1(r)\) は、距離だけで決まる何かの関数。正なら離れる向き、負なら近づく向きになる。</p></div>
+
+<p>重力や電気の力が結ぶ線に沿うのは、偶然ではなかった。止まっている二つの粒子には、<strong>ほかに指せる向きがない</strong>のである。</p>
+
+<aside class="mnote"><b>条件に注意</b><p>粒子が動いていれば、速度の向きも使えるので、力は結ぶ線からそれてもよい。小さな磁石のように、粒子そのものに向きがあるときも同じである。どちらも、約束を破ってはいない。</p></aside>
+
+<h3>約束を守る、おかしな二人</h3>
+
+<p>粒子2についても、同じ議論ができる。加速度は結ぶ線に沿い、大きさは距離の関数 \(g_2(r)\) になる。ここで気になることがある。\(g_1\) と \(g_2\) の間に、関係はあるのだろうか。</p>
+
+<fieldset class="quiz guess"><legend>予想してみよう　ここまでの約束だけで、二つの粒子にはたらく力が「大きさが同じで、逆向き」だと言えるだろうか。</legend>
+  <div class="opts">
+    <button>言える<span class="fb">対称性から来る約束なのだから、力も対称になりそうである。では、1が2を追い、2が1から逃げる組は、どの約束を破っているだろうか。</span></button>
+    <button>言えない<span class="fb">二つの関数は、別々に選べそうだという予想である。それなら、作用反作用を破る組は、どんな動きをするのだろうか。</span></button>
+  </div>
+</fieldset>
+
+<figure class="sim wide" data-sim="chase">
+  <figcaption><b>約束を守る、二つの粒子</b>質量の等しい二つの粒子を、静かに放す。力はどれも、結ぶ線に沿い、距離だけで決まる。白い三角は、二つの真ん中（重心）である。下のグラフは、重心の位置の時間変化を表す。</figcaption>
+  <ol class="try">
+    <li>三つの組を放し、重心の動きを比べよう。</li>
+    <li>外から誰も触れていないのに、重心が動き出すのは、どの組か。</li>
+  </ol>
+</figure>
+
+<p>1が2を追い、2が1から逃げる組は、どこまでも速くなっていく。外からは、誰も押していない。それなのに、これまでの約束は<strong>一つも破っていない</strong>のである。</p>
+
+<p>この二つを使えば、燃料のいらないロケットが作れてしまう。私たちの世界では、そんなものは見つかっていない。約束が、もう一つ足りないらしい。</p>
+
+<h2 id="s5" data-s="5 三つの保存則が、一度に出る"><span class="n">5</span>三つの保存則が、一度に出る</h2>
+
+<p>追いかけっこの組は、何がおかしいのか。二つの距離は変わらないのに、運動エネルギーだけが増え続ける。何も使わずに、エネルギーがわき出している。これを禁じる約束を足そう。すると、思いがけない広さの結果が出る。</p>
+
+<h3>足す約束は、一つ</h3>
+
+<p>粒子の<strong>配置だけで決まる</strong><a data-w="potential">ポテンシャルエネルギー</a> \(U\) があり、力はそこから生まれる、と約束する。力は、\(U\) が減る向きにはたらく。</p>
+
+<div class="key" data-eq="force-potential"><b>約束6：力は、一つの \(U\) から生まれる</b>
+\[\A{\boldsymbol F_i}=-\nabla_i\,U(\X{\boldsymbol r_1},\X{\boldsymbol r_2},\dots)\]
+<p>\(\nabla_i\) は、粒子 \(i\) だけを動かしたときの勾配。運動方程式は、\(m_i\A{\boldsymbol a_i}=\A{\boldsymbol F_i}\)。</p></div>
+
+<p>粒子ごとに別々の力を選ぶ自由が、なくなった。選べるのは、全体で一つの \(U\) だけである。</p>
+
+<p>これまでの約束は、\(U\) にもそのまま求める。全体をずらしても、回しても、時刻を変えても、\(U\) の値は変わらない。この三つを順に使う。やることは、毎回同じである。<strong>全体をほんの少し動かし、\(U\) が変わらないと書く。</strong></p>
+
+<p>粒子 \(i\) を \(\delta\X{\boldsymbol r_i}\) だけ動かすと、\(U\) は \(\nabla_iU\cdot\delta\X{\boldsymbol r_i}\) だけ変わる。すべての粒子の分を足せば、全体の変化になる。<a data-eq="force-potential"></a>を使うと、力で書ける。</p>
+<div data-eq="small-shift">\[\delta U=\sum_i\nabla_iU\cdot\delta\X{\boldsymbol r_i}=-\sum_i\A{\boldsymbol F_i}\cdot\delta\X{\boldsymbol r_i}\]</div>
+
+<h3>ずらしても変わらない → 運動量</h3>
+
+<div class="deriv" data-title="全体を、同じだけずらす">
+  <p>すべての粒子を、同じ小さなベクトル \(\boldsymbol\varepsilon\) だけずらす。\(\delta\X{\boldsymbol r_i}=\boldsymbol\varepsilon\) である。</p>
+  <ol>
+    <li>\[0&=\delta U\]<p>どこでも同じなので、\(U\) は変わらない</p></li>
+    <li>\[&=-\boldsymbol\varepsilon\cdot\sum_i\A{\boldsymbol F_i}\]<p><a data-eq="small-shift"></a>に入れ、共通の \(\boldsymbol\varepsilon\) を外へ出す</p></li>
+  </ol>
+  <p>\(\boldsymbol\varepsilon\) は、どの向きに選んでもよい。どの向きとの内積も0になるベクトルは、\(\boldsymbol 0\) だけである。だから、力の合計は0になる。</p>
+  <ol>
+    <li>\[\sum_i\A{\boldsymbol F_i}&=\boldsymbol 0\]</li>
+    <li data-nonum>\[\dv{}{t}\sum_im_i\V{\boldsymbol v_i}&=\boldsymbol 0\]<p>運動方程式で、力を運動量の変化に直す</p></li>
+  </ol>
+</div>
+
+<div class="key" data-eq="shift-momentum"><b>どこでも同じ → 運動量の保存</b>
+\[\sum_im_i\V{\boldsymbol v_i}=\text{一定}\]</div>
+
+<p>粒子が二つなら、途中の式は \(\A{\boldsymbol F_1}+\A{\boldsymbol F_2}=\boldsymbol 0\) となる。<strong>作用反作用の法則</strong>である。追いかけっこの組は、ここで消えた。重心は、ひとりでに動き出せない。</p>
+
+<h3>回しても変わらない → 角運動量</h3>
+
+<div class="deriv" data-title="全体を、同じ角度だけ回す">
+  <p>単位ベクトル \(\boldsymbol n\) を軸に、全体を小さな角度 \(\varepsilon\) だけ回す。軸から遠い粒子ほど大きく動き、動く向きは軸にも位置にも垂直なので、\(\delta\X{\boldsymbol r_i}=\varepsilon\,\boldsymbol n\times\X{\boldsymbol r_i}\) となる。</p>
+  <ol>
+    <li>\[0&=\delta U\]<p>どの向きでも同じなので、\(U\) は変わらない</p></li>
+    <li>\[&=-\varepsilon\sum_i\A{\boldsymbol F_i}\cdot(\boldsymbol n\times\X{\boldsymbol r_i})\]<p><a data-eq="small-shift"></a>に入れる</p></li>
+    <li>\[&=-\varepsilon\,\boldsymbol n\cdot\sum_i\X{\boldsymbol r_i}\times\A{\boldsymbol F_i}\]<p>三つのベクトルを順にずらしても、値は変わらない。\(\boldsymbol A\cdot(\boldsymbol B\times\boldsymbol C)=\boldsymbol B\cdot(\boldsymbol C\times\boldsymbol A)\)</p></li>
+  </ol>
+  <p>軸 \(\boldsymbol n\) も、どの向きに選んでもよい。だから、トルクの合計は0になる。</p>
+  <ol>
+    <li>\[\sum_i\X{\boldsymbol r_i}\times\A{\boldsymbol F_i}&=\boldsymbol 0\]</li>
+    <li data-nonum>\[\dv{}{t}\sum_i\X{\boldsymbol r_i}\times m_i\V{\boldsymbol v_i}&=\boldsymbol 0\]<p>トルクは、角運動量の変化に等しい</p></li>
+  </ol>
+</div>
+
+<div class="key" data-eq="turn-angular"><b>どの向きでも同じ → 角運動量の保存</b>
+\[\sum_i\X{\boldsymbol r_i}\times m_i\V{\boldsymbol v_i}=\text{一定}\]</div>
+
+<h3>時刻によらない → エネルギー</h3>
+
+<div class="deriv" data-title="実際の動きに沿って、時間を進める">
+  <p>今度は、粒子が本当に動く分だけ動かす。短い時間 \(\dd t\) の間に、\(\delta\X{\boldsymbol r_i}=\V{\boldsymbol v_i}\,\dd t\) だけ動く。\(U\) の式に時刻が入っていないので、\(U\) が変わる原因は、粒子の動きだけである。</p>
+  <ol>
+    <li>\[\dv{U}{t}&=-\sum_i\A{\boldsymbol F_i}\cdot\V{\boldsymbol v_i}\]<p><a data-eq="small-shift"></a>を \(\dd t\) で割る</p></li>
+    <li>\[&=-\sum_im_i\A{\boldsymbol a_i}\cdot\V{\boldsymbol v_i}\]<p>運動方程式を使う</p></li>
+    <li>\[&=-\dv{}{t}\sum_i\frac12m_i|\V{\boldsymbol v_i}|^2\]<p><a data-m="dot">速さの2乗の微分</a>を、逆向きに読む</p></li>
+  </ol>
+  <p>\(U\) が減った分だけ、運動エネルギーが増える。二つの合計は、変わらない。</p>
+</div>
+
+<div class="key" data-eq="time-energy"><b>いつでも同じ → エネルギーの保存</b>
+\[\sum_i\frac12m_i|\V{\boldsymbol v_i}|^2+U=\text{一定}\]</div>
+
+<p>別々の章で、別々の計算から見つけた三つの保存則が、そろって出てきた。<strong>どの約束を使ったかが違うだけで、議論は同じである。</strong>保存則が三つあるのは、動かし方が、ずらす、回す、時間を進める、の三通りあるからだった。</p>
+
+<h3>配置を見れば、保存する量がわかる</h3>
+
+<p>この見方は、すぐに役に立つ。地球や杭を数に入れず、外にあるものとして扱うときは、対称性の一部が失われる。それでも、<strong>残った対称性の分だけは、保存則が残る</strong>。</p>
+
+<div class="scroll"><table style="min-width:600px">
+  <thead><tr><th>場面</th><th>\(U\) が変わらない操作</th><th>保存する量</th></tr></thead>
+  <tbody>
+    <tr><td>地面の近くで投げた球</td><td>水平にずらす、時間を進める</td><td>水平方向の運動量、エネルギー</td></tr>
+    <tr><td>動かない太陽のまわりの惑星</td><td>太陽のまわりに回す、時間を進める</td><td>角運動量、エネルギー</td></tr>
+    <tr><td>壁に留めたばねとおもり（一直線上の動き）</td><td>時間を進める</td><td>エネルギーだけ</td></tr>
+    <tr><td>糸を手で引いて、短くしていく振り子</td><td>なし</td><td>なし。手がエネルギーを出し入れする</td></tr>
+  </tbody></table></div>
+
+<fieldset class="quiz"><legend>確認　まっすぐで、どこまでも長い棒が、まわりの粒子を引いている。棒は動かない。この粒子で、保存<strong>しない</strong>のはどれか。</legend>
+  <div class="opts">
+    <button>棒に沿った向きの運動量<span class="fb">棒に沿ってずらしても、景色は何も変わらない。だから、この向きの運動量は保存する。</span></button>
+    <button data-ok>棒に近づく向きの運動量<span class="fb">この向きにずらすと、棒との距離が変わり、\(U\) も変わる。対称性がないので、保存しない。実際、粒子は棒に引かれて速度を変える。</span></button>
+    <button>棒のまわりの角運動量<span class="fb">棒を軸にして回しても、景色は変わらない。だから、棒を軸とする角運動量は保存する。</span></button>
+  </div>
+</fieldset>
+
+<h2 id="s6" data-s="6 原理だけでは、決まらないこと"><span class="n">6</span>原理だけでは、決まらないこと</h2>
+
+<p>ずいぶん多くのことが、約束から出てきた。では、もう実験はいらないのだろうか。扉の問いに答えるために、できなかったことも数えておこう。</p>
+
+<p>二つの粒子の \(U\) に許されるのは、距離だけの関数である。</p>
+<div data-eq="pair-potential">\[U=U(r),\qquad r=|\X{\boldsymbol r_1}-\X{\boldsymbol r_2}|\]</div>
+<p>だが、どんな関数かは決まらない。重力の \(U=-Gm_1m_2/r\) も、ばねの \(U=\frac12k(r-\ell)^2\) も、すべての約束を守る。\(1/r^5\) でもかまわない。自然がどれを選んだのかは、惑星や振り子を見なければわからない。粒子の質量や、力の強さ \(G\) の値も同じである。</p>
+
+<p>約束そのものも、実験に支えられている。</p>
+
+<div class="scroll"><table style="min-width:600px">
+  <thead><tr><th>約束</th><th>それが決めたこと（保存則には、最後の約束も使う）</th><th>外すと、許されるもの</th></tr></thead>
+  <tbody>
+    <tr><td>位置と速度で決まる</td><td>法則は、加速度の式になる</td><td>昔の動きを覚えている力</td></tr>
+    <tr><td>いつでも同じ</td><td>エネルギーの保存</td><td>時刻とともに強さの変わる力</td></tr>
+    <tr><td>どこでも同じ</td><td>運動量の保存</td><td>特別な場所へ引く力（杭につないだばね）</td></tr>
+    <tr><td>どの向きでも同じ</td><td>角運動量の保存</td><td>一定の向きの力（地面の近くの重力）</td></tr>
+    <tr><td>動く人から見ても同じ</td><td>力は、相手から見た位置と速度だけで決まる</td><td>止まっている人が特別な力（空気の抵抗）</td></tr>
+    <tr><td>力は一つの \(U\) から</td><td>作用反作用、エネルギーの帳簿</td><td>追いかけっこをする組</td></tr>
+  </tbody></table></div>
+
+<p>空気や地球を数に入れれば、表の右の列の多くは、本物の破れではなくなる。しかし、約束のほうを書き直すことになった例もある。光に近い速さでは、「動く人から見た速度」の計算のしかたが、この章のものとは違っていた。それでも、「動く人から見ても法則は同じ」という考えは残った。残した上で計算を直したのが、特殊相対論である。</p>
+
+<p>扉の問いに、答えよう。<strong>原理は、力がどんな形で「ありえるか」を絞りこむ。その中のどれが「あるか」は、実験が決める。</strong>自由に選べると思っていた力の法則は、二つの粒子なら、たった一つの、距離の関数にまで絞られていた。</p>
+
+<h2 id="s7" data-s="7 この先へ続く道"><span class="n">7</span>この先へ続く道</h2>
+
+<p>「対称性を決め、許される法則を探す」という進め方は、この先の物理で、何度も主役になる。</p>
+
+<ol class="ladder">
+  <li><div class="w">約束をさらに減らす<a data-ch="am-02">解析力学 第2章</a></div><div><p>この章では、運動方程式の形と、力が \(U\) から生まれることを、別々に約束した。その二つを、一つの原理から導けないか。最小作用の原理が、それに答える。</p></div></li>
+  <li><div class="w">対称性と保存則の、本当のつながり<a data-ch="am-03">解析力学 第3章</a></div><div><p>この章で三回くり返した議論は、一つの定理にまとまる。1918年に発表された、ネーターの定理である。</p></div></li>
+  <li><div class="w">「動く人」を考え直す<a data-ch="sr-01">特殊相対論 第1章</a></div><div><p>光の速さは、動く人から見ても変わらない。約束5を守るには、時間と空間のほうを直すことになる。</p></div></li>
+  <li><div class="w">量子力学の保存則<a data-ch="qm-08">量子力学 第8章</a></div><div><p>粒子の軌道がなくなっても、対称性と保存する量のつながりは、そのまま生き残る。</p></div></li>
+  <li><div class="w">破れていた対称性<a data-ch="pp-06">原子核と素粒子 第6章</a></div><div><p>鏡に映した世界でも、法則は同じだろうか。誰もが信じたこの約束は、1957年の実験で破れていることがわかった。</p></div></li>
+  <li><div class="w">対称性から、力を作る<a data-ch="qf-13">場の量子論 第13章</a></div><div><p>約束は、力を絞りこむだけではない。もっと強い対称性を求めると、力の存在そのものが導かれる。</p></div></li>
+</ol>
+
+<h2 id="s8" data-s="8 まとめ"><span class="n">8</span>まとめ</h2>
+<div class="scroll"><table style="min-width:600px">
+  <thead><tr><th>何を表すか</th><th>式</th><th>本文</th><th>覚え方</th></tr></thead>
+  <tbody>
+    <tr><td>一つだけの粒子</td><td>\(\boldsymbol a=\boldsymbol 0\)</td><td><a data-eq="lone-motion"></a></td><td>指せる向きがないので、曲がれない</td></tr>
+    <tr><td>二つの粒子の加速度を決めるもの</td><td>\(\boldsymbol r_1-\boldsymbol r_2,\ \ \boldsymbol v_1-\boldsymbol v_2\)</td><td><a data-eq="pair-relative"></a></td><td>大事なのは、相手から見た位置と速度だけ</td></tr>
+    <tr><td>止まっている二つの粒子</td><td>\(\boldsymbol a_1=g_1(r)\,(\boldsymbol r_1-\boldsymbol r_2)/r\)</td><td><a data-eq="pair-accel"></a></td><td>回しても変わらない矢印は、結ぶ線の上だけ</td></tr>
+    <tr><td>力のもと</td><td>\(\boldsymbol F_i=-\nabla_iU\)</td><td><a data-eq="force-potential"></a></td><td>力は別々に選べない。選べるのは一つの \(U\)</td></tr>
+    <tr><td>二つの粒子の \(U\)</td><td>\(U=U(r)\)</td><td><a data-eq="pair-potential"></a></td><td>原理が決めるのはここまで。中身は実験で</td></tr>
+    <tr><td>どこでも同じ</td><td>\(\sum m_i\boldsymbol v_i=\text{一定}\)</td><td><a data-eq="shift-momentum"></a></td><td>ずらせるなら、運動量</td></tr>
+    <tr><td>どの向きでも同じ</td><td>\(\sum\boldsymbol r_i\times m_i\boldsymbol v_i=\text{一定}\)</td><td><a data-eq="turn-angular"></a></td><td>回せるなら、角運動量</td></tr>
+    <tr><td>いつでも同じ</td><td>\(\sum\frac12m_i|\boldsymbol v_i|^2+U=\text{一定}\)</td><td><a data-eq="time-energy"></a></td><td>時刻を選ばないなら、エネルギー</td></tr>
+  </tbody></table></div>
+
+<h3 id="conv">記号の約束</h3>
+<p>同じ内容でも、本によって書き方が違う。ほかの本やAIの説明と式が食い違ったら、まずこの表を見よう。</p>
+<div class="scroll"><table class="conv" style="min-width:600px">
+  <thead><tr><th>記号</th><th>この章での意味</th><th>ほかの本では</th></tr></thead>
+  <tbody>
+    <tr><td>\(\X{\boldsymbol r_1}-\X{\boldsymbol r_2}\)</td><td>粒子2から粒子1へ向かう矢印</td><td>\(\boldsymbol r_2-\boldsymbol r_1\) を使う本では、<a data-eq="pair-accel"></a>の符号が逆になる</td></tr>
+    <tr><td>\(g_1(r)\)</td><td>粒子1の加速度の大きさと符号。<strong>正なら離れる向き</strong></td><td>引き合う向きを正とする本もある。重力加速度 \(g\) とは別のもの</td></tr>
+    <tr><td>\(U\)</td><td>粒子<strong>全体</strong>で一つのポテンシャルエネルギー。粒子の組を、二重に数えない</td><td>\(V\)、\(\Phi\) とも書く。電磁気学では、電荷1あたりの値を「ポテンシャル」とよぶ</td></tr>
+    <tr><td>\(\nabla_i\)</td><td>粒子 \(i\) の位置だけで微分する勾配</td><td>\(\partial/\partial\boldsymbol r_i\) とも書く</td></tr>
+    <tr><td>\(\delta\)</td><td>試しに少しだけ動かすこと、そのときの変化</td><td>\(\Delta\)、\(\dd\) と書く本もある。減衰の対数減衰率 \(\delta\) とは別のもの</td></tr>
+    <tr><td>\(\boldsymbol\varepsilon,\ \varepsilon\)</td><td>太字は小さなずれのベクトル、細字は小さな回転の角度</td><td>角度は \(\delta\phi\) とも書く</td></tr>
+    <tr><td>動く人</td><td>速度は引き算で変わり、時刻は誰にも共通とする</td><td>「ガリレイ変換」とよぶ。相対論では、ローレンツ変換に置きかわる</td></tr>
+  </tbody></table></div>
+
+<h2 id="discuss" data-s="議論の問い">議論の問い</h2>
+<p>わかったつもりかどうかは、自分の言葉で説明してみるとわかる。次の問いに答えてみよう。</p>
+<ul>
+  <li>地面の近くで球が落ちるのは、「どの向きでも同じ」という約束の反例だろうか。</li>
+  <li>粒子が一つだけの世界で、「決まった時刻に急に曲がる」という法則が許されないのはなぜか。どの約束を使ったか。</li>
+  <li>止まっている二つの粒子の間の力が、斜めを向けないのはなぜか。どんなものを置けば、斜めを向けるか。</li>
+  <li>追いかけっこをする二つの粒子は、第2節の約束を一つも破らない。それなのに、なぜ私たちの世界にはないと考えるのか。</li>
+  <li>対称性がわかると、方程式を解かなくても、保存する量がわかるのはなぜか。</li>
+  <li>「物理の法則は、原理だけから導ける」という意見に、あなたはどこまで賛成するか。</li>
+</ul>
+
+</main>
+</div>
+<script src="../assets/vendor/katex/katex.min.js"></script>
+<script src="../assets/js/tb.js"></script>
+<script src="../data/catalog.js"></script>
+<script src="../data/math-cards.js"></script>
+<script src="../data/terms.js"></script>
+<script src="../assets/js/sims.js"></script>
+<script>
+/* この下書きだけで使う図。章にするときは assets/js/sims.js へ移し、共通の Plot・buttons・loop に置きかえる */
+(function () {
+  const TB = window.TB, { $, el } = TB, S = TB.simDefs, D = document, { PI, cos, sin, min, max, hypot, atan2, round } = Math;
+  const calm = matchMedia('(prefers-reduced-motion:reduce)').matches, C = {};
+  const colors = () => { const p = D.createElement('i'); p.style.cssText = 'position:absolute;visibility:hidden'; D.body.append(p); for (const k of ['x', 'v', 'a', 'ink', 'ink2', 'rule', 'grid', 'raise', 'soft']) { p.style.color = `var(--${k})`; C[k] = getComputedStyle(p).color; } p.remove(); };
+  function stage(fig, h) {
+    colors();
+    const cv = D.createElement('canvas'), st = el('<div class="stage"></div>'), ctls = el('<div class="ctls" style="grid-template-columns:minmax(0,1fr)"></div>'), read = el('<div class="read" aria-live="polite"></div>');
+    cv.style.height = h + 'px'; cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', $('figcaption b', fig).textContent + '（図。結果は下の欄に文字で表示）');
+    st.append(cv); $('figcaption', fig).after(st, ctls, read);
+    const g = cv.getContext('2d'), o = { cv, ctls, read, g };
+    o.begin = () => { const r = min(devicePixelRatio || 1, 2), w = o.w = cv.clientWidth, h = o.h = cv.clientHeight; if (cv.width !== round(w * r) || cv.height !== round(h * r)) { cv.width = round(w * r); cv.height = round(h * r); } g.setTransform(r, 0, 0, r, 0, 0); g.clearRect(0, 0, w, h); };
+    o.line = (a, b, c, d, col, w = 1, dash = []) => { g.strokeStyle = col; g.lineWidth = w; g.setLineDash(dash); g.beginPath(); g.moveTo(a, b); g.lineTo(c, d); g.stroke(); g.setLineDash([]); };
+    o.circ = (x, y, r, fill, ring, w = 2) => { g.beginPath(); g.arc(x, y, r, 0, 7); if (fill) { g.fillStyle = fill; g.fill(); } if (ring) { g.strokeStyle = ring; g.lineWidth = w; g.stroke(); } };
+    o.arrow = (a, b, c, d, col, w = 2.5) => { if (hypot(c - a, d - b) < 3) return; o.line(a, b, c, d, col, w); const t = atan2(d - b, c - a); g.fillStyle = col; g.beginPath(); g.moveTo(c, d); g.lineTo(c - 11 * cos(t - .4), d - 11 * sin(t - .4)); g.lineTo(c - 11 * cos(t + .4), d - 11 * sin(t + .4)); g.fill(); };
+    o.text = (s, x, y, col = C.ink2, al = 'left') => { g.font = '13px "BIZ UDPGothic","Hiragino Sans","Noto Sans JP",sans-serif'; g.fillStyle = col; g.textAlign = al; g.textBaseline = 'alphabetic'; g.fillText(s, x, y); };
+    o.buttons = (list) => { const b = el('<div class="btns"></div>'), bs = list.map(([t, f]) => { const x = el('<button class="btn"></button>'); x.textContent = t; x.onclick = () => f(); b.append(x); return x; }); ctls.append(b); return bs; };
+    o.press = (bs, i) => bs.forEach((b, j) => b.setAttribute('aria-pressed', i === j));
+    /* step(dt) が true を返す間だけ動かす */
+    let raf = 0, last = 0;
+    o.run = (step, draw) => { cancelAnimationFrame(raf); last = performance.now(); const tick = (t) => { const dt = min(.05, max(0, (t - last) / 1000)); last = t; const more = step(dt); draw(); if (more) raf = requestAnimationFrame(tick); }; raf = requestAnimationFrame(tick); };
+    o.stop = () => cancelAnimationFrame(raf);
+    o.keep = (draw) => { new ResizeObserver(draw).observe(cv); D.addEventListener('tb-theme', () => { colors(); draw(); }); };
+    return o;
+  }
+
+  /* ===== まるごと動かして、法則が同じかを調べる ===== */
+  S.worlds = (fig) => {
+    const o = stage(fig, 340), TT = 2.4, N = 12, U = [.8, 0], B = [1.5, .7];
+    const W = [
+      { n: '何もない宇宙', f: () => [0, 0] },
+      { n: '地面の近く', f: () => [0, -1.4] },
+      { n: '空気の中', f: (r, v) => [-.7 * v[0], -.7 * v[1]] },
+      { n: '杭とばね', f: (r) => [-1.2 * r[0], -1.2 * r[1]] }];
+    const turn = (p) => [-p[1], p[0]];                       // 図の中心のまわりに90°
+    const O = [
+      { n: 'ずらす', r: (p) => [p[0] + B[0], p[1] + B[1]], v: (q) => q, m: (p) => [p[0] + B[0], p[1] + B[1]] },
+      { n: '90°回す', r: turn, v: turn, m: turn },
+      { n: '右へ動く人が見る', r: (p) => p, v: (q) => [q[0] - U[0], q[1] - U[1]], m: (p, t) => [p[0] - U[0] * t, p[1] - U[1] * t] }];
+    let w = 0, op = -1, t = TT, r0 = [-2.4, -.4], v0 = [1.5, 1]; const rec = W.map(() => [null, null, null]);
+    const path = (r, v) => {                                 // 中点法。TT/N ごとの位置を返す
+      const out = [r], M = 100, h = TT / N / M, f = W[w].f;
+      for (let i = 1; i <= N * M; i++) { const a = f(r, v), r2 = [r[0] + v[0] * h / 2, r[1] + v[1] * h / 2], v2 = [v[0] + a[0] * h / 2, v[1] + a[1] * h / 2], b = f(r2, v2); r = [r[0] + v2[0] * h, r[1] + v2[1] * h]; v = [v[0] + b[0] * h, v[1] + b[1] * h]; if (i % M === 0) out.push(r); }
+      return out;
+    };
+    const k = () => min(o.w / 9.6, o.h / 7.6), X = (p) => [o.w / 2 + p[0] * k(), o.h / 2 - p[1] * k()];
+    const draw = () => {
+      o.begin(); const s = k(), base = path(r0, v0), late = op >= 0;
+      if (w === 1) { for (let i = 0; i < 5; i++) { const x = o.w * (.1 + .2 * i); o.arrow(x, 24, x, 46, C.rule, 2); } o.text('重力の向き', o.w - 8, 16, C.ink2, 'right'); }
+      if (w === 2) { for (let i = 0; i < 60; i++) o.circ((i * 97.3) % o.w, (i * 53.9) % o.h, 1.4, C.rule); o.text('止まっている空気', o.w - 8, 16, C.ink2, 'right'); }
+      if (w === 3) { const [x, y] = X([0, 0]); o.g.fillStyle = C.ink; o.g.fillRect(x - 5, y - 5, 10, 10); o.text('杭', x + 10, y + 16); }
+      base.forEach((p, i) => { const [x, y] = X(p); o.circ(x, y, late ? 3 : 5, late ? C.rule : C.x); if (i && !late) { const q = X(base[i - 1]); o.line(...q, x, y, C.x, 1); } });
+      const a = X(r0), b = X([r0[0] + v0[0] * .8, r0[1] + v0[1] * .8]);
+      if (!late) { o.arrow(...a, ...b, C.v, 3); o.circ(...b, 11, null, C.v, 1); }
+      if (late) {
+        const q = O[op], act = path(q.r(r0), q.v(v0));
+        base.forEach((p, i) => { const [x, y] = X(q.m(p, i * TT / N)); o.circ(x, y, 9, null, C.ink2, 1.8); });
+        act.forEach((p, i) => { if (i * TT / N > t + 1e-9) return; const [x, y] = X(p); o.circ(x, y, 5, C.x); });
+        o.text('輪：もとの跡を動かしたもの　点：投げ直した跡', 10, o.h - 10);
+      } else o.text('つまんで、投げる速度を変える', 10, o.h - 10);
+    };
+    const table = () => {
+      const c = (v) => v === null ? '？' : v ? '○' : '×';
+      o.read.innerHTML = `<div class="scroll"><table style="min-width:0;margin:0"><thead><tr><th>○ 重なる<br>× 重ならない</th>${O.map((q) => `<th>${q.n}</th>`).join('')}</tr></thead><tbody>${W.map((q, i) => `<tr><td>${q.n}</td>${rec[i].map((v) => `<td>${c(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+    };
+    const judge = () => { const q = O[op], act = path(q.r(r0), q.v(v0)); rec[w][op] = path(r0, v0).every((p, i) => { const e = q.m(p, i * TT / N); return hypot(e[0] - act[i][0], e[1] - act[i][1]) < .02; }); table(); };
+    const back = () => { o.stop(); op = -1; o.press(bo, -1); draw(); };
+    const bw = o.buttons(W.map((q, i) => [q.n, () => { w = i; o.press(bw, i); back(); }]));
+    const bo = o.buttons([...O.map((q, i) => [q.n, () => { op = i; o.press(bo, i); t = calm ? TT : 0; if (calm) { judge(); draw(); } else o.run((dt) => { t += dt; if (t >= TT) { t = TT; judge(); return false; } return true; }, draw); }]), ['もとに戻す', back]]);
+    let hold = false; const at = (e) => { const b = o.cv.getBoundingClientRect(); return [(e.clientX - b.left - o.w / 2) / k(), -(e.clientY - b.top - o.h / 2) / k()]; };
+    o.cv.classList.add('drag');
+    o.cv.addEventListener('pointerdown', (e) => { if (op >= 0) back(); hold = true; o.cv.setPointerCapture(e.pointerId); });
+    o.cv.addEventListener('pointermove', (e) => { if (!hold) return; const p = at(e); let q = [(p[0] - r0[0]) / .8, (p[1] - r0[1]) / .8]; const L = hypot(...q); if (L > 1.8) q = q.map((c) => c * 1.8 / L); if (L < .5) return; v0 = q; draw(); });
+    for (const n of ['pointerup', 'pointercancel']) o.cv.addEventListener(n, () => { hold = false; });
+    o.press(bw, 0); o.press(bo, -1); table(); o.keep(draw);
+  };
+
+  /* ===== 結ぶ線のまわりに回す ===== */
+  S.cone = (fig) => {
+    const o = stage(fig, 260); let phi = PI / 5, from = null, goal = phi;
+    const lab = el('<label for="cone-t"><span>線からの傾き<output for="cone-t"></output></span><input type="range" id="cone-t" min="0" max="90" step="5" value="50"></label>'), inp = $('input', lab); o.ctls.append(lab);
+    const th = () => inp.value * PI / 180;
+    const P = (x, y, z) => { const a = .5, b = .32, X = x * cos(a) + z * sin(a), Z = -x * sin(a) + z * cos(a), s = min(o.w / 7.2, o.h / 4.4); return [o.w / 2 + X * s, o.h / 2 - (y * cos(b) - Z * sin(b)) * s]; };
+    const tip = (f) => [-1.9 + 1.5 * cos(th()), 1.5 * sin(th()) * cos(f), 1.5 * sin(th()) * sin(f)];
+    const draw = () => {
+      o.begin(); $('output', lab).textContent = inp.value + '°';
+      const a = P(-1.9, 0, 0), b = P(1.9, 0, 0); o.line(...P(-2.9, 0, 0), ...P(2.9, 0, 0), C.ink2, 1.2, [5, 5]);
+      if (from !== null && th()) { let q = P(...tip(0)); for (let i = 1; i <= 48; i++) { const n = P(...tip(i * PI / 24)); o.line(...q, ...n, C.rule, 1.2); q = n; } o.arrow(...a, ...P(...tip(from)), C.rule, 2.5); }
+      o.arrow(...a, ...P(...tip(phi)), C.a, 3); o.circ(...a, 9, C.ink, C.raise); o.circ(...b, 9, C.ink, C.raise);
+      o.text('粒子1', a[0], a[1] + 28, C.ink, 'center'); o.text('粒子2', b[0], b[1] + 28, C.ink, 'center');
+    };
+    const say = () => { o.read.innerHTML = from === null ? '傾きを決めて、まるごと回してみよう。' : th() ? '粒子の配置：<b>回す前と同じ</b>　加速度の矢印：<b>別の向きになった</b>' : '粒子の配置：<b>回す前と同じ</b>　加速度の矢印：<b>回す前と同じ</b>'; };
+    inp.oninput = () => { o.stop(); from = null; phi = goal; say(); draw(); };
+    o.buttons([['まるごと回す', () => { from = phi = goal; goal = from + 2 * PI / 3; o.read.textContent = '回しています…'; if (calm) { phi = goal; say(); draw(); } else o.run((dt) => { phi = min(goal, phi + dt * 1.6); if (phi < goal) return true; say(); return false; }, draw); }]]);
+    say(); o.keep(draw);
+  };
+
+  /* ===== 約束を守る、二つの粒子 ===== 質量は1。力は、距離と 2 との差に比例する */
+  S.chase = (fig) => {
+    const o = stage(fig, 320), TT = 6, K = [['同じ強さで引き合う', 1.6, 1.6], ['1だけ、3倍の強さで引かれる', 3, 1], ['1は追い、2は逃げる', .32, -.32]];
+    let c = 0, t = 0, p, v, log; const reset = () => { t = 0; p = [-3.4, -.4]; v = [0, 0]; log = [[0, -1.9]]; };
+    const F = () => { const s = p[1] - p[0] - 2; return [K[c][1] * s, -K[c][2] * s]; };   // 右向きを正
+    const X = (x) => 16 + (x + 4.4) / 8.8 * (o.w - 32);
+    const draw = () => {
+      o.begin(); const y = 70, top = 150, bot = o.h - 30, f = F(), m = (p[0] + p[1]) / 2;
+      o.line(8, y, o.w - 8, y, C.rule);
+      [0, 1].forEach((i) => { const L = f[i] ? Math.sign(f[i]) * (12 + 11 * Math.abs(f[i])) : 0; o.arrow(X(p[i]), y - 24, X(p[i]) + L, y - 24, C.a, 3); o.circ(X(p[i]), y, 11, i ? C.ink2 : C.ink, C.raise); o.text(String(i + 1), X(p[i]), y + 5, C.raise, 'center'); });
+      o.text('矢印：力', 10, 18, C.a);
+      const g = o.g, x = X(m); g.beginPath(); g.moveTo(x, y + 14); g.lineTo(x - 8, y + 28); g.lineTo(x + 8, y + 28); g.closePath(); g.fillStyle = C.raise; g.fill(); g.strokeStyle = C.ink; g.lineWidth = 2; g.stroke(); o.text('重心', x, y + 45, C.ink, 'center');
+      o.text('重心の位置（下へ行くほど、後の時刻）', 10, top - 12);
+      for (let s = 0; s <= TT; s += 2) { const q = top + (bot - top) * s / TT; o.line(16, q, o.w - 16, q, C.grid); o.text(s + '秒', o.w - 16, q - 3, C.ink2, 'right'); }
+      o.line(X(-1.9), top, X(-1.9), bot, C.ink2, 1, [4, 4]);
+      g.beginPath(); log.forEach(([s, q], i) => g[i ? 'lineTo' : 'moveTo'](X(q), top + (bot - top) * s / TT)); g.strokeStyle = C.x; g.lineWidth = 2.5; g.stroke();
+    };
+    const step = (dt) => { const n = 10, h = dt / n; for (let i = 0; i < n; i++) { let f = F(); v = v.map((q, j) => q + f[j] * h / 2); p = p.map((q, j) => q + v[j] * h); f = F(); v = v.map((q, j) => q + f[j] * h / 2); } t += dt; log.push([t, (p[0] + p[1]) / 2]); const go = t < TT && p[1] < 4.2; if (!go) say(); return go; };
+    const say = () => { o.read.innerHTML = !t ? '「放す」を押すと、二つが動き出す。' : `重心の速度は ${['<b>ずっと0</b> のままだった', '<b>増えたり減ったり</b>した。外からは、何も触れていない', `<b>増え続けた</b>（放してから${t.toFixed(1)}秒で、図の端に達した）。外からは、何も触れていない`][c]}`; };
+    const pick = (i) => { o.stop(); c = i; o.press(bk, i); reset(); say(); draw(); };
+    const bk = o.buttons(K.map((q, i) => [q[0], () => pick(i)]));
+    o.buttons([['放す', () => { reset(); o.read.textContent = '動いています…'; if (calm) { while (step(.02)); draw(); } else o.run(step, draw); }]]);
+    reset(); o.press(bk, 0); say(); o.keep(draw);
+  };
+})();
+</script>
+</body>
+</html>
