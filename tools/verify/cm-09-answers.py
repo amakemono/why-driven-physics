@@ -36,4 +36,11 @@ while True:
 show('問9 周期',t,50,2e-3)
 show('問10',M.degrees(1/7300),.00785,2e-3); show('問11(1)',3*M.log(100/11.8),6.4,.01); show('問11',3*M.log(100/28)+3*M.log(20/3.8),8.80,2e-3); show('荷物0',3*M.log(10),6.9,.01)
 show('地球の揺れ',4634<6371,1)
+show('脱出の質量比',M.exp(12.6/4.4),17.5,.01); show('2倍ごとの増分',M.log(2),.69,.01)
+import random as _r
+_q=_r.Random(9)
+for _ in range(5):   # 平面の弾性衝突を、重心系で向きだけ変えて作り、内積の式と比べる
+    m1,m2,v,c=_q.uniform(.3,3),_q.uniform(.3,3),_q.uniform(1,3),_q.uniform(.3,2.8); V=m1*v/(m1+m2); a,b=m2*v/(m1+m2),m1*v/(m1+m2)
+    p,q=(V+a*M.cos(c),a*M.sin(c)),(V-b*M.cos(c),-b*M.sin(c)); show('質量の違う玉の内積',p[0]*q[0]+p[1]*q[1],(m1-m2)/2/m1*(q[0]**2+q[1]**2),1e-9)
+    v2=_q.uniform(-2,1); W=(m1*v+m2*v2)/(m1+m2); show('運動エネルギーの分け方',.5*m1*v*v+.5*m2*v2*v2,.5*(m1+m2)*W*W+.5*m1*m2/(m1+m2)*(v-v2)**2,1e-9)
 print('NG',ng); raise SystemExit(ng>0)
