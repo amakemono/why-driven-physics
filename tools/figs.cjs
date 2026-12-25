@@ -361,6 +361,16 @@ F.co2modes = () => [pan(430, 200, '二酸化炭素の揺れ。上：酸素二つ
   row(48, [-32, 0, 32], '対称'); row(146, [24, -44, 24], '反対称');
 })];
 
+/* ---------- 解析力学 第6章 ---------- */
+F.valleysaddle = () => [pan(250, 236, '谷のまわり：軌道は、つり合いの点を囲む楕円になる', (p) => {
+  const cx = 124, cy = 106; p.arr(18, cy, 236, cy, 'g', 1.2).arr(cx, 204, cx, 12, 'g', 1.2).text(238, cy + 18, '$x$', 'g', 'end').text(cx + 9, 20, '$p$', 'g', 'start'); for (const r of [26, 52, 78]) p.fn((s) => [cx + r * 1.12 * cos(s * D), cy - r * sin(s * D)], 0, 360, 'x', 2, {}, 60).arr(cx - 3, cy - r, cx + 7, cy - r, 'x', 2); p.dot(cx, cy, 5, 'k').text(cx, 228, '谷：回り続ける');
+}), pan(250, 236, '峠のまわり：軌道は双曲線になり、近づいてから離れていく', (p) => {
+  const cx = 124, cy = 106, R = 86; p.arr(18, cy, 236, cy, 'g', 1.2).arr(cx, 204, cx, 12, 'g', 1.2).text(238, cy + 18, '$δ$', 'g', 'end').text(cx + 9, 20, '$p$', 'g', 'start'); p.line(cx - R, cy + R, cx + R, cy - R, 's', 2).line(cx - R, cy - R, cx + R, cy + R, 's', 2);
+  for (const [x, y, u, v] of [[58, -58, 1, -1], [-58, 58, -1, 1]]) p.arr(cx + x - 4 * u, cy + y - 4 * v, cx + x + 5 * u, cy + y + 5 * v, 's', 2); for (const [x, y, u, v] of [[-52, -52, 1, 1], [52, 52, -1, -1]]) p.arr(cx + x - 4 * u, cy + y - 4 * v, cx + x + 5 * u, cy + y + 5 * v, 's', 2);
+  for (const c of [24, 48]) for (const q of [1, -1]) { const T = Math.asinh(R / c); p.fn((s) => [cx + q * c * Math.cosh(s), cy - c * Math.sinh(s)], -T, T, 'x', 2, {}, 40).fn((s) => [cx + c * Math.sinh(s), cy - q * c * Math.cosh(s)], -T, T, 'x', 2, {}, 40); p.arr(cx - 4 * q, cy - q * c, cx + 7 * q, cy - q * c, 'x', 2).arr(cx + q * c, cy + 4 * q, cx + q * c, cy - 7 * q, 'x', 2); }
+  p.dot(cx, cy, 5, 'k').text(cx, 228, '峠：近づいても、離れていく');
+})];
+
 /* ---------- 書きこむ ---------- */
 exports.sync = (write) => {
   const root = path.join(__dirname, '..'), bad = [], used = new Set();
