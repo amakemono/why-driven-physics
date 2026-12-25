@@ -31,7 +31,7 @@ const seen = (h) => h.replace(/<span class="katex-mathml">[\s\S]*?<\/math><\/spa
 const ATOM = String.raw`(?:\\[XVA]\{(?:[^{}]|\{[^{}]*\})*\}|\\(?:alpha|beta|gamma|delta|epsilon|varepsilon|eta|theta|kappa|lambda|mu|nu|rho|sigma|tau|phi|varphi|omega|Omega|pi|ell|hbar|Theta|varTheta)(?![a-zA-Z])|[A-Za-z])(?:[_^](?:\{(?:[^{}]|\{[^{}]*\})*\}|\\[a-zA-Z]+(?![a-zA-Z])|\w))*`;
 const SLASH = new RegExp(String.raw`/(?:\d+(?:\.\d+)?\s*${ATOM}|${ATOM}\s*${ATOM})`);
 function math(name, src, big) {
-  const t = dec(src.trim()), rows = /\\begin/.test(t) || !t.includes('&') ? [t] : [t.slice(0, t.indexOf('&')), '{}' + t.slice(t.indexOf('&') + 1)];
+  const t = dec(src.trim()), k0 = t.indexOf('&'), rows = k0 < 0 || /\\begin/.test(t.slice(0, k0)) ? [t] : [t.slice(0, t.indexOf('&')), '{}' + t.slice(t.indexOf('&') + 1)];
   const sl = t.replace(/\\(?:mathrm|mathsf|text)\s*\{[^{}]*\}/g, '').match(SLASH); if (sl) err(name, '割り算の分母にかっこがない（1/2m ではなく 1/(2m)）', sl[0], '：', t.slice(0, 60));
   for (const r of rows) {
     tex++;
@@ -112,6 +112,7 @@ for (const [k, w] of Object.entries(TB.terms)) {
 for (const [id, set] of Object.entries(TB.sets)) for (const p of set.list) {
   const s = p.sol, n = `問題 ${id} 問${p.id}`, c = ch.get(p.at[0]);
   scan(n, [p.q, ...p.hints, s.idea, s.final, s.check, s.mean, s.more || '', ...s.steps.flatMap((x) => (typeof x === 'string' ? [x] : [`\\[${x[0]}\\]`, x[1] || ''])), ...(p.ans.opts || []).flatMap((o) => [o[0], o[2]])].join('\n'), 'solutions');
+  if (p.ans.val !== undefined && Math.abs(+p.ans.val.toPrecision(2) - p.ans.val) > p.ans.tol * Math.abs(p.ans.val)) err(n, '2桁に丸めて答えると、許容差に入らない', p.ans.val, p.ans.tol);
   if (!ids[c.file]?.has(p.at[1])) err(n, '対応する節がない'); if (p.ans.opts && p.ans.opts.filter((o) => o[1]).length !== 1) err(n, '正解が一つではない');
 }
 for (const k in TB.terms) if (!usedTerms.has(k)) note('用語', k, '本文から一度も使われていない');

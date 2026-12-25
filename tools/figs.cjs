@@ -351,6 +351,16 @@ F.helixwire = () => [pan(330, 300, 'らせん形の針金。少し回すと点�
   p.dim(cx + R + 30, y0 - h / 1 * 1, cx + R + 30, y0).line(cx + R, y0, cx + R + 38, y0, 'g', 1, '3 3').line(cx + R, y0 - h, cx + R + 38, y0 - h, 'g', 1, '3 3').text(cx + R + 40, y0 - h / 2 + 5, '$d$', 'k', 'start').arr(40, 210, 40, 170, 's', 2.4).text(40, 230, '上げる', 's');
 })];
 
+/* ---------- 解析力学 第5章 ---------- */
+F.dpmodes = () => [pan(430, 250, '二重振り子の二つの基準振動。左は二つの糸が同じ側に傾き、右は逆の側に傾く', (p) => {
+  const one = (cx, s, t, w) => { const l = 82, a = 15, b = a * 1.414 * s, y0 = 26, P = [cx + l * sin(a * D), y0 + l * cos(a * D)], Q = [P[0] + l * sin(b * D), P[1] + l * cos(b * D)], P2 = [2 * cx - P[0], P[1]], Q2 = [2 * cx - Q[0], Q[1]]; p.line(cx - 40, y0, cx + 40, y0, 'g', 3).line(cx, y0, cx, 200, 'g', 1.2, '5 4').poly([[cx, y0], P2, Q2], 'g', 1.3, { dash: '4 4' }).circ(...P2, 7, 'g', 1.3, { dash: '3 3' }).circ(...Q2, 7, 'g', 1.3, { dash: '3 3' }).poly([[cx, y0], P, Q], 'k', 2.2).dot(...P, 8, 'x').dot(...Q, 8, 'x').text(cx, 224, t, 'k').text(cx, 243, w, 'g'); };
+  one(110, 1, '遅い揺れ', '同じ側に傾く'); one(320, -1, '速い揺れ', '逆の側に傾く');
+})];
+F.co2modes = () => [pan(430, 200, '二酸化炭素の揺れ。上：酸素二つが逆向きに動き、炭素は止まる。下：酸素二つが同じ向き、炭素が反対向きに動く', (p) => {
+  const row = (y, v, t) => { const X = [130, 230, 330], sp = (a, b) => { const q = [[a + 15, y]]; for (let i = 0; i < 14; i++) q.push([a + 24 + (b - a - 48) * (i + .5) / 14, y + (i % 2 ? 6 : -6)]); q.push([b - 15, y]); p.poly(q, 'g', 1.6); }; sp(X[0], X[1]); sp(X[1], X[2]); X.forEach((x, i) => { p.dot(x, y, i === 1 ? 13 : 15, i === 1 ? 'k' : 'x').text(x, y + 38, i === 1 ? 'C' : 'O', i === 1 ? 'k' : 'x'); if (v[i]) p.arr(x, y - 25, x + v[i], y - 25, 'v', 2.6); }); p.text(14, y + 5, t, 'k', 'start'); };
+  row(48, [-32, 0, 32], '対称'); row(146, [24, -44, 24], '反対称');
+})];
+
 /* ---------- 書きこむ ---------- */
 exports.sync = (write) => {
   const root = path.join(__dirname, '..'), bad = [], used = new Set();

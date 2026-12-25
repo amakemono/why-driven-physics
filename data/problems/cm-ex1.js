@@ -39,7 +39,7 @@ TB.sets['cm-ex1'] = { ch: 'cm-ex1', lead: '数値は特に断らないかぎり�
 { id: 3, lv: 1, t: '嵐の知らせが届くまで', at: ['cm-ex1', 's2', '物理編 第2節'],
   q: R`<p>深い海の波の速さは、波長 \(\lambda\) と重力加速度 \(g\) だけで決まる。波長1.0 mの波は、毎秒1.25 mで進む。波長100 mのうねりは、毎秒何 m で進むか。</p>`,
   hints: [R`速さの次元をもつ組み合わせは \(\sqrt{g\lambda}\) だけである。`, R`係数は、二つの波で同じ。比をとる。`],
-  ans: { type: 'num', val: 12.5, tol: .02, unit: 'm/s' },
+  ans: { type: 'num', val: 12.5, tol: .045, unit: 'm/s' },
   sol: { idea: R`<p>係数は未知でも、一つの測定があれば、比で求められる。</p>`,
     steps: [
       [R`v&=C\sqrt{g\lambda}`],

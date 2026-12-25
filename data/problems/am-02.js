@@ -56,7 +56,7 @@ TB.sets['am-02'] = { ch: 'am-02', lead: R`数値は特に断らないかぎり�
 { id: 4, lv: 1, t: '発車する電車のつり革', at: ['am-02', 's3', '物理編 第3節'],
   q: R`<p>電車が、一定の加速度2.0 m/s²で発車した。つり革は、鉛直から何度傾いた向きのまわりで揺れるか。支点が \(\frac12at^2\) で動く振り子として、ラグランジアンから求めよ。</p>`,
   hints: [R`真下から、電車の後ろ向きに測った角度を \(\theta\) とする。慣性系で見た水平の位置は \(\frac12at^2-l\sin\theta\) である。`, R`\(T=\dfrac m2\left(a^2t^2-2atl\dot\theta\cos\theta+l^2\dot\theta^2\right)\)`, R`運動方程式は \(l\ddot\theta=a\cos\theta-g\sin\theta\) となる。`],
-  ans: { type: 'num', val: 11.53, tol: .02, unit: '度' },
+  ans: { type: 'num', val: 11.53, tol: .045, unit: '度' },
   sol: { idea: R`<p>慣性力を書かずに、慣性系から見た速さで \(T\) を書く。</p>`,
     steps: [
       [R`\dot x&=at-l\dot\theta\cos\theta,\qquad\dot y=l\dot\theta\sin\theta`],

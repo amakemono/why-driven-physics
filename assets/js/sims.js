@@ -1624,6 +1624,33 @@
   };
   S.heroHelix = (cv) => { const p = new Plot(cv); let f = 0; loop(cv, (dt) => { f += dt * .9; p.begin(); const { w: W, h: H, g } = p; if (!W) return; const cx = W / 2, R = min(W * .2, H * .28), n = 3, h = H / n, N = 260, at = (i) => { const y = H * 1.1 * i / N - H * .05, a = 2 * PI * y / h + f; return [cx + R * cos(a), y, sin(a)]; }; g.setLineDash([6, 7]); p.seg(cx, 10, cx, H - 10, '#ffffff66', 1.5); g.setLineDash([]); for (const fr of [0, 1]) for (let i = 0; i < N; i++) { const u = at(i), v = at(i + 1); if ((u[2] > 0) != fr) continue; p.seg(u[0], u[1], v[0], v[1], fr ? '#ffffff' : '#ffffff55', fr ? 6 : 3); } const y = ((-f / 2 / PI * h) % h + h) % h + h, a = 0; p.dot(cx + R * cos(a), y, 11, '#e8502f', '#fff'); }).draw(); };
 
+  /* ########## 解析力学 第5章 ########## */
+  /* ばねでつないだ二つの振り子（l=25 cm）。基準振動の和で、そのまま計算する */
+  TB.coup = { w: (K) => [sqrt(9.8 / .25), sqrt(9.8 / .25 + 2 * K)], x(t, K, a, b) { const [u, v] = this.w(K), p = (a + b) / 2 * cos(u * t), q = (a - b) / 2 * cos(v * t); return [p + q, p - q]; } };
+  S.coupled = (fig) => {
+    const { cvs, P, ctls, read } = build(fig, 2), A = 3.5, TM = 20; for (const q of cvs) q.style.height = '320px'; let t = 0, m = 0, sd = false; const ini = [[A, 0], [A, A], [A, -A]];
+    const k = slider(ctls, 'ばねの強さ k/m', .5, 10, .5, 3, (v) => fx(v, 1) + ' /s²', () => back()), bs = buttons(ctls, ['左だけ', '同じ向き', '逆向き'].map((n, i) => [n, () => { m = i; back(); }])), [sb] = buttons(ctls, [['和と差で見る', () => { sd = !sd; sb.setAttribute('aria-pressed', sd); L.draw(); }]]), [pb] = buttons(ctls, [['', (b) => L.toggle(b)]]); sb.setAttribute('aria-pressed', false); pb.style.minWidth = '5.5em';
+    const back = () => { t = 0; bs.forEach((b, i) => b.setAttribute('aria-pressed', i === m)); if (L && !L.on) L.toggle(pb); L?.draw(); };
+    const frame = (dt) => {
+      t += dt; const X = (s) => TB.coup.x(s, k.v, ...ini[m]), [x1, x2] = X(t), w = TB.coup.w(k.v); read.innerHTML = `時刻 <b>${fx(t, 1)} 秒</b>　角振動数 同じ向き <b>${fx(w[0])}</b>　逆向き <b>${fx(w[1])} rad/s</b>`;
+      const a = P[0].begin(); if (!a.w) return; const l = min(a.h * .66, a.w * .5), u = l / 25 * 1.6, g0 = a.w * .5 - l * .32, g1 = a.w * .5 + l * .32, y0 = 34, bob = (c, x) => [c + x * u, y0 + sqrt(l * l - (x * u) ** 2)], p1 = bob(g0, x1), p2 = bob(g1, x2); a.seg(g0 - 40, y0, g1 + 40, y0, C.ink2, 4); a.seg(g0, y0, ...p1, C.ink2, 2); a.seg(g1, y0, ...p2, C.ink2, 2); a.spring(...p1, ...p2, C.ink2, 7, 5); a.dot(...p1, 13, C.x); a.dot(...p2, 13, C.shu); a.text('左', p1[0], p1[1] + 32, C.x, 'center', 'middle', '700'); a.text('右', p2[0], p2[1] + 32, C.shu, 'center', 'middle', '700');
+      const b = P[1].begin(), H = (b.h - 24) / 2, t0 = max(0, t - TM), f = sd ? [(s) => { const q = X(s); return q[0] + q[1]; }, (s) => { const q = X(s); return q[0] - q[1]; }] : [(s) => X(s)[0], (s) => X(s)[1]], R = sd ? 7.6 : 4; [0, 1].forEach((i) => { b.view(34, H * i + 26, b.w - 46, H - 34, [t0, t0 + TM], [-R, R]); const xt = []; for (let q = Math.ceil(t0 / 5) * 5; q <= t0 + TM - 1; q += 5) xt.push(q); b.axes({ xt: i ? xt : [], yt: sd ? [-6, 0, 6] : [-3, 0, 3], yf: (v) => fx(v, 0) }); b.fn(f[i], t0, max(t0 + .01, t), i ? C.shu : C.x, 2, [], 700); b.text((sd ? ['和（左＋右）', '差（左−右）'] : ['左のずれ', '右のずれ'])[i] + '（cm）', 34, H * i + 6, i ? C.shu : C.x, 'left', 'top', '700'); }); b.text('時刻（秒）', b.w - 12, b.h - 3, C.ink2, 'right', 'bottom');
+    };
+    let L; back(); L = loop(cvs[0], frame); pb.textContent = L.label();
+  };
+  /* 両端を留めたN個のおもり。振動数は √(k/m) を1とする */
+  TB.chainW = (n, N) => 2 * sin(n * PI / (2 * (N + 1)));
+  S.chain = (fig) => {
+    const { cvs, P, ctls, read } = build(fig, 2); let t = 0; const N = slider(ctls, 'おもりの数 N', 1, 30, 1, 3, (v) => v + ' 個', () => { n.v = min(n.v, N.v); $('input', n.el).max = N.v; n.v = n.v; L?.draw(); }), n = slider(ctls, '基準振動の番号 n', 1, 3, 1, 1, (v) => v + ' 番', () => L?.draw()), [pb] = buttons(ctls, [['', (b) => L.toggle(b)]]); pb.style.minWidth = '5.5em';
+    const frame = (dt) => {
+      const M = N.v, k = n.v, w = TB.chainW(k, M); t += dt * w * 1.6; read.innerHTML = `${M} 個のうち <b>${k} 番</b>の基準振動　振動数 <b>${fx(w)}</b>（√(k/m) を1とする。上限は2）`;
+      const a = P[0].begin(); if (!a.w) return; a.view(18, 34, a.w - 36, a.h - 60, [0, M + 1], [-1.25, 1.25]); const c = cos(t), y = (j) => sin(j * k * PI / (M + 1)) * c; a.path([[0, 0], [M + 1, 0]], C.rule, 1.3); a.fn(y, 0, M + 1, C.ink2, 1.2, [4, 4], 300); a.path(Array.from({ length: M + 2 }, (_, j) => [j, y(j)]), C.ink2, 1.8); for (let j = 1; j <= M; j++) a.dot(a.X(j), a.Y(y(j)), M > 16 ? 5 : 8, C.x); for (const j of [0, M + 1]) a.seg(a.X(j), a.Y(-.5), a.X(j), a.Y(.5), C.ink, 5); a.text('揺れの形', 8, 6, C.x, 'left', 'top', '700');
+      const b = P[1].begin(); b.view(36, 30, b.w - 50, b.h - 78, [0, M + 1], [0, 2.2]); const st = M > 20 ? 10 : M > 8 ? 5 : 1, xt = []; for (let q = 0; q <= M; q += st) xt.push(q); b.axes({ xt, yt: [0, 1, 2], xl: '基準振動の番号 n' }); b.text('振動数', 8, 4, C.ink, 'left', 'top', '700'); b.path([[0, 2], [M + 1, 2]], C.ink2, 1.2, [6, 5]); b.text('上限', b.vx + 6, b.Y(2) - 4, C.ink2, 'left', 'bottom'); for (let j = 1; j <= M; j++) b.dot(b.X(j), b.Y(TB.chainW(j, M)), j === k ? 8 : 4.5, j === k ? C.shu : C.ink);
+    };
+    let L = loop(cvs[0], frame); pb.textContent = L.label();
+  };
+  S.heroBeads = (cv) => { const p = new Plot(cv); let t = 0; loop(cv, (dt) => { t += dt; p.begin(); const { w: W, h: H } = p; if (!W) return; const N = 13, x = (j) => W * (.06 + .88 * j / (N + 1)), y = (j) => H / 2 - H * .24 * (sin(j * PI / (N + 1)) * cos(1.1 * t) + .55 * sin(3 * j * PI / (N + 1)) * cos(3.25 * t)); for (let j = 0; j <= N; j++) p.spring(x(j), y(j), x(j + 1), y(j + 1), '#ffffff88', 5, 5); for (let j = 1; j <= N; j++) p.dot(x(j), y(j), 11, j === 7 ? '#e8502f' : '#ffffff', '#fff'); for (const j of [0, N + 1]) p.seg(x(j), H / 2 - 30, x(j), H / 2 + 30, '#ffffff', 5); }).draw(); };
+
   /* ===== 扉絵 ===== */
   S.heroSpring = (cv) => {          // 記録紙に描かれる、おもりの揺れ
     const p = new Plot(cv); let t = 0; const w = '#ffffff';

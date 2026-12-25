@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>微小振動と基準振動（解析力学 第5章）</title>
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+</head>
+<body data-vol="physics" data-ch="am-05">
+<div class="hero"><div class="in">
+  <div>
+    <p class="where"><a href="../outline.html#am">物理編 ・ 第2部 解析力学</a> ・ 第5章</p>
+    <h1>微小振動と基準振動</h1>
+    <p class="ask">もつれた揺れを、独立な揺れにほどけるか</p>
+    <p class="lead">二つの振り子を、弱いばねでつなぐ。片方だけを揺らすと、やがてその振り子は止まり、触れてもいないもう片方が大きく揺れる。しばらくすると、また入れかわる。どちらの振り子も、一つの決まった速さで揺れているとはいえない。ところが、見方を一つ変えると、この複雑な動きは、二つの単純な揺れの足し算にすぎないことがわかる。</p>
+  </div>
+  <canvas data-sim="heroBeads" role="img" aria-label="一直線に並んだ球が、二つの波の形を重ねて上下に揺れる図"></canvas>
+</div></div>
+
+<div class="page">
+<nav class="toc"></nav>
+<main class="text">
+
+<section class="goals">
+  <div><h2>この章でできるようになること</h2>
+    <ul>
+      <li>二つの振り子の間で揺れが行き来する理由を、二つの基準振動の重ね合わせで説明できる</li>
+      <li>つり合いのまわりのラグランジアンを、2次式で近似できる</li>
+      <li>運動方程式を行列で書き、固有振動数と揺れの形を求められる</li>
+      <li>基準座標を使うと、揺れが互いに独立になることを説明できる</li>
+      <li>二酸化炭素の分子の揺れを、質量とばねのモデルで計算し、限界も述べられる</li>
+      <li>並んだおもりの基準振動が、波の形になることを説明できる</li>
+    </ul></div>
+  <div><h2>先に知っておくこと</h2>
+    <ul>
+      <li>物理：<a data-ch="am-01#s5">ラグランジュ方程式</a>、<a data-ch="cm-06"></a>（<a data-w="harmonic">調和振動子</a>）</li>
+      <li>数学：<a data-ch="la-04"></a>（<a data-m="symdiag">対称行列の対角化</a>）、<a data-m="taylor">テイラー展開</a>。必要な所で参照すればよい</li>
+    </ul></div>
+</section>
+
+<h2 id="s1" data-s="1 揺れが、行ったり来たりする"><span class="n">1</span>揺れが、行ったり来たりする</h2>
+
+<p>長さの等しい二つの振り子を並べ、おもりどうしを弱いばねでつなぐ。左だけを引いて放したら、何が起こるだろうか。</p>
+
+<fieldset class="quiz guess"><legend>予想してみよう　左の振り子だけを揺らす。しばらくたつと、どうなるだろうか。</legend>
+  <div class="opts">
+    <button>二つとも、半分ずつの振幅で揺れるようになる<span class="fb">熱が広がるように、ならされていくという予想である。摩擦がなければ、どうだろうか。</span></button>
+    <button>左が止まり、右だけが揺れる<span class="fb">揺れが全部移ってしまうという予想である。その後は、どうなるだろうか。</span></button>
+    <button>左は揺れ続け、右は少しだけ揺れる<span class="fb">ばねが弱いのだから、影響も小さいはず、という予想である。</span></button>
+  </div>
+</fieldset>
+
+<figure class="sim wide" data-sim="coupled">
+  <figcaption><b>ばねでつないだ二つの振り子</b>振り子の長さは25 cm。横のずれは、見やすいように1.6倍に描く。グラフは、二つのおもりの、つり合いの位置からのずれ。「和と差で見る」を押すと、グラフが、二つのずれの和と差に変わる。摩擦はない。</figcaption>
+  <ol class="try">
+    <li>「左だけ」で始めよう。左が止まるまでに、およそ何秒かかるか。ばねを強くすると、早くなるか、遅くなるか。</li>
+    <li>「同じ向き」と「逆向き」で始めよう。揺れは、行き来するか。どちらが速く揺れるか。</li>
+    <li>「左だけ」に戻し、「和と差で見る」を押そう。二つのグラフは、それぞれ、どんな揺れになっているか。</li>
+  </ol>
+</figure>
+
+<p>左が止まり、右だけが大きく揺れる。そして、また左に戻ってくる。弱いばねでも、時間をかければ、エネルギーは全部移ってしまう。</p>
+
+<p>ところが、始め方によっては、行き来しない。二つを同じ向きに同じだけずらして放すと、ずっとそのまま揺れ続ける。逆向きに同じだけずらしても、やはりそのまま揺れ続け、こちらのほうが少し速い。</p>
+
+<p>そして、和と差のグラフを見ると、「左だけ」の複雑な揺れの中でも、和と差は、それぞれ<strong>一つの決まった速さで、きれいに揺れている</strong>。複雑に見えたのは、見る量の選び方が悪かっただけなのだろうか。</p>
+
+<ul class="asks">
+  <li><b>なぜ、和と差だと単純になるのか</b><a href="#s2">第2節</a></li>
+  <li><b>和と差では済まない、もっと複雑なものは、どうするのか</b><a href="#s3">第3節</a></li>
+  <li><b>どんな揺れでも、必ずほどけるのか</b><a href="#s4">第4節</a></li>
+  <li><b>分子の揺れも、同じようにわかるのか</b><a href="#s5">第5節</a></li>
+  <li><b>おもりを何十個も並べたら、何が起こるのか</b><a href="#s6">第6節</a></li>
+</ul>
+
+<h2 id="s2" data-s="2 和と差で見る"><span class="n">2</span>和と差で見る</h2>
+
+<p>なぜ、和と差だけが、きれいに揺れるのだろうか。運動方程式から確かめよう。</p>
+
+<p>二つのおもりの、つり合いの位置からのずれを \(\X{x_1},\ \X{x_2}\) とする。おもりの質量はどちらも \(m\)、糸の長さは \(l\)、ばねの強さは \(k\) とする。揺れが小さければ、振り子1個の復元力は \(-\dfrac{mg}l\X{x}\) である。ばねの伸びは \(\X{x_2}-\X{x_1}\) なので、</p>
+
+<div class="deriv" data-title="二つの振り子の運動方程式">
+  <ol>
+    <li>\[L&=\frac m2\left(\V{\dot x}_1^2+\V{\dot x}_2^2\right)-\frac{mg}{2l}\left(\X{x_1^2}+\X{x_2^2}\right)-\frac k2(\X{x_2}-\X{x_1})^2\]<p>小さな揺れとして、2乗の項まで書く</p></li>
+    <li>\[m\A{\ddot x}_1&=-\frac{mg}l\X{x_1}+k(\X{x_2}-\X{x_1})\]<p>\(\X{x_1}\) のラグランジュ方程式</p></li>
+    <li>\[m\A{\ddot x}_2&=-\frac{mg}l\X{x_2}-k(\X{x_2}-\X{x_1})\]<p>\(\X{x_2}\) のラグランジュ方程式</p></li>
+  </ol>
+</div>
+
+<p>\(\X{x_1}\) の式に \(\X{x_2}\) が、\(\X{x_2}\) の式に \(\X{x_1}\) が混ざっている。片方だけを解くことはできない。</p>
+
+<p>ここで、二つの式を足してみる。ばねの項が消える。次に引いてみる。今度は、ばねの項が2倍になる。</p>
+
+<div class="key" data-eq="sum-difference"><b>和と差の運動方程式</b>
+\[\begin{aligned}\A{\ddot x}_1+\A{\ddot x}_2&=-\frac gl\,(\X{x_1}+\X{x_2})\\\A{\ddot x}_1-\A{\ddot x}_2&=-\left(\frac gl+\frac{2k}m\right)(\X{x_1}-\X{x_2})\end{aligned}\]
+揺れが小さく、二つの振り子が同じ長さ・同じ質量のとき。</div>
+
+<p>和の式には和だけ、差の式には差だけが現れた。どちらも、一つの<a data-w="harmonic">調和振動子</a>の式である。角振動数は、</p>
+
+\[\omega_1=\sqrt{\frac gl},\qquad\omega_2=\sqrt{\frac gl+\frac{2k}m}\]
+
+<p>となる。</p>
+
+<p>意味を確かめよう。二つが同じ向きに揺れると、ばねは伸びも縮みもしない。だから、ばねがないときと同じ \(\omega_1\) で揺れる。逆向きに揺れると、片方が \(\X{x}\) 動くごとに、ばねは \(2\X{x}\) だけ伸びる。戻す力が増える分、速く揺れる。</p>
+
+<p>このように、全部の部分が、同じ振動数で、同時に端に着き、同時に真ん中を通る揺れを、<a data-w="normalmode">基準振動</a>という。</p>
+
+<h3>なぜ、行き来するのか</h3>
+
+<p>左だけを \(a\) ずらして放すのは、「同じ向きに \(a/2\) ずつ」と「逆向きに \(a/2\) ずつ」を、同時に始めるのと同じである。左では二つが足され、右では打ち消し合っている。</p>
+
+<div class="deriv" data-title="片方だけを揺らしたとき">
+  <ol>
+    <li>\[\X{x_1}&=\frac a2\cos\omega_1t+\frac a2\cos\omega_2t\]<p>左は、二つの和</p></li>
+    <li>\[\X{x_2}&=\frac a2\cos\omega_1t-\frac a2\cos\omega_2t\]<p>右は、二つの差</p></li>
+    <li>\[\X{x_1}&=a\cos\left(\frac{\omega_2-\omega_1}2t\right)\cos\left(\frac{\omega_1+\omega_2}2t\right)\]<p>和を積に直す公式</p></li>
+  </ol>
+</div>
+
+<p>二つの揺れの速さはわずかに違うので、少しずつずれていく。片方が半周分だけ先へ進むと、左では打ち消し合い、右では足される。左が止まり、右が大きく揺れる瞬間である。そのときは、位相の差 \((\omega_2-\omega_1)t\) が \(\pi\) になるので、</p>
+
+<div class="key" data-eq="beat-time"><b>揺れが、すっかり移るまでの時間</b>
+\[t=\frac\pi{\omega_2-\omega_1}\]
+二つの振り子が等しく、ばねが弱くて \(\omega_1\) と \(\omega_2\) が近いとき。片方だけを静かに放す。（ばねが強いと、少し残る。）</div>
+
+<p>図の最初の設定では \(\omega_1=6.26\) rad/s、\(\omega_2=6.72\) rad/sなので、6.8秒になる。ばねが弱いほど \(\omega_2\) は \(\omega_1\) に近づき、移るのに時間がかかる。それでも、いつかはほとんど全部が移る。ただし、これは二つの振り子が等しいからで、長さが違えば、一部しか移らない。</p>
+
+<p>このように、近い振動数の揺れが重なって、大きくなったり小さくなったりすることを、<a data-w="beat">うなり</a>という。二つの音叉を同時に鳴らすと、音がワーン、ワーンと強弱を繰り返すのも、同じしくみである。</p>
+
+<fieldset class="quiz"><legend>確認　「左だけ」で始めた後、左の振り子が止まっている瞬間に、「和」と「差」の揺れは、どうなっているか。</legend>
+  <div class="opts">
+    <button>どちらも止まっている<span class="fb">右の振り子が大きく揺れている。和も差も、右のずれを含んでいる。</span></button>
+    <button data-ok>どちらも、最初と同じ振幅で揺れ続けている<span class="fb">和と差は、互いに影響し合わない。行き来しているのは、和と差の重なり方だけである。</span></button>
+    <button>和だけが揺れ、差は止まっている<span class="fb">差は \(\X{x_1}-\X{x_2}\) である。右だけが動いていても、0にはならない。</span></button>
+  </div>
+</fieldset>
+
+<h2 id="s3" data-s="3 混ざった方程式を、行列で解く"><span class="n">3</span>混ざった方程式を、行列で解く</h2>
+
+<p>二つの振り子では、和と差がうまくいった。形がそろっていたからである。では、おもりの重さが違ったり、つなぎ方が非対称だったりするときは、何を足し引きすればよいのだろうか。</p>
+
+<p>勘に頼らない方法を作ろう。まず、小さな揺れなら、どんなものでも同じ形になることを確かめる。つり合いの位置からのずれを \(\X{q_1},\X{q_2},\dots\) とする。つり合いでは力が0なので、\(U\) を<a data-m="taylor">展開</a>すると1次の項がなく、最初に現れるのは2次の項である。運動エネルギーも、束縛が時間とともに動かなければ、係数をつり合いの位置での値で止めて、速度の2次式になる。</p>
+
+\[L\simeq\frac12\sum_{i,j}M_{ij}\V{\dot q}_i\V{\dot q}_j-\frac12\sum_{i,j}K_{ij}\X{q_i}\X{q_j},\qquad K_{ij}=\left.\frac{\partial^2U}{\partial\X{q_i}\partial\X{q_j}}\right|_{\text{つり合い}}\]
+
+<p>\(M_{ij}\) は、運動エネルギーの2次の係数を並べたもので、\(\V{\dot q_i}\V{\dot q_j}\) の項は、\((i,j)\) と \((j,i)\) に半分ずつ分ける。偏微分は順番を入れかえても同じなので、\(K_{ij}\) も対称である。つまり、どちらも対称な行列になる。運動方程式は、数を縦に並べた \(\X{\boldsymbol q}\) を使って、\(M\A{\ddot{\boldsymbol q}}=-K\X{\boldsymbol q}\) とまとまる。ばね1個のときの \(m\A{\ddot x}=-k\X{x}\) と、そっくりである。</p>
+
+<p>全部が同じ振動数で揺れる解を探そう。\(\X{\boldsymbol q}=\boldsymbol A\cos(\omega t+\alpha)\) とおく。\(\boldsymbol A\) は、どの部分がどれだけ揺れるかを並べた、<strong>揺れの形</strong>である。</p>
+
+<div class="key" data-eq="normal-mode-equation"><b>基準振動を決める式</b>
+\[\left(K-\omega^2M\right)\boldsymbol A=0,\qquad\det\left(K-\omega^2M\right)=0\]
+つり合いのまわりの、小さな揺れについて。行列式が0でなければ、逆行列をかけて \(\boldsymbol A=0\) だけになってしまう。</div>
+
+<p>右の式から \(\omega^2\) が決まり、それを左の式に入れると、揺れの形が決まる。\(\omega^2\) は、行列の<a data-w="eigen">固有値</a>の仲間である。そこで、基準振動の振動数を、固有振動数とよぶ。</p>
+
+<h3>二重振り子で試す</h3>
+
+<p><a data-ch="am-01#s2">第1章</a>の、糸の先にもう一つ糸をつけた二重振り子を、小さく揺らす。糸の長さも、おもりの重さも等しいとする。鉛直からの角度を \(\X{\theta_1},\X{\theta_2}\) とすると、小さな揺れでは、おもりの横の動きは \(l\X{\theta_1}\) と \(l(\X{\theta_1}+\X{\theta_2})\) になる。</p>
+
+<div class="deriv" data-title="二重振り子の固有振動数">
+  <ol>
+    <li>\[L&=\frac{ml^2}2\left\{\V{\dot \theta}_1^2+(\V{\dot \theta}_1+\V{\dot \theta}_2)^2\right\}-\frac{mgl}2\left(2\X{\theta_1^2}+\X{\theta_2^2}\right)\]<p>上の糸は、おもり2個分を支えるので2倍</p></li>
+    <li>\[M&=ml^2\begin{pmatrix}2&1\\1&1\end{pmatrix},\qquad K=mgl\begin{pmatrix}2&0\\0&1\end{pmatrix}\]<p>係数を読みとる。\(2\V{\dot \theta_1}\V{\dot \theta_2}\) は、(1,2)と(2,1)に1ずつ分ける</p></li>
+    <li>\[0&=\begin{vmatrix}2-2s&-s\\-s&1-s\end{vmatrix}=s^2-4s+2\]<p>\(s=\omega^2l/g\) とおき、各成分を \(mgl\) で割る</p></li>
+    <li data-eq="double-pendulum-frequencies">\[\omega^2&=\left(2\mp\sqrt2\right)\frac gl\]<p>遅いほうと、速いほう</p></li>
+  </ol>
+</div>
+
+<p>一行目の式 \((2-2s)A_1-sA_2=0\) に入れると、\(A_2/A_1=\pm\sqrt2\) となる。遅い揺れでは、二つの糸が同じ側に傾き、下が \(\sqrt2\) 倍だけ大きく傾く。速い揺れでは、逆の側に傾く。</p>
+
+<figure class="fig" data-fig="dpmodes"><figcaption><b>二重振り子の、二つの基準振動</b>遅いほうは、二つの糸が同じ側に傾く。速いほうは、逆の側に傾く。大きく揺らすと、この二つでは表せない動きになる。</figcaption>
+<!--fig-->
+<div class="stage">
+<svg viewBox="0 0 430 250" role="img" aria-label="二重振り子の二つの基準振動。左は二つの糸が同じ側に傾き、右は逆の側に傾く" style="max-width:494px"><path class="g" d="M70 26L150 26" stroke-width="3"/><path class="g" d="M110 26L110 200" stroke-width="1.2" stroke-dasharray="5 4"/><path class="g" d="M110 26L88.8 105.2L59.1 181.7" stroke-width="1.3" stroke-dasharray="4 4"/><circle class="g" cx="88.8" cy="105.2" r="7" stroke-width="1.3" stroke-dasharray="3 3"/><circle class="g" cx="59.1" cy="181.7" r="7" stroke-width="1.3" stroke-dasharray="3 3"/><path class="k" d="M110 26L131.2 105.2L160.9 181.7" stroke-width="2.2"/><circle class="x f" cx="131.2" cy="105.2" r="8"/><circle class="x f" cx="160.9" cy="181.7" r="8"/><path class="g" d="M280 26L360 26" stroke-width="3"/><path class="g" d="M320 26L320 200" stroke-width="1.2" stroke-dasharray="5 4"/><path class="g" d="M320 26L298.8 105.2L328.4 181.7" stroke-width="1.3" stroke-dasharray="4 4"/><circle class="g" cx="298.8" cy="105.2" r="7" stroke-width="1.3" stroke-dasharray="3 3"/><circle class="g" cx="328.4" cy="181.7" r="7" stroke-width="1.3" stroke-dasharray="3 3"/><path class="k" d="M320 26L341.2 105.2L311.6 181.7" stroke-width="2.2"/><circle class="x f" cx="341.2" cy="105.2" r="8"/><circle class="x f" cx="311.6" cy="181.7" r="8"/><text class="k" x="110" y="224">遅い揺れ</text><text class="g" x="110" y="243">同じ側に傾く</text><text class="k" x="320" y="224">速い揺れ</text><text class="g" x="320" y="243">逆の側に傾く</text></svg>
+</div>
+<!--/fig--></figure>
+
+<p>\(\sqrt2\) という半端な数は、勘では見つからない。行列の方法なら、おもりが何個でも、同じ手順で計算できる。</p>
+
+<fieldset class="quiz"><legend>確認　三つのおもりを、ばねで複雑につないだ。全体は一直線の上だけを動く。基準振動は、いくつあるか。</legend>
+  <div class="opts">
+    <button>つなぎ方によって、いくつにもなる<span class="fb">つなぎ方で変わるのは、振動数と揺れの形である。個数は、行列の大きさで決まる。</span></button>
+    <button data-ok>3個<span class="fb">自由度の数だけある。3行3列の行列式から、\(\omega^2\) についての3次方程式が出る。</span></button>
+    <button>無数にある<span class="fb">揺れ方は無数にあるが、それらは、いくつかの基準振動の重ね合わせで書ける。</span></button>
+  </div>
+</fieldset>
+
+<h2 id="s4" data-s="4 必ず、ほどける"><span class="n">4</span>必ず、ほどける</h2>
+
+<p>行列から \(\omega^2\) が求まっても、心配が残る。\(\omega^2\) が負や複素数になることはないのか。自由度の数だけの基準振動で、本当に、どんな揺れでも表せるのか。</p>
+
+<p>答えは、二つの行列が対称であることと、運動エネルギーがいつも正であることから出てくる。二つの基準振動 \(\boldsymbol A\)（\(\omega_a\)）と \(\boldsymbol B\)（\(\omega_b\)）を比べてみる。\(^{\mathsf T}\) は、縦に並べた数を横に倒す印である。</p>
+
+<div class="deriv" data-title="違う振動数の揺れは、質量をかけて「直交」する">
+  <ol>
+    <li>\[\boldsymbol B^{\mathsf T}K\boldsymbol A&=\omega_a^2\,\boldsymbol B^{\mathsf T}M\boldsymbol A\]<p>\(K\boldsymbol A=\omega_a^2M\boldsymbol A\) に、左から \(\boldsymbol B^{\mathsf T}\) をかける</p></li>
+    <li>\[\boldsymbol A^{\mathsf T}K\boldsymbol B&=\omega_b^2\,\boldsymbol A^{\mathsf T}M\boldsymbol B\]<p>役を入れかえる</p></li>
+    <li>\[0&=(\omega_a^2-\omega_b^2)\,\boldsymbol B^{\mathsf T}M\boldsymbol A\]<p>引き算する。対称な行列では、どちらから挟んでも同じ値</p></li>
+    <li data-eq="mode-orthogonality">\[\boldsymbol B^{\mathsf T}M\boldsymbol A&=0\]<p>振動数が違えば、かっこは0でない</p></li>
+  </ol>
+</div>
+
+<p>揺れの形どうしは、質量の重みをつけて「垂直」になっている。<a data-m="symdiag">対称行列の固有ベクトルが、互いに垂直になる</a>のと、同じことである。</p>
+
+<p>同じ振動数の形が二つあるときは、互いに垂直になるように選び直せる。こうして、垂直な形が、自由度の数だけそろう。</p>
+
+<p>だから、どんなずれも、垂直な座標軸に沿って分けるように、基準振動の形に分けられる。それぞれの形がどれだけ含まれるかを \(\X{Q_1},\X{Q_2},\dots\) とすると、これを<a data-w="normalcoord">基準座標</a>という。大きさを \(\boldsymbol A^{\mathsf T}M\boldsymbol A=1\) にそろえておけば、混ざった項は全部消えて、</p>
+
+<div class="key" data-eq="normal-coordinates"><b>基準座標で書いたラグランジアン</b>
+\[L=\sum_a\left(\frac12\V{\dot Q}_a^2-\frac12\omega_a^2\X{Q_a^2}\right)\]
+自由度の数だけの、互いに無関係な調和振動子の集まり。安定なつり合い（\(\omega_a^2\) がすべて正）のまわりの小さな揺れで、摩擦がないとき。</div>
+
+<p>二つの振り子の「和と差」は、一定の数 \(\sqrt{m/2}\) をかけると、この基準座標になる。もつれて見えた揺れは、安定なつり合いのまわりなら、いつでも、独立な調和振動子にほどける。あるおもりから別のおもりへエネルギーが移っても、<strong>基準振動ごとのエネルギーは、一つも変わらない</strong>。</p>
+
+<p>二つの行列が対称なので、\(\omega_a^2\) は実数になる（<a data-m="symdiag">対称行列の固有値</a>と同じ）。その値は \(\boldsymbol A^{\mathsf T}K\boldsymbol A/\boldsymbol A^{\mathsf T}M\boldsymbol A\) で、分母は運動エネルギーと同じ形だから、必ず正である。だから、\(\omega_a^2\) の符号は、分子、つまりつり合いの点での \(U\) の曲がり方で決まる。すべて正なら、つり合いは安定で、小さなずれは揺れになる。負のものが一つでもあれば、その形のずれは、揺れずに広がっていく。<a data-ch="am-02#s2">回る輪の玉</a>で、谷底が山に変わったときに起きたことである。（輪の玉では、運動エネルギーのうち速度を含まない項を、\(U\) に含めて考える。）0なら、2次の近似の範囲では、戻す力も押し出す力もない。</p>
+
+<div class="box warn"><span class="kind">よくある誤解</span>
+<h3>基準振動に分ければ、どんな揺れも解ける</h3>
+<p>基準振動にほどけるのは、\(U\) を2次式で近似したからである。揺れが大きくなると、捨てた項が効き、基準振動どうしがエネルギーをやりとりし始める。1953年から、フェルミ、パスタ、ウラム、ツィングーは、最初期のコンピュータで、力が伸びに完全には比例しないばねの鎖を計算した（報告は1955年）。エネルギーが全部の基準振動に広がると予想したのに、ほとんどが最初の形に戻ってきた。この驚きは、カオスと、形を変えない波の研究の出発点になった。</p></div>
+
+<h2 id="s5" data-s="5 分子の揺れを計算する"><span class="n">5</span>分子の揺れを計算する</h2>
+
+<p>空気中の二酸化炭素は、地面から出る赤外線を吸収し、地球を暖めている。酸素や窒素は、ほとんど吸収しない。違いは、分子の揺れ方にある。</p>
+
+<p>二酸化炭素の分子は、酸素・炭素・酸素が一直線に並ぶ。隣どうしの結びつきを、強さ \(k\) のばねとみなし、直線に沿う揺れだけを考える。酸素の質量を \(m\)、炭素の質量を \(M\) とする。</p>
+
+<figure class="fig" data-fig="co2modes"><figcaption><b>二酸化炭素の、直線に沿う揺れ</b>上は、炭素が止まり、二つの酸素が逆向きに動く。下は、二つの酸素が同じ向きに、炭素が反対向きに動く。</figcaption>
+<!--fig-->
+<div class="stage">
+<svg viewBox="0 0 430 200" role="img" aria-label="二酸化炭素の揺れ。上：酸素二つが逆向きに動き、炭素は止まる。下：酸素二つが同じ向き、炭素が反対向きに動く" style="max-width:494px"><path class="g" d="M145 48L155.9 42L159.6 54L163.3 42L167 54L170.7 42L174.4 54L178.1 42L181.9 54L185.6 42L189.3 54L193 42L196.7 54L200.4 42L204.1 54L215 48" stroke-width="1.6"/><path class="g" d="M245 48L255.9 42L259.6 54L263.3 42L267 54L270.7 42L274.4 54L278.1 42L281.9 54L285.6 42L289.3 54L293 42L296.7 54L300.4 42L304.1 54L315 48" stroke-width="1.6"/><circle class="x f" cx="130" cy="48" r="15"/><path class="v" d="M130 23L109 23" stroke-width="2.6"/><path class="v f" stroke="none" d="M98 23L109 18.4L109 27.6Z"/><circle class="k f" cx="230" cy="48" r="13"/><circle class="x f" cx="330" cy="48" r="15"/><path class="v" d="M330 23L351 23" stroke-width="2.6"/><path class="v f" stroke="none" d="M362 23L351 27.6L351 18.4Z"/><path class="g" d="M145 146L155.9 140L159.6 152L163.3 140L167 152L170.7 140L174.4 152L178.1 140L181.9 152L185.6 140L189.3 152L193 140L196.7 152L200.4 140L204.1 152L215 146" stroke-width="1.6"/><path class="g" d="M245 146L255.9 140L259.6 152L263.3 140L267 152L270.7 140L274.4 152L278.1 140L281.9 152L285.6 140L289.3 152L293 140L296.7 152L300.4 140L304.1 152L315 146" stroke-width="1.6"/><circle class="x f" cx="130" cy="146" r="15"/><path class="v" d="M130 121L143 121" stroke-width="2.6"/><path class="v f" stroke="none" d="M154 121L143 125.6L143 116.4Z"/><circle class="k f" cx="230" cy="146" r="13"/><path class="v" d="M230 121L197 121" stroke-width="2.6"/><path class="v f" stroke="none" d="M186 121L197 116.4L197 125.6Z"/><circle class="x f" cx="330" cy="146" r="15"/><path class="v" d="M330 121L343 121" stroke-width="2.6"/><path class="v f" stroke="none" d="M354 121L343 125.6L343 116.4Z"/><text class="x" x="130" y="86">O</text><text class="k" x="230" y="86">C</text><text class="x" x="330" y="86">O</text><text class="k" x="14" y="53" text-anchor="start">対称</text><text class="x" x="130" y="184">O</text><text class="k" x="230" y="184">C</text><text class="x" x="330" y="184">O</text><text class="k" x="14" y="151" text-anchor="start">反対称</text></svg>
+</div>
+<!--/fig--></figure>
+
+<p>自由度は3なので、基準振動は3個ある（\(\omega=0\) のものも、一つに数える）。左右対称な分子だから、形は計算の前に見当がつく。</p>
+
+<ul>
+  <li><strong>全体が同じ向きに動く</strong>。ばねは伸びないので、\(\omega=0\)。揺れではなく、分子がまっすぐ飛んでいくことを表す。前の章の、場所の対称性の表れである。</li>
+  <li><strong>炭素が止まり、酸素が逆向きに動く</strong>（対称な揺れ）。酸素1個が、止まった壁につながれたのと同じなので、\(\omega_{\text{対称}}^2=k/m\)。</li>
+  <li><strong>酸素が同じ向きに、炭素が反対向きに動く</strong>（反対称な揺れ）。一つ目の形 \((1,1,1)\) と、質量の重みで垂直になるので、重心は動かない。酸素が \(A\) なら、炭素は \(-2mA/M\) だけ動く。</li>
+</ul>
+
+<p>最後の揺れの振動数を求める。</p>
+
+<div class="deriv" data-title="反対称の揺れの振動数">
+  <ol>
+    <li>\[-m\omega^2A&=-k\left(A+\frac{2m}MA\right)\]<p>左の酸素の運動方程式。ばねは、酸素と炭素のずれの差だけ伸びる</p></li>
+    <li>\[\omega_{\text{反対称}}^2&=k\left(\frac1m+\frac2M\right)\]<p>\(-mA\) で割る</p></li>
+    <li data-eq="co2-ratio">\[\frac{\omega_{\text{反対称}}}{\omega_{\text{対称}}}&=\sqrt{1+\frac{2m}M}=\sqrt{1+\frac{2\times16}{12}}=1.91\]<p>ばねの強さは消える</p></li>
+  </ol>
+</div>
+
+<p>ばねの強さを知らなくても、比が決まった。測定では、対称な揺れが毎秒 \(4.16\times10^{13}\) 回、反対称な揺れが毎秒 \(7.04\times10^{13}\) 回で、比は1.69である。1.91と比べると、1割ほど違う。</p>
+
+<p>どこが足りないのだろうか。隣どうしのばねだけで、分子を表したことである。実際には、片方の結びつきが伸びると電子の並び方が変わり、もう片方の強さも変わる。さらに、対称な揺れの振動数は、分子が折れ曲がる揺れの2倍に、とても近い。このため二つが影響し合い、少しずれる。単純なモデルは、揺れの形を正しく言い当て、振動数をだいたい当て、残りのずれで、次に調べることを教えてくれる。</p>
+
+<h3>どの揺れが、赤外線を吸収するか</h3>
+
+<p>分子が赤外線を吸収するには、揺れとともに、電気の偏りが変わらなければならない。酸素はわずかに負、炭素はわずかに正に帯電している。対称な揺れでは、左右が打ち消し合い、偏りは生まれない。反対称な揺れでは、正と負の中心がずれるので、偏りが振動し、光とエネルギーをやりとりできる。折れ曲がる揺れも同じである。</p>
+
+<p>地面が出す赤外線は、折れ曲がる揺れの振動数の近くで強い。地球を暖める役目は、主にこの揺れが担っている。同じ原子が二つ並んだ酸素や窒素の分子では、どう伸び縮みしても偏りが生まれないので、ほとんど吸収しない。</p>
+
+<fieldset class="quiz"><legend>確認　炭素を、少し重い同位体（質量13）に替える。直線に沿う二つの揺れの振動数は、どうなるか。</legend>
+  <div class="opts">
+    <button>どちらも遅くなる<span class="fb">対称な揺れでは、炭素はまったく動かない。</span></button>
+    <button data-ok>反対称な揺れだけが遅くなる<span class="fb">炭素が動くのは、反対称な揺れだけである。この違いを使うと、重い炭素の割合が測れ、二酸化炭素が何から出たものかを調べる手がかりになる。</span></button>
+    <button>どちらも変わらない<span class="fb">反対称な揺れの式には、炭素の質量 \(M\) が入っている。</span></button>
+  </div>
+</fieldset>
+
+<h2 id="s6" data-s="6 おもりを、たくさん並べる"><span class="n">6</span>おもりを、たくさん並べる</h2>
+
+<p>おもりの数を増やしていくと、何が起こるだろうか。同じおもり \(N\) 個を、同じばねで一直線につなぎ、両端を壁に留める。固体の中の原子の並びの、いちばん簡単なモデルである。</p>
+
+<figure class="sim wide" data-sim="chain">
+  <figcaption><b>N個のおもりの基準振動</b>ばねに沿う方向のずれを、見やすいように、上下のずれとして描く。動きの速さは、振動数に比例させてある。もう一方のグラフは、すべての基準振動の振動数。振動数は、\(\sqrt{k/m}\) を1として表す。</figcaption>
+  <ol class="try">
+    <li>おもりを3個にして、基準振動の形を順に見よう。番号を上げると、形はどう変わるか。</li>
+    <li>おもりの数を増やすと、振動数の点はどう並ぶか。振動数は、どこまでも高くなるか。</li>
+    <li>いちばん番号の大きい基準振動では、隣どうしは、どう動いているか。</li>
+  </ol>
+</figure>
+
+<p>形は、番号が上がるごとに、山か谷が一つずつ増えていく。弦の振動とそっくりである。式で確かめよう。\(j\) 番目のおもりのずれを \(\X{q_j}\) とすると、</p>
+
+\[m\A{\ddot q}_j=k(\X{q_{j+1}}-\X{q_j})-k(\X{q_j}-\X{q_{j-1}})\]
+
+<p>図から、形は \(\sin\) の曲線を等間隔に拾ったものと予想できる。\(\X{q_j}=A\sin(j\varphi)\cos\omega t\) を入れてみる。</p>
+
+<div class="deriv" data-title="並んだおもりの固有振動数">
+  <ol>
+    <li>\[-m\omega^2\sin j\varphi&=k\left\{\sin(j+1)\varphi+\sin(j-1)\varphi-2\sin j\varphi\right\}\]<p>\(A\cos\omega t\) で割る</p></li>
+    <li>\[&=-2k(1-\cos\varphi)\sin j\varphi\]<p>\(\sin(j+1)\varphi+\sin(j-1)\varphi=2\sin j\varphi\cos\varphi\)</p></li>
+    <li>\[\omega^2&=\frac{2k}m(1-\cos\varphi)=\frac{4k}m\sin^2\frac\varphi2\]<p>\(\sin j\varphi\) が両辺から消える。どのおもりでも、同じ条件</p></li>
+  </ol>
+</div>
+
+<p>予想は当たった。壁の位置 \(j=N+1\) で動かないという条件から、\((N+1)\varphi=n\pi\) となる（\(j=0\) の壁では、\(\sin\) が自動で0になる）。\(n=N+1\) では、全部のずれが0になってしまい、それより先は、同じ形のくり返しになる。だから、\(n\) は1から \(N\) までである。</p>
+
+<div class="key" data-eq="chain-frequency"><b>両端を留めたN個のおもりの固有振動数</b>
+\[\omega_n=2\sqrt{\frac km}\,\sin\frac{n\pi}{2(N+1)}\qquad(n=1,2,\dots,N)\]
+おもりの質量とばねは、すべて等しいとする。</div>
+
+<p>三つのことが読みとれる。第一に、振動数には<strong>上限</strong> \(2\sqrt{k/m}\) がある。上限に近いのは、隣どうしが逆向きに動く、いちばん細かい形の揺れである。それより速く揺すっても、鎖の奥へは伝わらない。</p>
+
+<p>第二に、番号が \(N\) に比べて小さく、形がゆるやかなときは、\(\sin x\simeq x\) から、振動数は番号に比例する。弦の、基音と倍音の関係である。おもりが無数に並べば、粒の並びは見えなくなり、波になる。<a data-ch="wv-01"></a>の章は、ここから始まる。</p>
+
+<p>第三に、固体の中の無数の原子の揺れも、独立な調和振動子の集まりとみなせる。固体がどれだけ熱をたくわえるかを計算するには、調和振動子1個のことがわかればよい。もつれをほどく方法が、\(10^{23}\) 個の原子にも通用するのである。</p>
+
+<h2 id="s7" data-s="7 この先へ続く道"><span class="n">7</span>この先へ続く道</h2>
+
+<ol class="ladder">
+  <li><div class="w">粒の並びから、波へ<a data-ch="wv-01">波動と連続体 第1章</a></div><div><p>おもりの間隔を縮めていくと、基準振動が、弦や音の波になる。</p></div></li>
+  <li><div class="w">固体は、なぜ熱をたくわえるのか<a data-ch="sm-03">統計力学 第3章</a></div><div><p>独立な調和振動子の一つ一つに、熱のエネルギーを配る。</p></div></li>
+  <li><div class="w">結晶の中の、音の粒<a data-ch="ss-02">固体物理 第2章</a></div><div><p>量子力学では、基準振動のエネルギーが、とびとびになる。</p></div></li>
+  <li><div class="w">揺れが大きくなると<a data-ch="am-11">解析力学 第11章</a></div><div><p>二重振り子を大きく揺らすと、ほどけていた揺れがもつれ、先が読めなくなる。</p></div></li>
+  <li><div class="w">粒子は、場の基準振動<a data-ch="qf-03">場の量子論 第3章</a></div><div><p>空間いっぱいに広がる場をほどくと、調和振動子の一つ一つが、粒子を表す。</p></div></li>
+</ol>
+
+<h2 id="s8" data-s="8 まとめ"><span class="n">8</span>まとめ</h2>
+<div class="scroll"><table style="min-width:600px">
+  <thead><tr><th>何を表すか</th><th>式</th><th>本文</th><th>覚え方</th></tr></thead>
+  <tbody>
+    <tr><td>和と差</td><td>\(\A{\ddot x}_1+\A{\ddot x}_2=-\dfrac gl(\X{x_1}+\X{x_2})\) など</td><td><a data-eq="sum-difference"></a></td><td>足すとばねが消え、引くと2倍になる</td></tr>
+    <tr><td>移るまでの時間</td><td>\(t=\dfrac\pi{\omega_2-\omega_1}\)</td><td><a data-eq="beat-time"></a></td><td>近い振動数ほど、ゆっくり行き来する</td></tr>
+    <tr><td>基準振動の式</td><td>\((K-\omega^2M)\boldsymbol A=0\)</td><td><a data-eq="normal-mode-equation"></a></td><td>ばね1個の \(k=m\omega^2\) の、行列版</td></tr>
+    <tr><td>二重振り子</td><td>\(\omega^2=(2\mp\sqrt2)\dfrac gl\)</td><td><a data-eq="double-pendulum-frequencies"></a></td><td>同じ側に傾くと遅く、逆の側なら速い</td></tr>
+    <tr><td>形の直交</td><td>\(\boldsymbol B^{\mathsf T}M\boldsymbol A=0\)</td><td><a data-eq="mode-orthogonality"></a></td><td>だから、どんな揺れも分けられる</td></tr>
+    <tr><td>基準座標</td><td>\(L=\sum_a\left(\frac12\V{\dot Q}_a^2-\frac12\omega_a^2\X{Q_a^2}\right)\)</td><td><a data-eq="normal-coordinates"></a></td><td>独立な調和振動子の集まり</td></tr>
+    <tr><td>二酸化炭素</td><td>\(\sqrt{1+2m/M}\)</td><td><a data-eq="co2-ratio"></a></td><td>炭素が動くか、止まっているかの違い</td></tr>
+    <tr><td>並んだおもり</td><td>\(\omega_n=2\sqrt{\dfrac km}\sin\dfrac{n\pi}{2(N+1)}\)</td><td><a data-eq="chain-frequency"></a></td><td>上限があり、低い所では番号に比例する</td></tr>
+  </tbody></table></div>
+
+<h3 id="conv">記号の約束</h3>
+<p>同じ内容でも、本によって文字の決め方や符号が違う。ほかの本やAIの説明と式が食い違ったら、まずこの表を見よう。</p>
+<div class="scroll"><table class="conv" style="min-width:600px">
+  <thead><tr><th>記号</th><th>この章での意味</th><th>ほかの本では</th></tr></thead>
+  <tbody>
+    <tr><td>基準振動</td><td>全部が同じ振動数で揺れる動き</td><td>固有振動、規準振動、ノーマルモード、固有モードともいう</td></tr>
+    <tr><td>\(\omega_a\)</td><td>基準振動の角振動数</td><td>固有振動数というときは、\(\omega/(2\pi)\) を指すことも多い</td></tr>
+    <tr><td>\(\boldsymbol A\)</td><td>揺れの形。大きさには意味がなく、比だけが決まる</td><td>\(\boldsymbol A^{\mathsf T}M\boldsymbol A=1\) にそろえる本が多い</td></tr>
+    <tr><td>\(M\)、\(K\)</td><td>第3〜4節では、質量とばねの行列。第5節の \(M\) は、炭素の質量</td><td>\(T\)、\(V\) と書く本もある</td></tr>
+    <tr><td>\(\X{Q_a}\)</td><td>基準座標。単位は、長さ×質量の平方根</td><td>\(\xi_a\)、\(\zeta_a\) とも書く</td></tr>
+    <tr><td>\(\alpha\)</td><td>揺れの最初の位相</td><td></td></tr>
+    <tr><td>\(a\)</td><td>第2節では最初のずれ。第4節では、基準振動の番号</td><td></td></tr>
+    <tr><td>\(A\)</td><td>第5〜6節で、おもりの振幅。太字の \(\boldsymbol A\) は揺れの形</td><td></td></tr>
+    <tr><td>\(\varphi\)</td><td>隣のおもりとの、形の進み具合</td><td>こまの角度 \(\phi\) とは別</td></tr>
+  </tbody></table></div>
+
+<h2 id="discuss" data-s="AIと議論する">AIと議論して、理解を確かめる</h2>
+<p>わかったつもりかどうかは、自分の言葉で説明してみるとわかる。ふだん使っているAIに、議論の相手になってもらおう。下のボタンを押すと、選んだ節の本文、記号の約束、進め方の指示をまとめた文章がコピーされる。このページから外へは、何も送られない。</p>
+<section class="ai" data-ai="discuss">
+  <ul>
+    <li data-sec="s1">弱いばねでも、揺れが全部移ってしまうのはなぜか。弱いなら、少しだけ移るはずではないのか。</li>
+    <li data-sec="s2">揺れが行き来しているのに、「和」と「差」のエネルギーが変わらないのは、どういうことか。</li>
+    <li data-sec="s3">基準振動の個数が、自由度の数と同じになるのはなぜか。</li>
+    <li data-sec="s4">揺れが大きくなると、基準振動にほどけなくなるのはなぜか。</li>
+    <li data-sec="s5">簡単なモデルの予想が、測定と1割ずれた。このモデルは、役に立ったといえるか。</li>
+    <li data-sec="s6">並んだおもりの振動数に、上限があるのはなぜか。弦には、上限がないように見えるのはなぜか。</li>
+    <li>この章でいちばん大切だと思う考えを一つ選び、なぜ大切なのかを説明しよう。</li>
+  </ul>
+</section>
+<p class="skip">AIの説明が、いつも正しいとは限らない。式や数値が教科書と食い違ったら、<a href="#conv">記号の約束</a>の違いなのか、どちらかの誤りなのかを、自分で確かめよう。AIを使わない場合も、上の問いに紙の上で答えてみるだけで、あやしい所が見つかる。</p>
+
+<nav class="next" aria-label="次に進む">
+  <a href="../problems/am-05.html"><b>問題を解く</b>「微小振動と基準振動」11題。数学の準備運動つき</a>
+  <a href="../outline.html#la-04"><b>数学を固める</b>固有値と対角化（準備中）</a>
+  <a href="../outline.html#am-06"><b>次の章</b>状態と位相空間（準備中）</a>
+</nav>
+
+</main>
+</div>
+<script src="../assets/vendor/katex/katex.min.js"></script>
+<script src="../assets/js/tb.js"></script>
+<script src="../data/catalog.js"></script>
+<script src="../data/math-cards.js"></script>
+<script src="../data/terms.js"></script>
+<script src="../data/prompts.js"></script>
+<script src="../assets/js/ai.js"></script>
+<script src="../assets/js/sims.js"></script>
+</body>
+</html>
