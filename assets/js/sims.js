@@ -1217,6 +1217,85 @@
     }).draw();
   };
 
+  /* ===== 力学 第9章「多体系と衝突」 ===== */
+  /* 二つの玉（頭と柄の先）を固い棒でつないで投げる。玉ごとに重力と棒の力で動かす（棒の力は長さが変わらない条件から決める） */
+  TB.dumbbell = (m1, m2, w, L = .9, g = 9.8) => { const M = m1 + m2, a = L * m2 / M, b = L * m1 / M, vx = 3.1, vy = 7.4; let s = [0, a, 0, -b].map((q) => q), v = [vx - w * a, vy, vx + w * b, vy]; const h = .0005, out = [[...s]]; const acc = (s, v) => { const d = [s[0] - s[2], s[1] - s[3]], u = [v[0] - v[2], v[1] - v[3]], l2 = d[0] ** 2 + d[1] ** 2, T = m1 * m2 / M * (u[0] ** 2 + u[1] ** 2) / l2; return [-T * d[0] / m1, -g - T * d[1] / m1, T * d[0] / m2, -g + T * d[1] / m2]; };
+    for (let i = 1; i <= 3100; i++) { const A = acc(s, v), sm = s.map((q, j) => q + v[j] * h / 2), vm = v.map((q, j) => q + A[j] * h / 2), B = acc(sm, vm); s = s.map((q, j) => q + vm[j] * h); v = v.map((q, j) => q + B[j] * h); if (i % 20 === 0) out.push([...s]); } return out; };
+  S.hammer = (fig) => {
+    const { cvs, P, ctls, read } = build(fig, 1), cv = cvs[0]; cv.style.height = '390px'; let t = 0, dat; const show = [true, true, true];
+    const m = slider(ctls, '頭の質量（柄の先は0.5 kg）', .5, 4, .5, 2, (q) => fx(q, 1) + ' kg', () => go()), w = slider(ctls, '回転の速さ', 0, 14, 1, 9, (q) => q + ' rad/s', () => go()); buttons(ctls, [['投げる', () => go(), 'main']]);
+    const names = ['頭の道筋', '柄の先の道筋', '重心の道筋'], bs = buttons(ctls, names.map((n, i) => [n, (b) => { show[i] = !show[i]; b.setAttribute('aria-pressed', show[i]); L.draw(); }])); bs.forEach((b) => b.setAttribute('aria-pressed', true));
+    const R = (q) => [(m.v * q[0] + .5 * q[2]) / (m.v + .5), (m.v * q[1] + .5 * q[3]) / (m.v + .5)], go = () => { dat = TB.dumbbell(m.v, .5, w.v); t = 0; info(); L?.set(true); };
+    const info = () => { const L0 = .9, a = L0 * .5 / (m.v + .5); read.innerHTML = `重心は、頭の中心から <b>${fx(a * 100, 0)} cm</b>、柄の先から <b>${fx((L0 - a) * 100, 0)} cm</b> の所　棒が引く力 <b>${fx(m.v * .5 / (m.v + .5) * w.v ** 2 * L0, 1)} N</b>（重心の動きには関係しない）`; };
+    const frame = (dt) => {
+      if (dt) { t = min(1.55, t + dt * .55); if (t >= 1.55) { L.set(false); return; } }
+      const a = P[0].begin(), g = a.g, x0 = -1.1, k = max(1, min((a.w - 10) / 7, (a.h - 20) / 4.9)), ox = (a.w - 7 * k) / 2, X = (x) => ox + (x - x0) * k, Y = (y) => a.h - 12 - (y + 1.15) * k, i = min(dat.length - 1, Math.round(t / .01)), q = dat[i], c = R(q);
+      for (let y = -1; y <= 3; y++) a.seg(X(x0), Y(y), X(x0 + 7), Y(y), C.grid); const tr = (f, col, wd) => { g.strokeStyle = col; g.lineWidth = wd; g.beginPath(); for (let j = 0; j <= i; j++) { const p = f(dat[j]); g[j ? 'lineTo' : 'moveTo'](X(p[0]), Y(p[1])); } g.stroke(); };
+      for (let j = 0; j < i - 6; j += 13) { g.globalAlpha = .16; a.seg(X(dat[j][0]), Y(dat[j][1]), X(dat[j][2]), Y(dat[j][3]), C.ink, 5); a.dot(X(dat[j][0]), Y(dat[j][1]), 7 + 4 * sqrt(m.v), C.ink); } g.globalAlpha = 1;
+      if (show[0]) tr((p) => p, C.x, 1.8); if (show[1]) tr((p) => [p[2], p[3]], C.a, 1.8); if (show[2]) tr(R, C.shu, 3.4);
+      a.seg(X(q[0]), Y(q[1]), X(q[2]), Y(q[3]), C.ink2, 7); a.dot(X(q[2]), Y(q[3]), 9, C.a); a.dot(X(q[0]), Y(q[1]), 7 + 4 * sqrt(m.v), C.x); a.dot(X(c[0]), Y(c[1]), 6, C.shu); a.text('重心', X(c[0]) + 10, Y(c[1]) - 8, C.shu, 'left', 'bottom', '700');
+    };
+    let L; go(); t = calm ? 1.5 : 0; L = loop(cv, frame);
+  };
+
+  /* 一直線の衝突。上は床から、下は重心から見る */
+  S.collide = (fig) => {
+    const { cvs, P, ctls, read } = build(fig, 2); for (const q of cvs) q.style.height = '330px'; let t = 0; const T0 = 1.3, T1 = 2.85;
+    const m1 = slider(ctls, '左の質量', 1, 6, .5, 2, (q) => fx(q, 1) + ' kg', () => up()), m2 = slider(ctls, '右の質量', 1, 6, .5, 2, (q) => fx(q, 1) + ' kg', () => up()), v2 = slider(ctls, '右の最初の速度', -2, 1, .5, 0, (q) => fx(q, 1) + ' m/s', () => up()), e = slider(ctls, 'はね返り係数', 0, 1, .05, 1, (q) => fx(q), () => up()); buttons(ctls, [['ぶつける', () => { t = 0; L.set(true); }, 'main']]);
+    const V1 = 2, st = () => { const M = m1.v + m2.v, V = (m1.v * V1 + m2.v * v2.v) / M; return { M, V, a: [V1, v2.v], b: [(1 + e.v) * V - e.v * V1, (1 + e.v) * V - e.v * v2.v] }; }, K = (u) => .5 * m1.v * u[0] ** 2 + .5 * m2.v * u[1] ** 2;
+    const up = () => { t = 0; info(); L?.set(true); }, info = () => { const s = st(), h = t > T0, u = h ? s.b : s.a; read.innerHTML = `${h ? '衝突の後' : '衝突の前'}：左 <b>${fx(u[0])} m/s</b>、右 <b>${fx(u[1])} m/s</b>　運動量の合計 <b>${fx(m1.v * u[0] + m2.v * u[1])} kg·m/s</b>　運動エネルギー <b>${fx(K(u))} J</b>　重心の速度 <b>${fx(s.V)} m/s</b>`; };
+    const frame = (dt) => {
+      if (dt) { t = min(T1, t + dt * .8); info(); if (t >= T1) { L.set(false); return; } }
+      const s = st(), q = t - T0, u = q > 0 ? s.b : s.a, a = P[0].begin(), g = a.g, k = max(1, a.w) / 8.4, sz = (m) => 15 + 9 * sqrt(m), w1 = sz(m1.v), w2 = sz(m2.v);
+      const row = (y, V, name) => { a.text(name, 6, y - 84, C.ink, 'left', 'top', '700'); a.seg(0, y, a.w, y, C.ink2, 1.6); const off = V ? 0 : -s.V * 0, x1 = a.w / 2 + off + (u[0] - V) * q * k, x2 = a.w / 2 + off + (u[1] - V) * q * k; const c = (x, w, m, col, vv) => { g.fillStyle = col; g.beginPath(); g.roundRect(x, y - w - 5, w, w, 3); g.fill(); a.dot(x + w * .25, y - 4, 4, C.ink); a.dot(x + w * .75, y - 4, 4, C.ink); if (abs(vv) > .03) a.arrow(x + w / 2, y - w - 14, x + w / 2 + vv * 26, y - w - 14, C.v, 3); }; c(x1 - w1, w1, m1.v, C.x, u[0] - V); c(x2, w2, m2.v, C.volt, u[1] - V); const cx = a.w / 2 + (s.V - V) * q * k; a.dot(cx, y + 11, 5, C.shu); a.text('重心', cx + 9, y + 11, C.shu, 'left', 'middle'); };
+      row(a.h * .4, 0, '床から見る'); row(a.h * .9, s.V, '重心と一緒に動いて見る');
+      const b = P[1].begin(), KV = .5 * s.M * s.V ** 2, k0 = K(s.a), k1 = K(s.b), top = max(k0, 1) * 1.15; b.view(40, 28, b.w - 54, b.h - 66, [0, 2], [0, top]); const stp = top > 14 ? 5 : top > 6 ? 2 : 1; b.axes({ yt: Array.from({ length: Math.floor(top / stp) + 1 }, (_, i) => i * stp) }); b.text('運動エネルギー（J）', b.vx - 30, 4, C.ink, 'left', 'top', '700');
+      [[k0, '衝突の前'], [k1, '衝突の後']].forEach(([z, n], i) => { const x = b.X(i + .22), w = b.X(i + .78) - x; b.text(n, x + w / 2, b.vy + b.vh + 6, C.ink2, 'center', 'top'); if (i && t < T0) return; b.g.globalAlpha = .35; b.g.fillStyle = C.v; b.g.fillRect(x, b.Y(KV), w, b.Y(0) - b.Y(KV)); b.g.globalAlpha = 1; b.g.fillRect(x, b.Y(z), w, b.Y(KV) - b.Y(z)); if (b.Y(0) - b.Y(KV) > 18) b.text('重心の運動', x + w / 2, (b.Y(0) + b.Y(KV)) / 2, C.ink, 'center', 'middle'); if (b.Y(KV) - b.Y(z) > 18) b.text('相対運動', x + w / 2, (b.Y(z) + b.Y(KV)) / 2, C.raise, 'center', 'middle', '700'); });
+    };
+    let L; up(); t = calm ? T1 : 0; L = loop(cvs[0], frame); info();
+  };
+
+  /* 円い玉の平面での弾性衝突 */
+  S.billiard = (fig) => {
+    const { cvs, P, ctls, read } = build(fig, 1), cv = cvs[0]; cv.style.height = '430px'; let t = 0, tried = false; let T1 = 4.2; const T0 = 1.5, r = .32, V0 = 1.6;
+    const b = slider(ctls, '狙いのずれ（玉の直径を1とする）', -.95, .95, .05, .5, (q) => fx(q), () => { tried = true; up(); }), m = slider(ctls, '手玉の質量（的玉を1とする）', .3, 3, .1, 1, (q) => fx(q, 1) + '倍', () => up()); buttons(ctls, [['突く', () => { t = 0; L.set(true); }, 'main']]);
+    const st = () => { const s = b.v, n = [sqrt(1 - s * s), -s], M = m.v + 1, k = 2 * m.v / M * V0 * n[0], u2 = [k * n[0], k * n[1]], u1 = [V0 - u2[0] / m.v, -u2[1] / m.v]; return { n, u1, u2, V: m.v * V0 / M }; }, deg = (u) => atan2(u[1], u[0]) * 180 / PI;
+    const up = () => { t = 0; const s = st(), h1 = Math.hypot(...s.u1), h2 = Math.hypot(...s.u2), g = h1 > .02 && h2 > .02 ? abs(deg(s.u1) - deg(s.u2)) : null; read.innerHTML = `衝突の後：手玉 <b>${fx(h1 / V0 * 100, 0)}%</b> の速さ、的玉 <b>${fx(h2 / V0 * 100, 0)}%</b> の速さ　二つの進む向きの間の角度 <b>${g === null ? '（片方が止まる）' : fx(min(g, 360 - g), 0) + '°'}</b>`; L?.set(true); };
+    const geo = (a) => ({ cx: a.w * .42, k: max(1, min(a.w / 7.2, a.h / 6)) });
+    const frame = (dt) => {
+      if (P[0].w > 0) { const s = st(), z = geo(P[0]), H = (P[0].h || 430) * .235 / z.k - r - .03, y0 = b.v * 2 * r, y1 = max(.05, abs(s.u1[1])), y2 = max(.05, abs(s.u2[1])); T1 = T0 + max(.3, min(2.4, (H - abs(y0)) / y1, H / y2)); } if (dt) { t = min(T1, t + dt * 1.1); if (t >= T1) { L.set(false); return; } } t = min(t, T1);
+      const s = st(), q = t - T0, a = P[0].begin(), g = a.g, { cx, k } = geo(a), y0 = b.v * 2 * r, x0 = -2 * r * s.n[0];
+      const row = (cy, V, name, real) => { g.save(); g.beginPath(); g.rect(0, cy - a.h * .235, a.w, a.h * .47); g.clip(); g.fillStyle = C.soft; g.fillRect(0, cy - a.h * .235, a.w, a.h * .47); const p1 = q < 0 ? [x0 + (V0 - V) * q, y0] : [x0 + (s.u1[0] - V) * q, y0 + s.u1[1] * q], p2 = q < 0 ? [-V * q, 0] : [(s.u2[0] - V) * q, s.u2[1] * q], X = (p) => cx + p[0] * k, Y = (p) => cy - p[1] * k;
+        g.save(); g.setLineDash([4, 5]); a.seg(0, Y([0, y0]), X([x0, y0]), Y([0, y0]), C.rule, 1.4); g.restore(); if (q > 0) { a.seg(X([x0, y0]), Y([x0, y0]), X(p1), Y(p1), C.x, 2); a.seg(X([0, 0]), Y([0, 0]), X(p2), Y(p2), C.shu, 2); } a.dot(X(p2), Y(p2), r * k, C.shu); a.dot(X(p1), Y(p1), r * k, C.x); a.text(name, 8, cy - a.h * .235 + 7, C.ink, 'left', 'top', '700'); if (real && !tried && q < -.6) a.text('つまんで上下に動かす', X(p1) + r * k + 8, Y(p1) - 12, C.ink, 'left', 'middle', '700'); g.restore(); };
+      row(a.h * .24, 0, '床から見る', true); row(a.h * .755, s.V, '重心と一緒に動いて見る', false);
+    };
+    drag(cv, (px, py) => { const { k } = geo(P[0]), y = py > P[0].h / 2 ? P[0].h * .755 : P[0].h * .24; tried = true; b.v = max(-.95, min(.95, (y - py) / k / 2 / r)); up(); });
+    let L; up(); t = calm ? T1 : 0; L = loop(cv, frame);
+  };
+
+  /* ロケットの式。破線は目標の速さ */
+  S.rocket = (fig) => {
+    const { cvs, P, ctls, read } = build(fig, 2); for (const q of cvs) q.style.height = '330px'; let t = 1e3; const GO = [[9.4, '地球を回る軌道'], [12.6, '地球の引力から脱出']];
+    const u = slider(ctls, '噴射の速さ', 2, 10, .1, 3, (q) => fx(q, 1) + ' km/s', () => up()), r = slider(ctls, '質量の比（打ち上げ÷燃えつき）', 1, 20, .5, 4, (q) => fx(q, 1) + '倍', () => up()); buttons(ctls, [['打ち上げる', () => { t = 0; L.set(true); }, 'main']]);
+    const up = () => { const v = u.v * Math.log(r.v), g = GO.filter((q) => v >= q[0]).at(-1); read.innerHTML = `増える速さ <b>${fx(v, 1)} km/s</b>　打ち上げの重さのうち、燃料は <b>${fx((1 - 1 / r.v) * 100, 0)}%</b>　${g ? `<b>「${g[1]}」に届く</b>` : '地球を回る軌道には届かない'}`; L?.draw(); };
+    const frame = (dt) => {
+      const T = 5; if (dt) { t += dt; if (t > T) { t = 1e3; L.set(false); return; } } const f = min(1, t / T), m = r.v - (r.v - 1) * f, v = u.v * Math.log(r.v / m), a = P[0].begin(), g = a.g;
+      const W = min(74, a.w * .22), H = a.h * .6, x = a.w * .3, y = a.h * .16; g.fillStyle = C.soft; g.strokeStyle = C.ink2; g.lineWidth = 2; g.beginPath(); g.moveTo(x - W / 2, y + H); g.lineTo(x - W / 2, y + 30); g.quadraticCurveTo(x - W / 2, y, x, y - 26); g.quadraticCurveTo(x + W / 2, y, x + W / 2, y + 30); g.lineTo(x + W / 2, y + H); g.closePath(); g.fill(); g.stroke();
+      const full = (1 - 1 / r.v), hh = (H - 34) * full * (r.v > 1 ? (m - 1) / (r.v - 1) : 0); g.fillStyle = C.v; g.globalAlpha = .75; g.fillRect(x - W / 2 + 4, y + H - 4 - hh, W - 8, hh); g.globalAlpha = 1; if (f < 1 && r.v > 1) for (let i = 0; i < 9; i++) { g.globalAlpha = .7 - i * .07; g.fillStyle = C.shu; g.beginPath(); g.arc(x + sin(i * 2.4 + t * 9) * (4 + i * 1.3), y + H + 6 + i * 6, 6 + i * .5, 0, 7); g.fill(); } g.globalAlpha = 1;
+      const tx = x + W / 2 + 18; a.text('燃料', tx, y + H - 14, C.v, 'left', 'middle', '700'); a.text('残りの質量', tx, y + 40, C.ink2); a.text(fx(m, 1) + ' 倍', tx, y + 60, C.ink, 'left', 'alphabetic', '700'); a.text('増えた速さ', tx, y + 92, C.ink2); a.text(fx(v, 1) + ' km/s', tx, y + 112, C.ink, 'left', 'alphabetic', '700');
+      const b = P[1].begin(); b.view(36, 28, b.w - 50, b.h - 76, [1, 20], [0, 20]); b.axes({ xt: [1, 5, 10, 15, 20], yt: [0, 5, 10, 15, 20], xl: '質量の比' }); b.text('増える速さ（km/s）', b.vx - 28, 4, C.v, 'left', 'top', '700'); for (const [q, n] of GO) { b.path([[1, q], [20, q]], C.ink2, 1.4, [6, 5]); b.text(n, b.vx + b.vw - 2, b.Y(q) - 4, C.ink2, 'right', 'bottom'); } b.fn((q) => u.v * Math.log(q), 1, 20, C.v, 2.6); b.dot(b.X(r.v), b.Y(min(20, u.v * Math.log(r.v))), 6.5, C.v);
+    };
+    const L = loop(cvs[0], frame, false); up(); L.draw();
+  };
+  S.heroHammer = (cv) => {
+    const p = new Plot(cv); let t = 0; loop(cv, (dt) => {
+      t = (t + dt * .42) % 1.25; p.begin(); const { w: W, h: H, g } = p; if (!W) return; const at = (q) => [W * (.04 + .92 * q), H * (.88 - 2.9 * q * (1 - q))], L = H * .34;
+      g.save(); g.setLineDash([7, 7]); g.strokeStyle = '#ffb27a'; g.lineWidth = 2.5; g.beginPath(); for (let i = 0; i <= 60; i++) g[i ? 'lineTo' : 'moveTo'](...at(i / 60)); g.stroke(); g.restore();
+      const draw = (q, al) => { const [x, y] = at(q), z = -1.2 + q * 9.5, c = cos(z), s = sin(z); g.globalAlpha = al; p.seg(x + c * L * .2, y + s * L * .2, x - c * L * .8, y - s * L * .8, '#ffffff', 8); g.save(); g.translate(x + c * L * .2, y + s * L * .2); g.rotate(z); g.fillStyle = '#c9d5f5'; g.beginPath(); g.roundRect(-H * .05, -H * .11, H * .1, H * .22, 5); g.fill(); g.restore(); if (al === 1) p.dot(x, y, 7, '#e8502f', '#ffffff'); };
+      for (let i = 0; i < 9; i++) if (i / 8.5 < t - .04) draw(i / 8.5, .22); if (t <= 1) draw(t, 1); g.globalAlpha = 1;
+    }).draw();
+  };
+
   /* ===== 扉絵 ===== */
   S.heroSpring = (cv) => {          // 記録紙に描かれる、おもりの揺れ
     const p = new Plot(cv); let t = 0; const w = '#ffffff';
