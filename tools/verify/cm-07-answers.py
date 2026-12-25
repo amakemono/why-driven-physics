@@ -46,4 +46,5 @@ def shift(eps):              # GM=1, r≈1, F=1/r²+3εℓ/r⁴（L²=ℓ）
     return pk[1]-pk[0]-2*M.pi
 show('問11 係数',shift(1e-4)/1e-4,6*M.pi,5e-3)
 c=2.998e8; a=.3871*AU; show('問11',6*M.pi*G*Ms/c**2/(a*(1-.2056**2))*(100*YR/(87.969*86400))*206265,43,5e-3)
+show('地表からの脱出 km/s',M.sqrt(2*9.8*6.37e6)/1e3,11.2,.005)
 print('NG',ng); raise SystemExit(ng>0)
