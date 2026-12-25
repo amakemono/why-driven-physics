@@ -1731,6 +1731,41 @@
   };
   S.heroFlow = (cv) => { const p = new Plot(cv), F = TB.flow, B0 = F.ring(1.5, .3, .5, 700), B1 = F.ring(-1, 2.35, .32, 500); let B = [B0, B1], t = 0; loop(cv, (dt) => { t += dt * .5; if (t > 9) { t = 0; B = [B0, B1]; } else if (dt) B = B.map((b) => F.step(F.K.pend.f, b, dt * .5)); p.begin(); const { w: W, h: H } = p; if (!W) return; p.view(W * .03, H * .06, W * .94, H * .88, [-PI, PI], [-3.1, 3.1]); for (const e of [-.7, -.2, .4, 1, 1.7, 2.7]) for (const z of [1, -1]) { const m = e < 1 ? Math.acos(-e) : PI, a = []; for (let i = 0; i <= 100; i++) { const q = -m * cos(PI * i / 100); a.push([q, z * sqrt(max(0, 2 * (e + cos(q))))]); } p.path(a, e === 1 ? '#ffb27a' : '#ffffff55', e === 1 ? 2 : 1.2); } const g = p.g; g.save(); g.beginPath(); g.rect(p.vx, 0, p.vw, H); g.clip(); B.forEach((b, j) => { for (let s = -1; s <= 5; s++) { g.beginPath(); b.forEach(([q, v], i) => g[i ? 'lineTo' : 'moveTo'](p.X(q - s * 2 * PI), p.Y(v))); g.closePath(); g.fillStyle = j ? '#ffffffcc' : '#e8502fdd'; g.fill(); } }); g.restore(); }).draw(); };
 
+  /* ########## 解析力学 第8章 ########## */
+  /* 旗の形（裏返りがわかる）。辺を細かく分けて、曲がる変換にも使う */
+  TB.flag = (x = .45, y = .25, s = 1, n = 12) => { const c = [[0, 0], [.18, 0], [.18, .5], [.62, .5], [.62, .92], [0, .92]].map(([a, b]) => [x + a * s, y + b * s]), o = []; c.forEach((a, i) => { const b = c[(i + 1) % c.length]; for (let k = 0; k < n; k++) o.push([a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n]); }); return o; };
+  const poly2 = (a, P, col, op = .4) => { const g = a.g; g.beginPath(); P.forEach(([x, y], i) => g[i ? 'lineTo' : 'moveTo'](a.X(x), a.Y(y))); g.closePath(); g.fillStyle = col; g.globalAlpha = op; g.fill(); g.globalAlpha = 1; g.strokeStyle = col; g.lineWidth = 2; g.stroke(); };
+  /* 二つの平面を、縦横同じ目盛りで描く */
+  const plane = (a, R, xl, yl, cx = C.x, cy = C.v) => { const s = max(1, min(a.w - 24, a.h - 40)), k = s / (2 * R), hx = (a.w - 24) / 2 / k, hy = (a.h - 40) / 2 / k; a.view(12, 28, a.w - 24, a.h - 40, [-hx, hx], [-hy, hy]); const st = R > 3 ? 2 : 1; for (let i = -Math.floor(hx / st) * st; i <= hx; i += st) a.seg(a.X(i), a.vy, a.X(i), a.vy + a.vh, C.grid, 1); for (let i = -Math.floor(hy / st) * st; i <= hy; i += st) a.seg(a.vx, a.Y(i), a.vx + a.vw, a.Y(i), C.grid, 1); a.seg(a.vx, a.Y(0), a.vx + a.vw, a.Y(0), C.ink2, 1.2); a.seg(a.X(0), a.vy, a.X(0), a.vy + a.vh, C.ink2, 1.2); a.text(xl, a.w - 12, a.Y(0) + 5, cx, 'right', 'top', '700'); a.text(yl, a.X(0) + 7, a.vy - 2, cy, 'left', 'top', '700'); };
+  /* 座標の変え方。M は点の行き先、J は偏微分 [Q_q, Q_p, P_q, P_p] */
+  TB.canon = (() => { const lin = (n, a, b, c, d) => ({ n, M: ([q, p]) => [a * q + b * p, c * q + d * p], J: () => [a, b, c, d] }), u = PI / 5; return [lin('両方を2倍', 2, 0, 0, 2), lin('2倍と半分', 2, 0, 0, .5), lin('入れかえる', 0, 1, 1, 0), lin('回す', cos(u), sin(u), -sin(u), cos(u)), lin('斜めにずらす', 1, .8, 0, 1), { n: '曲げる', M: ([q, p]) => [q, p + .4 * q * q], J: ([q]) => [1, 0, .8 * q, 1] }]; })();
+  S.canon = (fig) => {
+    const { cvs, P, ctls, read } = build(fig, 2), K = TB.canon, R0 = 1.25; for (const q of cvs) q.style.height = '330px'; let k = 0, t = .6; const fl = TB.flag(.25, .15, .8);
+    const bs = buttons(ctls, K.map((v, i) => [v.n, () => { k = i; info(); L?.draw(); }])), [pb] = buttons(ctls, [['', (b) => L.toggle(b)]]); pb.style.minWidth = '5.5em';
+    const info = () => { const J = K[k].J([.5, .5]), d = J[0] * J[3] - J[1] * J[2]; bs.forEach((b, i) => b.setAttribute('aria-pressed', i === k)); read.innerHTML = `面積の倍率 <b>${fx(d, 2)}</b>${d < 0 ? '（裏返っている）' : ''}　二つの矢印を見比べよう`; };
+    const frame = (dt) => {
+      t += dt * .7; const s = [R0 * sin(t), R0 * cos(t)], v = [s[1], -s[0]], a = P[0].begin(); if (!a.w) return; const ring = Array.from({ length: 121 }, (_, i) => [R0 * sin(i * PI / 60), R0 * cos(i * PI / 60)]), w = .75;
+      plane(a, 3, 'q', 'p'); a.text('もとの座標', 6, 4, C.ink, 'left', 'top', '700'); poly2(a, fl, C.a, .3); a.path(ring, C.x, 1.8); a.arrow(a.X(s[0]), a.Y(s[1]), a.X(s[0] + v[0] * w), a.Y(s[1] + v[1] * w), C.v, 3.4); a.dot(a.X(s[0]), a.Y(s[1]), 7, C.x);
+      const b = P[1].begin(), m = K[k], J = m.J(s), d = J[0] * J[3] - J[1] * J[2], c = m.M(s), V = [J[0] * v[0] + J[1] * v[1], J[2] * v[0] + J[3] * v[1]]; plane(b, 3, 'Q', 'P', C.ink, C.ink); b.text('新しい座標', 6, 4, C.ink, 'left', 'top', '700'); poly2(b, fl.map(m.M), C.a, .3); b.path(ring.map(m.M), C.x, 1.8);
+      b.arrow(b.X(c[0]), b.Y(c[1]), b.X(c[0] + V[0] * w), b.Y(c[1] + V[1] * w), C.v, 4.5); b.arrow(b.X(c[0]), b.Y(c[1]), b.X(c[0] + V[0] / d * w), b.Y(c[1] + V[1] / d * w), C.ink, 1.6); b.dot(b.X(c[0]), b.Y(c[1]), 7, C.x);
+    };
+    let L; info(); L = loop(cvs[0], frame); pb.textContent = L.label();
+  };
+  /* G が生み出す流れ：dq=∂G/∂p, dp=-∂G/∂q */
+  TB.gen = [{ n: '運動量', f: () => [1, 0], M: ([q, p], s) => [q + s, p] }, { n: '位置', f: () => [0, -1], M: ([q, p], s) => [q, p - s] }, { n: 'ばねのエネルギー', f: ([q, p]) => [p, -q], M: ([q, p], s) => [q * cos(s) + p * sin(s), p * cos(s) - q * sin(s)] }, { n: '位置×運動量', f: ([q, p]) => [q, -p], M: ([q, p], s) => [q * exp(s), p * exp(-s)] }];
+  S.genflow = (fig) => {
+    const { cvs, P, ctls, read } = build(fig, 1), K = TB.gen; cvs[0].style.height = '360px'; let k = 0, s = 0; const TM = [1.4, 1.4, 2 * PI, .85], fl = TB.flag(.35, .3, .9);
+    const bs = buttons(ctls, K.map((v, i) => [v.n, () => { k = i; s = 0; if (L && !L.on) L.toggle(pb); L?.draw(); }])); buttons(ctls, [['もう一度流す', () => { s = 0; if (!L.on) L.toggle(pb); L.draw(); }, 'main']]); const [pb] = buttons(ctls, [['', (b) => L.toggle(b)]]); pb.style.minWidth = '5.5em';
+    const frame = (dt) => {
+      s = min(TM[k], s + dt * (k === 2 ? .8 : .45)); const F = fl.map((q) => K[k].M(q, s)); bs.forEach((b, i) => b.setAttribute('aria-pressed', i === k)); read.innerHTML = `選んだ量 <b>${K[k].n}</b>　変化の大きさ <b>${fx(s, 2)}</b>　旗の面積 <b>${fx(TB.flow.area(F), 2)}</b>（最初は ${fx(TB.flow.area(fl), 2)}）`;
+      const a = P[0].begin(); if (!a.w) return; plane(a, 2.3, 'q', 'p'); const hx = a.xr[1], hy = a.yr[1]; for (let x = -Math.floor(hx / .6) * .6; x <= hx - .3; x += .6) for (let y = -Math.floor(hy / .6) * .6; y <= hy - .2; y += .6) { const v = K[k].f([x, y]), l = Math.hypot(...v); if (l < .05) continue; const w = .17 * min(l, 2.4), X = a.X(x), Y = a.Y(y), X2 = a.X(x + v[0] / l * w), Y2 = a.Y(y + v[1] / l * w); a.g.globalAlpha = .55; a.seg(X, Y, X2, Y2, C.ink2, 1.4); const th = atan2(Y2 - Y, X2 - X); for (const e of [.5, -.5]) a.seg(X2, Y2, X2 - 6 * cos(th + e), Y2 - 6 * sin(th + e), C.ink2, 1.4); a.g.globalAlpha = 1; }
+      a.path([...fl, fl[0]], C.a, 1.4, [4, 4]); poly2(a, F, C.a, .45);
+    };
+    let L; if (calm) s = .8; L = loop(cvs[0], frame); pb.textContent = L.label();
+  };
+  /* 面積を変えない変換（ずらす変換を二つ重ねたもの）で、格子がゆがむ */
+  S.heroGrid = (cv) => { const p = new Plot(cv); let t = 1.2; loop(cv, (dt) => { t += dt * .5; p.begin(); const { w: W, h: H } = p; if (!W) return; const k = 46, a = .55 * sin(t), b = .4 * sin(t * .73 + 1), M = (x, y) => { const X = x + a * sin(y * 1.1), Y = y + b * sin(X * .9); return [W / 2 + X * k, H / 2 - Y * k]; }, g = p.g, nx = Math.ceil(W / 2 / k) + 1, ny = Math.ceil(H / 2 / k) + 1; g.lineWidth = 1.3; g.strokeStyle = '#ffffff66'; for (let i = -nx; i <= nx; i++) { g.beginPath(); for (let j = -ny * 6; j <= ny * 6; j++) g[j > -ny * 6 ? 'lineTo' : 'moveTo'](...M(i, j / 6)); g.stroke(); } for (let i = -ny; i <= ny; i++) { g.beginPath(); for (let j = -nx * 6; j <= nx * 6; j++) g[j > -nx * 6 ? 'lineTo' : 'moveTo'](...M(j / 6, i)); g.stroke(); } const cell = (x, y, c) => { g.beginPath(); for (let i = 0; i < 40; i++) { const u = (i % 10) / 10, s = Math.floor(i / 10), q = [[u, 0], [1, u], [1 - u, 1], [0, 1 - u]][s]; g[i ? 'lineTo' : 'moveTo'](...M(x + q[0], y + q[1])); } g.closePath(); g.fillStyle = c; g.fill(); }; cell(-2, 0, '#e8502fdd'); cell(1, 1, '#ffffffcc'); cell(3, -1, '#ffb27acc'); }).draw(); };
+
   /* ===== 扉絵 ===== */
   S.heroSpring = (cv) => {          // 記録紙に描かれる、おもりの揺れ
     const p = new Plot(cv); let t = 0; const w = '#ffffff';

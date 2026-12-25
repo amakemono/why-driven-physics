@@ -45,7 +45,7 @@ function math(name, src, big) {
 const oldNames = ['hooke', 'linearity'];   // 「もの-何」の決まりより前につけた名前。名前は変えないので、そのまま使う
 const usedTerms = new Set();
 function scan(name, s, dir) {
-  for (const m of s.replace(/\\\([\s\S]*?\\\)|\\\[[\s\S]*?\\\]/g, '').matchAll(/\[[wm]:\w+|\{\{[\w-]+|\[\[\w+|\*\*|\$/g)) err(name, '下書きの略記が残っている', m[0]);   // 章を組み立てる途中の印
+  for (const m of s.replace(/\\\([\s\S]*?\\\)|\\\[[\s\S]*?\\\]/g, '').matchAll(/\[[wm]:\w+|\{\{[\w-]+|\[\[|\*\*|\$/g)) err(name, '下書きの略記が残っている', m[0]);   // 章を組み立てる途中の印
   for (const m of s.matchAll(/data-m="([^"]+)"/g)) if (!TB.cards[m[1]]) err(name, '数学カードがない', m[1]);
   for (const m of s.matchAll(/data-w="([^"]+)"/g)) { usedTerms.add(m[1]); if (!TB.terms[m[1]]) err(name, '用語がない', m[1]); }
   const def = [...s.matchAll(/<(?!a\b)\w+[^>]*data-eq="([^"]+)"/g)].map((m) => m[1]), ref = new Set([...s.matchAll(/<a[^>]*data-eq="([^"]+)"/g)].map((m) => m[1]));
