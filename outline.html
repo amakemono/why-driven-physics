@@ -166,7 +166,7 @@ TB.page = () => {
   const ref = (id) => { const c = TB.ch(id); return `<a href="#${id}">${c.part.t}${c.ex ? ' ' + TB.chNo(c) : TB.no(c.part, id).n}「${c.t}」</a>`; };
   for (const [v, ps] of [['physics', phys], ['math', math]]) $('#p-' + v).innerHTML = ps.map((p, i) => `
     <section class="part ${v[0]}" id="${p.id}"><header><h3>${v === 'physics' ? `第${i + 1}部 ` : ''}${p.t}</h3><p>${p.adv ? '【発展】' : ''}${p.lead}</p>${p.pre ? `<p class="pre">先に読む部：${p.pre.length ? p.pre.map((q) => by(q).t).join('、') : 'なし（ここから始める）'}</p>` : ''}</header>
-    <ol>${p.ch.map((c) => `<li id="${c.id}"><span class="n${c.ex ? ' ex' : ''}">${TB.no(p, c.id).n}</span><div><b>${c.t}</b>${c.ready ? `<a class="tag" href="${v}/${c.id}.html">サンプルを読む</a>` : ''}
+    <ol>${p.ch.map((c) => `<li id="${c.id}"><span class="n${c.ex ? ' ex' : ''}">${TB.no(p, c.id).n}</span><div><b>${c.t}</b>${c.ready ? `<a class="tag" href="${v}/${c.id}.html">読む</a>` : ''}
       ${c.q ? `<span class="q">${c.q}</span>` : ''}<span class="k">${c.k}</span>
       ${c.m ? `<span class="m">使う数学：${c.m.map(ref).join('、')}</span>` : usedBy[c.id] ? `<span class="m">使う物理：${usedBy[c.id].slice(0, 5).map(ref).join('、')}${usedBy[c.id].length > 5 ? ` ほか${usedBy[c.id].length - 5}章` : ''}</span>` : ''}</div></li>`).join('')}</ol></section>`).join('');
 };
