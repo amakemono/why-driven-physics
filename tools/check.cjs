@@ -15,7 +15,7 @@ const run = (f) => (0, eval)(read(f));
 ['data/catalog.js', 'data/math-cards.js', 'data/terms.js', 'data/prompts.js', ...ls('data/problems', '.js')].forEach(run);
 TB.macros = (0, eval)('({' + read('assets/js/tb.js').match(/const macros = \{([\s\S]*?)\n  \};/)[1] + '})'); run('assets/js/ai.js');
 
-const ch = new Map(TB.parts.flatMap((p) => p.ch.map((c, i) => [c.id, { ...c, p, no: i + 1, file: `${p.vol}/${c.id}.html` }])));
+const ch = new Map(TB.parts.flatMap((p) => p.ch.map((c) => [c.id, { ...c, p, no: p.ch.filter((d) => !d.ex === !c.ex).indexOf(c) + 1, file: `${p.vol}/${c.id}.html` }])));
 const pages = ['index.html', 'outline.html', 'glossary.html', 'physics.html', 'math.html', 'problems.html', 'solutions.html', ...['physics', 'math', 'problems', 'solutions'].flatMap((d) => ls(d, '.html'))];
 
 /* ページの中の位置（id）。JavaScript が作るものも足す */
@@ -50,9 +50,9 @@ function scan(name, s, dir) {
   const def = [...s.matchAll(/<(?!a\b)\w+[^>]*data-eq="([^"]+)"/g)].map((m) => m[1]), ref = new Set([...s.matchAll(/<a[^>]*data-eq="([^"]+)"/g)].map((m) => m[1]));
   for (const r of ref) if (!def.includes(r)) err(name, '引用した式がない', r);
   def.forEach((d, i) => { if (def.indexOf(d) !== i) err(name, '式の名前が重なっている', d); if (!ref.has(d)) note(name, '名前をつけたのに引用していない式', d); if (!/^[a-z0-9]+(-[a-z0-9]+)+$/.test(d) && !oldNames.includes(d)) note(name, '式の名前は「もの-何」の形に', d); });
-  for (const m of s.matchAll(/data-ch="([a-z]{2}-\d\d)(?:#(\w+))?"/g)) { const c = ch.get(m[1]); if (!c) err(name, '章がない', m[1]); else if (m[2] && c.ready && !ids[c.file].has(m[2])) err(name, '章の中の位置がない', m[0]); }
-  for (const m of s.matchAll(/data-ch="([a-z]{2}-\d\d)[^"]*">([^<]+?) 第(\d+)章</g)) { const c = ch.get(m[1]); if (c && (c.p.t !== m[2] || c.no !== +m[3])) err(name, '章のリンクの文字と台帳が違う', m[0]); }
-  for (const m of s.matchAll(/href="(?:\.\.\/physics\/|\.\.\/math\/)?([a-z]{2}-\d\d)\.html"><b>次の章<\/b>([^<]+)</g)) { const c = ch.get(m[1]); if (!c || !m[2].includes(c.t)) err(name, '「次の章」の題と、開くページが違う', `${m[1]} ${m[2]}`); }
+  for (const m of s.matchAll(/data-ch="([a-z]{2}-(?:\d\d|ex\d+))(?:#(\w+))?"/g)) { const c = ch.get(m[1]); if (!c) err(name, '章がない', m[1]); else if (m[2] && c.ready && !ids[c.file].has(m[2])) err(name, '章の中の位置がない', m[0]); }
+  for (const m of s.matchAll(/data-ch="([a-z]{2}-(?:\d\d|ex\d+))[^"]*">([^<]+?) (第|エクストラ)(\d+)章?</g)) { const c = ch.get(m[1]); if (c && (c.p.t !== m[2] || c.no !== +m[4] || !!c.ex !== (m[3] !== '第'))) err(name, '章のリンクの文字と台帳が違う', m[0]); }
+  for (const m of s.matchAll(/href="(?:\.\.\/physics\/|\.\.\/math\/)?([a-z]{2}-(?:\d\d|ex\d+))\.html"><b>(?:次の章|エクストラ\d+)<\/b>([^<]+)</g)) { const c = ch.get(m[1]); if (!c || !m[2].includes(c.t)) err(name, '「次の章」の題と、開くページが違う', `${m[1]} ${m[2]}`); }
   for (const m of s.matchAll(/href="([^"$]+)"/g)) {
     if (/^https?:/.test(m[1])) { err(name, '外部へのリンク', m[1]); continue; }
     const [f, h] = m[1].split('#'), t = f ? path.posix.normalize(dir + '/' + f) : name;
@@ -66,7 +66,8 @@ for (const [id, c] of ch) for (const d of ['problems', 'solutions']) if (!!c.set
 const used = new Set([...ch.values()].flatMap((c) => c.m || []));
 for (const p of TB.parts) for (const q of p.pre || []) if (!TB.parts.some((x) => x.id === q)) err('台帳', p.id, '先に読む部がない', q);
 for (const [id, c] of ch) {
-  if (id !== `${c.p.id}-${String(c.no).padStart(2, '0')}`) err('台帳', id, `id の番号が、部の中の順番（${c.no}）と違う`);
+  if (id !== `${c.p.id}-${c.ex ? 'ex' + c.no : String(c.no).padStart(2, '0')}`) err('台帳', id, `id の番号が、部の中の順番（${c.ex ? 'エクストラ' : ''}${c.no}）と違う`);
+  if (!c.ex && c.p.ch.findIndex((d) => d.ex) >= 0 && c.p.ch.findIndex((d) => d.ex) < c.p.ch.findIndex((d) => d.id === id)) err('台帳', id, 'エクストラは、部のふつうの章の後に置く');
   for (const m of c.m || []) if (ch.get(m)?.p.vol !== 'math') err('台帳', id, '数学の章がない', m);
   if (!!c.ready !== fs.existsSync(c.file)) err('台帳', id, c.ready ? 'ready なのにファイルがない' : 'ファイルがあるのに ready がない');
   if (c.p.vol === 'math' && !used.has(id)) note('台帳', id, '物理のどの章からも使われていない');
@@ -79,6 +80,7 @@ for (const b of require('./figs.cjs').sync(false)) err('図', b);
 /* 章に必要な部品 */
 for (const c of [...ch.values()].filter((x) => x.ready && fs.existsSync(x.file))) {
   const s = read(c.file), need = (ok, what, f = err) => { if (!ok) f(c.file, what); };
+  need(s.includes(`・ ${c.ex ? 'エクストラ' + c.no : `第${c.no}章`}</p>`), '扉に書いた章の番号が、台帳と違う'); if (c.ex) need(/<p class="skip"><strong>この章はエクストラである/.test(s), 'エクストラの章の初めに、飛ばせることを書いていない');
   need(s.includes(`data-ch="${c.id}"`), 'body の data-ch が章の番号と違う'); need(/<section class="goals">/.test(s), '到達目標（.goals）がない'); need(/<nav class="next"/.test(s), '章の終わりの行き先（.next）がない');
   need(/<h3 id="conv">/.test(s), '「記号の約束」（id="conv"）がまだない', c.p.vol === 'physics' ? err : note);
   need(/data-ai="discuss"/.test(s), '「議論」の問い（data-ai="discuss"）がまだない', c.p.vol === 'physics' ? err : note);

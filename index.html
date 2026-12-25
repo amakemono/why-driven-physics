@@ -60,7 +60,7 @@
     <li><b>何も知らない状態から読む</b><a href="physics/cm-06.html#s1">「振動」の第1節</a>は、海で時刻を知るという問いから始まります。ばねを引いて放し、1往復の時間を測ってみてください。</li>
     <li><b>見えない力を測る</b><a href="physics/cm-06.html#s2">第2節の図</a>で、ばねにおもりをつるします。つり合いを使って、目に見えない力の大きさを読みとります。</li>
     <li><b>雨粒の速さの謎を解く</b><a href="physics/cm-03.html#s1">「いろいろな力と運動」の第1節</a>では、紙カップを落とし、写真の間隔から速さを測ります。4枚重ねると何倍の速さになるか、予想してから試してください。<a href="problems/cm-03.html">問題11題</a>と<a href="solutions/cm-03.html">解説</a>もあります。</li>
-    <li><b>コースを作って、球を走らせる</b><a href="physics/cm-04.html#s1">「仕事とエネルギー」の第1節</a>では、コースの形を手で変えられます。形が違っても、着いたときの速さが同じになるかを試してください。</li><li><b>同じボールを、二か所から見る</b><a href="physics/cm-08.html#s1">「非慣性系」の第1節</a>では、まっすぐ投げたボールが、回る台の上からどう見えるかを試せます。<a href="physics/cm-08.html#s5">第5節</a>では、台風の渦を作れます。</li><li><b>こまを倒してみる</b><a href="physics/cm-10.html#s1">「剛体の運動」の第1節</a>で、こまの回転を少しずつ遅くしてください。どこから倒れるでしょうか。</li><li><b>写真から、爆発の威力を見破る</b><a href="physics/cm-12.html#s1">「次元解析とスケーリング」の第1節</a>で、曲線を点に合わせると、秘密だったエネルギーが読みとれます。</li><li><b>名前の理由を知る</b>「語」の印がついた語を押すと、その言葉がなぜ大切で、どの分野につながるのかが開きます。まとめて読むなら<a href="glossary.html">用語集</a>へどうぞ。</li>
+    <li><b>コースを作って、球を走らせる</b><a href="physics/cm-04.html#s1">「仕事とエネルギー」の第1節</a>では、コースの形を手で変えられます。形が違っても、着いたときの速さが同じになるかを試してください。</li><li><b>同じボールを、二か所から見る</b><a href="physics/cm-08.html#s1">「非慣性系」の第1節</a>では、まっすぐ投げたボールが、回る台の上からどう見えるかを試せます。<a href="physics/cm-08.html#s5">第5節</a>では、台風の渦を作れます。</li><li><b>こまを倒してみる</b><a href="physics/cm-10.html#s1">「剛体の運動」の第1節</a>で、こまの回転を少しずつ遅くしてください。どこから倒れるでしょうか。</li><li><b>写真から、爆発の威力を見破る</b><a href="physics/cm-ex1.html#s1">「次元解析とスケーリング」の第1節</a>で、曲線を点に合わせると、秘密だったエネルギーが読みとれます。</li><li><b>名前の理由を知る</b>「語」の印がついた語を押すと、その言葉がなぜ大切で、どの分野につながるのかが開きます。まとめて読むなら<a href="glossary.html">用語集</a>へどうぞ。</li>
     <li><b>数学へ寄り道する</b><a href="physics/cm-06.html#s3">物理編の第3節</a>で「数」の印がついた語を押すと、読んでいる行の横に数学の要点が開きます。式の番号を押すと、離れた所の式もその場で見られます。</li>
     <li><b>式を分解する</b><a href="physics/cm-06.html#s2">運動方程式</a>の各部分に触れると、その部分の意味と単位が光ります。</li>
     <li><b>近似が破れる瞬間を見る</b><a href="physics/cm-06.html#s7">谷底の図</a>で振幅を大きくすると、教科書の公式がどこから使えなくなるかがわかります。</li>
@@ -82,10 +82,10 @@
 <script src="assets/js/sims.js"></script>
 <script>
 {
-  const n = (v) => TB.parts.filter((p) => p.vol === v), c = (v) => n(v).reduce((s, p) => s + p.ch.length, 0);
-  document.getElementById('sum').textContent = `物理編は${n('physics').length}部${c('physics')}章、数学編は${n('math').length}部${c('math')}章の計画です。問題集と解説集は各章に対応し、1章あたり8〜12題を目安にしています。いま読めるのは、力学の全12章（物理編・問題集・解説集）と、数学編の「定数係数の2階線形微分方程式」です。`;
+  const n = (v) => TB.parts.filter((p) => p.vol === v), c = (v) => TB.count(n(v));
+  document.getElementById('sum').textContent = `物理編は${n('physics').length}部${c('physics')}章、数学編は${n('math').length}部${c('math')}章の計画です。問題集と解説集は各章に対応し、1章あたり8〜12題を目安にしています。いま読めるのは、力学の全11章とエクストラ1（物理編・問題集・解説集）と、数学編の「定数係数の2階線形微分方程式」です。`;
   const last = TB.store.get('last');
-  if (last && /^(physics|math)\/[a-z]{2}-\d\d\.html#[\w-]+$/.test(last.u)) { const r = document.getElementById('resume'), a = r.querySelector('a'); r.hidden = false; a.href = last.u; a.textContent = `${last.t} ・ ${last.s}`; }
+  if (last && /^(physics|math)\/[a-z]{2}-(\d\d|ex\d+)\.html#[\w-]+$/.test(last.u)) { const r = document.getElementById('resume'), a = r.querySelector('a'); r.hidden = false; a.href = last.u; a.textContent = `${last.t} ・ ${last.s}`; }
 }
 </script>
 </body>

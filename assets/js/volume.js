@@ -5,8 +5,8 @@ TB.page = () => {
   const open = (c) => (book ? c.ready : c.set), what = { physics: '章を読む', math: '章を読む', problems: '問題を解く', solutions: '解説を読む' }[v];
   let rest = 0;
   for (const p of parts) {
-    const list = p.ch.map((c, i) => [c, i + 1]).filter(([c]) => open(c)); rest += p.ch.length - list.length; if (!list.length) continue;
-    $('#list').append(el(`<section class="vpart"><h2>${p.t}</h2><ol class="vlist">${list.map(([c, n]) => `<li><a href="${v}/${c.id}.html" title="${what}"><span class="n">第${n}章</span><span><b>${c.t}</b>${c.q ? `<span class="q">${c.q}</span>` : ''}<span class="k">${c.k}</span></span></a></li>`).join('')}</ol></section>`));
+    const list = p.ch.map((c) => [c, TB.no(p, c.id).t]).filter(([c]) => open(c)); rest += p.ch.length - list.length; if (!list.length) continue;
+    $('#list').append(el(`<section class="vpart"><h2>${p.t}</h2><ol class="vlist">${list.map(([c, n]) => `<li><a href="${v}/${c.id}.html" title="${what}"><span class="n">${n}</span><span><b>${c.t}</b>${c.q ? `<span class="q">${c.q}</span>` : ''}<span class="k">${c.k}</span></span></a></li>`).join('')}</ol></section>`));
   }
   $('#rest').innerHTML = book ? `ほかの${rest}章は準備中です。<a href="outline.html#${v}">全体構成</a>で、予定している章と、その問いを見られます。` : 'ほかの章は準備中です。物理編の章ができるのに合わせて増えます。';
   const last = TB.store.get('last');
