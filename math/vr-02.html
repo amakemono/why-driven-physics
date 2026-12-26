@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>未定乗数法とルジャンドル変換（変分法 第2章）</title>
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<style>
+.uses{columns:2 280px;column-gap:40px;list-style:none;padding:0!important}
+.uses li{break-inside:avoid;border-top:1px solid var(--rule);padding:9px 0;margin:0!important;font-size:14.5px;line-height:1.7}
+.uses a{color:var(--t-physics);font-weight:700}
+</style>
+</head>
+<body data-vol="math" data-ch="vr-02">
+<div class="hero"><div class="in">
+  <div>
+    <p class="where"><a href="../outline.html#vr">数学編 ・ 変分法</a> ・ 第2章</p>
+    <h1>未定乗数法とルジャンドル変換</h1>
+    <p class="ask">自由に動けないとき、「いちばん高い所」はどう探すのか</p>
+    <p class="lead">山道を歩く人にとっての最高点は、山頂ではない。道という条件の中での最高点を探す方法が、未定乗数法である。後半では、関数を「値」ではなく「傾き」で語り直す、ルジャンドル変換を作る。二つとも、解析力学と熱力学の土台になる。</p>
+  </div>
+  <canvas data-sim="heroEnvelope" role="img" aria-label="たくさんの接線に包まれて、放物線の形が浮かび上がる図"></canvas>
+</div></div>
+
+<div class="page">
+<nav class="toc"></nav>
+<main class="text">
+
+<section class="goals">
+  <div><h2>この章でできるようになること</h2>
+    <ul>
+      <li>条件つきの極値を、未定乗数法で求められる</li>
+      <li>乗数の値が何を表すかを説明できる</li>
+      <li>凸関数を、弦と接線の両方の図で説明できる</li>
+      <li>ルジャンドル変換を計算し、もう一度変換して元に戻せる</li>
+      <li>ラグランジアンからハミルトニアンを作る計算を、ルジャンドル変換として読める</li>
+    </ul></div>
+  <div><h2>先に知っておくこと</h2>
+    <ul>
+      <li><a data-ch="va-01"></a>（勾配は、等高線に垂直）</li>
+      <li><a data-ch="ca-05"></a>（全微分）</li>
+      <li>この章を使う物理：<a data-ch="am-02"></a>、<a data-ch="am-07"></a></li>
+    </ul></div>
+</section>
+<p>自由に動けないとき、「いちばん高い所」はどう探すのか</p>
+<p>lead: 山道を歩く人にとっての最高点は、山頂ではない。道という条件の中での最高点を探す方法が、未定乗数法である。後半では、関数を「値」ではなく「傾き」で語り直す、ルジャンドル変換を作る。二つとも、解析力学と熱力学の土台になる。</p>
+<p>hero: heroEnvelope</p>
+<p>alt: たくさんの接線に包まれて、放物線の形が浮かび上がる図</p>
+<p>goal: 条件つきの極値を、未定乗数法で求められる</p>
+<p>goal: 乗数の値が何を表すかを説明できる</p>
+<p>goal: 凸関数を、弦と接線の両方の図で説明できる</p>
+<p>goal: ルジャンドル変換を計算し、もう一度変換して元に戻せる</p>
+<p>goal: ラグランジアンからハミルトニアンを作る計算を、ルジャンドル変換として読める</p>
+<p>pre: <a data-ch="va-01"></a>（勾配は、等高線に垂直）</p>
+<p>pre: <a data-ch="ca-05"></a>（全微分）</p>
+<p>pre: この章を使う物理：<a data-ch="am-02"></a>、<a data-ch="am-07"></a></p>
+<p>next: ../physics/am-07.html | 物理へ戻る | 解析力学 第7章「ハミルトン形式」</p>
+<p>use: 束縛力は未定乗数として現れ、ハミルトニアンはラグランジアンのルジャンドル変換になる。熱力学の自由エネルギーも、内部エネルギーのルジャンドル変換である。どれも、「何を変数に選べば、問題が解きやすいか」という同じ問いから生まれる。</p>
+
+
+<h2 id="s1" data-s="1 山道の、いちばん高い所"><span class="n">1</span>山道の、いちばん高い所</h2>
+<p>山の斜面に、一本の道がついている。山頂は通らない。この道の上で、いちばん高い所はどこだろうか。</p>
+
+<p>地図の上で、道と等高線を見比べながら歩いてみよう。道が等高線を<strong>横切って</strong>いる間は、まだ登っているか、下っている。登っているなら、先へ進めばよい。下っているなら、戻ればよい。最高点では、道は等高線を横切れない。つまり、<strong>等高線に触れて、同じ向きに並ぶ</strong>はずである。</p>
+
+<p>この観察を式にすれば、条件つきの最大や最小を探す、一般の方法になる。</p>
+
+<ul class="asks">
+  <li><b>「触れている」ことを、式でどう書くか</b><a href="#s2">第2節</a></li>
+  <li><b>出てくる余分な数には、意味があるのか</b><a href="#s3">第3節</a></li>
+  <li><b>関数を、傾きで語り直すことはできるか</b><a href="#s5">第5節</a></li>
+  <li><b>それが、力学や熱の理論でどう使われるのか</b><a href="#s6">第6節</a></li>
+</ul>
+
+
+<h2 id="s2" data-s="2 二つの勾配が、そろう"><span class="n">2</span>二つの勾配が、そろう</h2>
+<p>高さを \(f(x,y)\)、道を \(g(x,y)=c\) とする。道は、\(g\) という別の「地形」の等高線だとみなせる。<a data-ch="va-01#s2">勾配は等高線に垂直</a>なので、二本の等高線が触れて同じ向きに並ぶなら、二つの勾配は、同じ直線の上に並ぶ。</p>
+
+<figure class="fig" data-fig="lagtan"><figcaption><b>触れるときと、横切るとき</b>道 \(g=c\) と、\(f\) の等高線。左では、道は等高線を横切り、右では触れている。</figcaption>
+<!--fig-->
+<div class="stage">
+<svg viewBox="0 0 300 200" role="img" aria-label="道が、等高線を横切る点" style="max-width:345px"><path class="g" d="M203.8 190L196.4 187.3L188.8 185.1L181.2 183.3L173.5 181.8L165.7 180.8L157.9 180.2L150 180L142.1 180.2L134.3 180.8L126.5 181.8L118.8 183.3L111.2 185.1L103.6 187.3L96.2 190" stroke-width="1.3"/><path class="g" d="M240 174.1L231.7 169.6L223.2 165.6L214.5 162L205.6 158.8L196.6 156.1L187.4 153.9L178.2 152.2L168.8 151L159.4 150.2L150 150L140.6 150.2L131.2 151L121.8 152.2L112.6 153.9L103.4 156.1L94.4 158.8L85.5 162L76.8 165.6L68.3 169.6L60 174.1" stroke-width="1.3"/><path class="g" d="M255 148.1L245.3 142.9L235.4 138.2L225.3 133.9L214.9 130.3L204.4 127.2L193.7 124.6L182.9 122.6L172 121.2L161 120.3L150 120L139 120.3L128 121.2L117.1 122.6L106.3 124.6L95.6 127.2L85.1 130.3L74.7 133.9L64.6 138.2L54.7 142.9L45 148.1" stroke-width="1.3"/><path class="g" d="M270 122.2L259 116.2L247.6 110.7L236 105.9L224.2 101.7L212.1 98.2L199.9 95.2L187.5 93L175.1 91.3L162.6 90.3L150 90L137.4 90.3L124.9 91.3L112.5 93L100.1 95.2L87.9 98.2L75.8 101.7L64 105.9L52.4 110.7L41 116.2L30 122.2" stroke-width="1.3"/><path class="g" d="M285 96.2L272.6 89.4L259.8 83.3L246.8 77.9L233.4 73.2L219.9 69.2L206.1 65.9L192.2 63.3L178.2 61.5L164.1 60.4L150 60L135.9 60.4L121.8 61.5L107.8 63.3L93.9 65.9L80.1 69.2L66.6 73.2L53.2 77.9L40.2 83.3L27.4 89.4L15 96.2" stroke-width="1.3"/><path class="x" d="M14 55.3L22 62.7L30 69.6L38 76.1L46 82.1L54 87.7L62 92.9L70 97.6L78 101.9L86 105.7L94 109L102 111.9L110 114.4L118 116.4L126 118L134 119.1L142 119.8L150 120L158 119.8L166 119.1L174 118L182 116.4L190 114.4L198 111.9L206 109L214 105.7L222 101.9L230 97.6L238 92.9L246 87.7L254 82.1L262 76.1L270 69.6L278 62.7L286 55.3" stroke-width="3"/><path class="v" d="M70 97.6L87.9 149.6" stroke-width="2.4"/><path class="v f" stroke="none" d="M91.5 160L83.5 151.1L92.3 148.1Z"/><path class="k" d="M70 97.6L56.8 121.2" stroke-width="4"/><path class="k f" stroke="none" d="M51.4 130.8L52.8 118.9L60.8 123.4Z"/><circle class="k f" cx="70" cy="97.6" r="4.5"/><text class="k h" x="8" y="20" text-anchor="start">道が、等高線を横切る点</text><text class="v" x="114" y="155.6" text-anchor="start"><tspan class="r">∇</tspan><tspan class="i">f</tspan></text><text class="k" x="42" y="137.6" text-anchor="end"><tspan class="r">∇</tspan><tspan class="i">g</tspan></text><text class="x" x="286" y="52" text-anchor="end">道 <tspan class="i">g</tspan><tspan class="r">=</tspan><tspan class="i">c</tspan></text><text class="g" x="286" y="188" text-anchor="end">下ほど高い</text></svg>
+<svg viewBox="0 0 300 200" role="img" aria-label="道が、等高線に触れる点" style="max-width:345px"><path class="g" d="M203.8 190L196.4 187.3L188.8 185.1L181.2 183.3L173.5 181.8L165.7 180.8L157.9 180.2L150 180L142.1 180.2L134.3 180.8L126.5 181.8L118.8 183.3L111.2 185.1L103.6 187.3L96.2 190" stroke-width="1.3"/><path class="g" d="M240 174.1L231.7 169.6L223.2 165.6L214.5 162L205.6 158.8L196.6 156.1L187.4 153.9L178.2 152.2L168.8 151L159.4 150.2L150 150L140.6 150.2L131.2 151L121.8 152.2L112.6 153.9L103.4 156.1L94.4 158.8L85.5 162L76.8 165.6L68.3 169.6L60 174.1" stroke-width="1.3"/><path class="g" d="M255 148.1L245.3 142.9L235.4 138.2L225.3 133.9L214.9 130.3L204.4 127.2L193.7 124.6L182.9 122.6L172 121.2L161 120.3L150 120L139 120.3L128 121.2L117.1 122.6L106.3 124.6L95.6 127.2L85.1 130.3L74.7 133.9L64.6 138.2L54.7 142.9L45 148.1" stroke-width="1.3"/><path class="g" d="M270 122.2L259 116.2L247.6 110.7L236 105.9L224.2 101.7L212.1 98.2L199.9 95.2L187.5 93L175.1 91.3L162.6 90.3L150 90L137.4 90.3L124.9 91.3L112.5 93L100.1 95.2L87.9 98.2L75.8 101.7L64 105.9L52.4 110.7L41 116.2L30 122.2" stroke-width="1.3"/><path class="g" d="M285 96.2L272.6 89.4L259.8 83.3L246.8 77.9L233.4 73.2L219.9 69.2L206.1 65.9L192.2 63.3L178.2 61.5L164.1 60.4L150 60L135.9 60.4L121.8 61.5L107.8 63.3L93.9 65.9L80.1 69.2L66.6 73.2L53.2 77.9L40.2 83.3L27.4 89.4L15 96.2" stroke-width="1.3"/><path class="x" d="M14 55.3L22 62.7L30 69.6L38 76.1L46 82.1L54 87.7L62 92.9L70 97.6L78 101.9L86 105.7L94 109L102 111.9L110 114.4L118 116.4L126 118L134 119.1L142 119.8L150 120L158 119.8L166 119.1L174 118L182 116.4L190 114.4L198 111.9L206 109L214 105.7L222 101.9L230 97.6L238 92.9L246 87.7L254 82.1L262 76.1L270 69.6L278 62.7L286 55.3" stroke-width="3"/><path class="v" d="M150 120L150 175" stroke-width="2.4"/><path class="v f" stroke="none" d="M150 186L145.4 175L154.6 175Z"/><path class="k" d="M150 120L150 147" stroke-width="4"/><path class="k f" stroke="none" d="M150 158L145.4 147L154.6 147Z"/><circle class="k f" cx="150" cy="120" r="4.5"/><text class="k h" x="8" y="20" text-anchor="start">道が、等高線に触れる点</text><text class="v" x="164" y="182" text-anchor="start"><tspan class="r">∇</tspan><tspan class="i">f</tspan></text><text class="k" x="136" y="154" text-anchor="end"><tspan class="r">∇</tspan><tspan class="i">g</tspan></text><text class="x" x="286" y="52" text-anchor="end">道 <tspan class="i">g</tspan><tspan class="r">=</tspan><tspan class="i">c</tspan></text><text class="g" x="286" y="188" text-anchor="end">下ほど高い</text></svg>
+</div>
+<!--/fig--></figure>
+
+<div class="key"><b>未定乗数法</b>
+<p>\(g(x,y)=c\) のもとで \(f\) が極値をとる点では、\(\nabla g\ne\boldsymbol0\) なら、</p>
+\[\nabla f=\lambda\,\nabla g\]
+<p>となる数 \(\lambda\) がある。これと \(g=c\) を連立して、\(x,y,\lambda\) を求める。</p></div>
+
+<details class="proof"><summary>証明</summary>
+<p>\(\nabla g\ne\boldsymbol0\) なら、その点の近くの道は、なめらかな曲線 \(\boldsymbol r(s)\) で表せる（陰関数の定理）。道の上では \(g\) が一定なので、\(\nabla g\cdot\dv{\boldsymbol r}s=0\)。極値の点では、\(f(\boldsymbol r(s))\) の微分が0なので、\(\nabla f\cdot\dv{\boldsymbol r}s=0\)。平面では、道の向きに垂直な方向は一つしかないので、\(\nabla f\) は \(\nabla g\) の定数倍になる。（証明終）</p></details>
+
+<p>\(\lambda\) を<strong>未定乗数</strong>という。\(\mathcal L=f-\lambda(g-c)\) とおけば、\(x,y,\lambda\) のそれぞれで偏微分して0とおくことが、上の条件とちょうど同じになる。条件のついた二変数の問題を、条件のない三変数の問題に取りかえたことになる。</p>
+
+<div class="deriv" data-title="例：周の長さ \(4\ell\) の長方形で、面積を最大にする">
+  <p>縦と横を \(x,y\) とする。\(f=xy\)、\(g=x+y=2\ell\)。</p>
+  <ol>
+    <li>\[(y,\ x)&=\lambda(1,\ 1)\]<p>\(\nabla f=\lambda\nabla g\)</p></li>
+    <li>\[x&=y=\lambda\]<p>二つの成分を比べる</p></li>
+    <li>\[x&=y=\ell\]<p>条件 \(x+y=2\ell\) に入れる</p></li>
+  </ol>
+</div>
+
+<p>正方形になる。この問題なら、\(y=2\ell-x\) と置きかえて、一変数にしても解ける。しかし、条件が複雑で、一つの変数について解けないときや、変数の対称性をこわしたくないときには、未定乗数法が力を発揮する。</p>
+
+<div class="box warn"><span class="kind">つまずきやすい点</span>
+<h4>見つかるのは「候補」である</h4>
+<p>未定乗数法で求まるのは、最大、最小、またはそのどちらでもない点の候補である。どれなのかは、値を比べたり、形を考えたりして、別に確かめる。長方形の例では、細長くすると面積が0に近づくので、見つかったただ一つの点が最大だとわかる。</p></div>
+
+<fieldset class="quiz"><legend>確認　円 \(x^2+y^2=1\) の上で、\(f=x+2y\) の最大値はいくつか。</legend>
+  <div class="opts">
+    <button>\(3\)<span class="fb">\(x=y=1\) は、円の上にない。</span></button>
+    <button data-ok>\(\sqrt5\)<span class="fb">\((1,2)=\lambda(2x,2y)\) から、\((x,y)\) は \((1,2)\) の向き。円の上の点は \(\frac1{\sqrt5}(1,2)\) で、値は \(\frac5{\sqrt5}=\sqrt5\)。</span></button>
+    <button>\(2\)<span class="fb">\((0,1)\) での値である。少し右へずらすと、もっと大きくなる。</span></button>
+  </div>
+</fieldset>
+
+
+<h2 id="s3" data-s="3 乗数は、条件のきつさを表す"><span class="n">3</span>乗数は、条件のきつさを表す</h2>
+<p>\(\lambda\) は、計算のために持ちこんだ数に見える。しかし、意味がある。</p>
+
+<p>条件の値 \(c\) を少しゆるめたら、最大値 \(f^*(c)\) は、どれだけ増えるだろうか。</p>
+
+<div class="deriv" data-title="最大値の、条件への応じ方">
+  <ol>
+    <li>\[\dv{f^*}c&=\nabla f\cdot\dv{\boldsymbol r^*}c\]<p>最大の点 \(\boldsymbol r^*(c)\) が動く</p></li>
+    <li>\[&=\lambda\,\nabla g\cdot\dv{\boldsymbol r^*}c\]<p>最大の点では \(\nabla f=\lambda\nabla g\)</p></li>
+    <li>\[&=\lambda\]<p>\(g(\boldsymbol r^*(c))=c\) を \(c\) で微分すると、\(\nabla g\cdot\dv{\boldsymbol r^*}c=1\)</p></li>
+  </ol>
+</div>
+
+<p>\(\lambda\) は、<strong>条件を1だけゆるめたときの、最大値の増え方</strong>である。力学では、束縛をゆるめようとすることに逆らう力、つまり<a data-w="constraint">束縛力</a>になる。<a data-ch="am-02#s6">ラグランジュ方程式の未定乗数</a>が束縛力を与えたのは、偶然ではない。</p>
+
+<h3>条件がいくつもあるとき</h3>
+<p>変数が \(n\) 個、条件が \(g_1=c_1,\cdots,g_k=c_k\) と \(k\) 本あるときは、乗数を条件の数だけ用意する。</p>
+
+\[\nabla f=\lambda_1\nabla g_1+\cdots+\lambda_k\nabla g_k\]
+
+<p>動ける方向は、すべての \(\nabla g_i\) に垂直な方向である（\(\nabla g_i\) は、互いに独立とする）。そのどれについても \(f\) が変わらないなら、\(\nabla f\) には、\(\nabla g_i\) の張る空間からはみ出した成分がない。それを書いた式である。</p>
+
+<div class="deriv" data-title="例：対称行列と固有値">
+  <p>\(f=\boldsymbol x^\top A\boldsymbol x\) を、\(\boldsymbol x^\top\boldsymbol x=1\) のもとで停留にする。\(A\) は対称とする。</p>
+  <ol>
+    <li>\[2A\boldsymbol x&=\lambda\cdot2\boldsymbol x\]<p>\(\nabla(\boldsymbol x^\top A\boldsymbol x)=2A\boldsymbol x\)</p></li>
+    <li>\[A\boldsymbol x&=\lambda\boldsymbol x\]</li>
+    <li>\[f&=\boldsymbol x^\top A\boldsymbol x=\lambda\]<p>停留の点での値は、固有値になる</p></li>
+  </ol>
+</div>
+
+<p><a data-ch="la-04">固有ベクトル</a>は、単位球面の上で、2次形式が停留になる向きだった。慣性モーメントが最大と最小になる軸が、<a data-w="principalaxis">慣性主軸</a>であることも、ここからわかる。</p>
+
+
+<h2 id="s4" data-s="4 下にふくらんだ関数"><span class="n">4</span>下にふくらんだ関数</h2>
+<p>後半の準備として、「一つだけ谷がある」形を、はっきり定めておく。</p>
+
+<div class="key"><b>凸関数</b>
+<p>グラフの上のどの2点を結んだ線分（弦）も、グラフの下に出ない関数を、<strong>凸関数</strong>という。</p>
+\[f\bigl((1-s)a+sb\bigr)\le(1-s)f(a)+sf(b)\qquad(0\le s\le1)\]</div>
+
+<p>なめらかな関数なら、見分け方は簡単である。</p>
+
+<div class="thm"><b>定理1（凸関数の見分け方）</b>
+<p>2回微分できる関数について、次の三つは同じことである。</p>
+<p>1. \(f\) は凸関数である。</p>
+<p>2. どの点の接線も、グラフの上に出ない。\(f(x)\ge f(a)+f'(a)(x-a)\)。</p>
+<p>3. どこでも \(f''(x)\ge0\)。</p></div>
+
+<details class="proof"><summary>証明</summary>
+<p><strong>3⇒2</strong> 剰余項つきのテイラー展開 \(f(x)=f(a)+f'(a)(x-a)+\frac12f''(c)(x-a)^2\) で、最後の項が0以上である。</p>
+<p><strong>2⇒1</strong> \(m=(1-s)a+sb\) での接線を使うと、\(f(a)\ge f(m)+f'(m)(a-m)\)、\(f(b)\ge f(m)+f'(m)(b-m)\)。それぞれ \(1-s\) 倍、\(s\) 倍して足すと、\(f'(m)\) の項は \((1-s)a+sb-m=0\) で消え、凸の条件になる。</p>
+<p><strong>1⇒3</strong> 凸の条件で中点をとると、\(f(x+h)+f(x-h)-2f(x)\ge0\)。\(h^2\) で割って \(h\to0\) とすると、\(f''(x)\ge0\) となる。（証明終）</p></details>
+
+<p>凸関数では、傾き \(f'(x)\) が、右へ行くほど大きくなるか、少なくとも小さくならない。\(f''>0\) なら、傾きは必ず増えていくので、<strong>傾きを一つ決めれば、点が一つ決まる</strong>。このことが、次の節の土台になる。</p>
+
+
+<h2 id="s5" data-s="5 傾きを、主役にする"><span class="n">5</span>傾きを、主役にする</h2>
+<p>関数 \(f(x)\) は、「\(x\) を決めると、値が決まる」という対応である。ところが、\(x\) よりも、傾き \(p=f'(x)\) のほうが、測りやすい、または扱いやすいことがある。気体なら、体積より圧力、力学なら、速度より運動量である。\(x\) の代わりに \(p\) を変数にして、同じ情報を書き直せないだろうか。</p>
+
+<fieldset class="quiz guess"><legend>予想　\(x\) を \(p\) に書きかえて、\(F(p)=f(x(p))\) とすれば、同じ情報をもつ関数になるだろうか。</legend>
+  <div class="opts">
+    <button>なる<span class="fb">変数を取りかえただけなのだから、何も失われないように思える。</span></button>
+    <button>ならない<span class="fb">\(f(x)=\frac12x^2\) と \(f(x)=\frac12(x-3)^2\) を比べてみよう。\(p\) で書くと、どちらも同じ形にならないだろうか。</span></button>
+  </div>
+</fieldset>
+
+<p>二つとも、\(F(p)=\frac12p^2\) になる。グラフを横へずらしても、傾きと高さの関係は変わらないからである。「どこにあるか」という情報が、失われてしまった。</p>
+
+<p>失わずに済ませるには、どうするか。グラフを、点の集まりとしてではなく、<strong>接線の集まり</strong>として覚えればよい。傾き \(p\) の接線が、縦軸を切る高さを控えておけば、すべての接線を引けるので、グラフは、それらに包まれた形として復元できる。</p>
+
+<p>傾き \(p\) の接線は、接点 \(x\) を通るので、縦軸を切る高さは \(f(x)-px\) である。符号を変えたものを、新しい関数とする。</p>
+
+<div class="key"><b>ルジャンドル変換</b>
+\[g(p)=p\,x-f(x),\qquad p=f'(x)\]
+<p>右辺の \(x\) は、\(p=f'(x)\) を解いて、\(p\) で表す。</p></div>
+
+<figure class="sim" data-sim="legendre">
+  <figcaption><b>接線が、縦軸を切る高さ</b>左で接点を動かすと、右に、傾き p と、切片の符号を変えた値 g(p) が記録される。</figcaption>
+  <ol class="try">
+    <li>接点を右へ動かすと、右の図の点は、どう動くか。</li>
+    <li>「横にずらした放物線」を選ぶと、右の曲線は、ずらす前とどこが違うか。</li>
+  </ol>
+</figure>
+
+<p>接点が右へ動くと、傾きが増え、右の点も右へ進む。横にずらした放物線では、右の曲線の形が変わる。\(F(p)\) では消えてしまった違いが、残っている。</p>
+
+<p>\(g(p)\) には、もう一つ大切な性質がある。微分してみよう。</p>
+
+<div class="deriv" data-title="変換した関数の傾き">
+  <ol>
+    <li>\[\dd g&=p\,\dd x+x\,\dd p-f'(x)\,\dd x\]<p>積の微分</p></li>
+    <li>\[&=x\,\dd p\]<p>\(f'(x)=p\) なので、\(\dd x\) の項が消える</p></li>
+    <li>\[\dv gp&=x\]</li>
+  </ol>
+</div>
+
+<p>傾きが、もとの変数 \(x\) に戻る。だから、\(g\) をもう一度変換すると、\(x\,p-g(p)=f(x)\) となり、元の関数に戻る。\(f\) と \(g\) は、互いに相手の変換になっている。</p>
+
+\[f(x)+g(p)=px,\qquad p=f'(x),\qquad x=g'(p)\]
+
+<p>\(f''>0\) なら、\(px-f(x)\) は、\(x\) の関数として上にふくらんだ形になり、\(p=f'(x)\) となる点で最大になる。だから、\(g(p)=\max_x\{px-f(x)\}\) とも書ける。この形なら、グラフに折れ曲がった所があっても使える。</p>
+
+<fieldset class="quiz"><legend>確認　\(f(x)=\frac12ax^2\)（\(a>0\)）のルジャンドル変換はどれか。</legend>
+  <div class="opts">
+    <button>\(\frac12ap^2\)<span class="fb">\(x=p/a\) を代入し忘れていないか確かめよう。</span></button>
+    <button data-ok>\(\frac{p^2}{2a}\)<span class="fb">\(p=ax\) から \(x=\frac pa\)。\(g=p\cdot\frac pa-\frac12a\left(\frac pa\right)^2=\frac{p^2}{2a}\)。</span></button>
+    <button>\(-\frac{p^2}{2a}\)<span class="fb">\(f(x)-px\) のほうを計算している。力学では、符号を変えたものを使う。</span></button>
+  </div>
+</fieldset>
+
+<p>\(a\) が質量で \(x\) が速度なら、\(\frac12mv^2\) が \(\frac{p^2}{2m}\) に変わる。よく知っている式の書きかえは、ルジャンドル変換だった。</p>
+
+
+<h2 id="s6" data-s="6 使う場面での、注意"><span class="n">6</span>使う場面での、注意</h2>
+<p>### 変数の一部だけを取りかえる</p>
+<p>\(f(x,y)\) の \(x\) だけを、\(p=\frac{\partial f}{\partial x}\) に取りかえることもできる。\(g(p,y)=px-f(x,y)\) の小さな変化を求めると、</p>
+
+<div class="deriv" data-title="取りかえない変数はどうなるか">
+  <ol>
+    <li>\[\dd g&=p\,\dd x+x\,\dd p-\frac{\partial f}{\partial x}\dd x-\frac{\partial f}{\partial y}\dd y\]</li>
+    <li>\[&=x\,\dd p-\frac{\partial f}{\partial y}\dd y\]<p>\(\frac{\partial f}{\partial x}=p\)</p></li>
+  </ol>
+</div>
+
+<p>なので、\(\frac{\partial g}{\partial p}=x\)、\(\frac{\partial g}{\partial y}=-\frac{\partial f}{\partial y}\) である。左辺では \(p\) を、右辺では \(x\) を固定して、\(y\) で微分していることに注意する。</p>
+
+<p>\(f\) をラグランジアン \(L(\dot q,q)\)、\(x\) を速度 \(\dot q\)、\(y\) を位置 \(q\) と読みかえると、\(g\) は<a data-w="hamiltonian">ハミルトニアン</a> \(H(p,q)\) になる。二つの式は、\(\dot q=\frac{\partial H}{\partial p}\) と、\(\frac{\partial H}{\partial q}=-\frac{\partial L}{\partial q}\) である。後の式に<a data-w="lagrangeeq">ラグランジュ方程式</a> \(\dot p=\frac{\partial L}{\partial q}\) を使えば、<a data-w="canonical">正準方程式</a>がそろう。</p>
+
+<h3>分野によって、符号の約束が違う</h3>
+<p>熱力学では、符号を逆にして、\(f-px\) の形を使うことが多い。例えば、エントロピー \(S\) の関数である内部エネルギー \(U(S)\) から、\(T=\dv US\) を使って作る \(U-TS\) が、（ヘルムホルツの）自由エネルギーになる。変わるのは全体の符号だけで、考え方は同じである。</p>
+
+<h3>凸でないと、情報が失われる</h3>
+<p>途中に山のある関数では、同じ傾きの点がいくつもあり、\(p\) から \(x\) が一つに決まらない。\(\max\) を使った定義なら計算はできるが、もう一度変換しても、元には戻らない。へこんだ部分に、二点で触れる接線を渡した、凸な形になってしまう。</p>
+
+<p>水が沸騰するときのように、二つの状態が混ざり合う現象では、ちょうどこの直線の部分が現れる。数学の「失敗」が、物理では、相が入れかわる印になる。</p>
+
+<fieldset class="quiz"><legend>確認　ある物体で、\(H(p,q)=\frac{p^2}{2m}+U(q)\) から、逆にラグランジアンを作りたい。どうすればよいか。</legend>
+  <div class="opts">
+    <button>\(p=m\dot q\) を代入して、\(H\) を \(\dot q\) で書く<span class="fb">それは、エネルギーを速度で書いただけで、ラグランジアンではない。</span></button>
+    <button data-ok>\(\dot q=\frac{\partial H}{\partial p}\) として、\(L=p\dot q-H\) を \(\dot q\) で書く<span class="fb">ルジャンドル変換は、2回行うと元に戻る。\(p=m\dot q\) から、\(L=\frac12m\dot q^2-U(q)\)。</span></button>
+    <button>逆にすることはできない<span class="fb">\(H\) が \(p\) について凸なら、情報は失われていないので、元に戻せる。</span></button>
+  </div>
+</fieldset>
+
+<h2 id="s7" data-s="7 この数学が使われる場所"><span class="n">7</span>この数学が使われる場所</h2>
+
+<p>束縛力は未定乗数として現れ、ハミルトニアンはラグランジアンのルジャンドル変換になる。熱力学の自由エネルギーも、内部エネルギーのルジャンドル変換である。どれも、「何を変数に選べば、問題が解きやすいか」という同じ問いから生まれる。</p>
+<p>この章を参照する物理編の章は、次のとおりである。</p>
+<ul class="uses" id="uses"></ul>
+
+<nav class="next" aria-label="次に進む">
+  <a href="../physics/am-07.html"><b>物理へ戻る</b>解析力学 第7章「ハミルトン形式」</a>
+  <a href="../outline.html#vr-03"><b>次の章</b>汎関数微分（準備中）</a>
+</nav>
+</main>
+</div>
+<script src="../assets/vendor/katex/katex.min.js"></script>
+<script src="../assets/js/tb.js"></script>
+<script src="../data/catalog.js"></script>
+<script src="../data/math-cards.js"></script>
+<script src="../data/terms.js"></script>
+<script src="../assets/js/sims.js"></script>
+<script>
+TB.page = () => {
+  const ul = document.getElementById('uses');
+  for (const p of TB.parts) for (const c of p.ch) if (c.m?.includes(document.body.dataset.ch)) {
+    const li = TB.el('<li><a></a><br><span></span></li>'); li.firstChild.dataset.ch = c.id;
+    li.lastChild.textContent = c.q; ul.append(li);
+  }
+};
+</script>
+</body>
+</html>

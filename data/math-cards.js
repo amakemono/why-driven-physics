@@ -60,7 +60,7 @@ Object.assign(TB.cards, {
     <p>右辺が \(F\cos\omega t\) のときは、\(F\ee^{\ii\omega t}\) に置きかえて \(x=X\ee^{\ii\omega t}\) を代入する。微分は \(\ii\omega\) をかけるだけになり、</p>
     \[X=\frac{F}{P(\ii\omega)}\]
     <p>最後に実部をとれば、もとの問題の解になる。\(P\) は特性多項式。</p>` },
-  polar: { t: '複素数の極形式', ch: 'cx-01', k: '絶対値 偏角', g: String.raw`
+  polar: { t: '複素数の極形式', ch: 'cx-01', at: '#s3', k: '絶対値 偏角', g: String.raw`
     \[a+\ii b=\sqrt{a^2+b^2}\;\ee^{\ii\delta},\quad \tan\delta=\frac{b}{a}\]
     <p>絶対値は振幅、偏角は位相を表す。割り算では、絶対値は割られ、偏角は引かれる。</p>` },
   compose: { t: '三角関数の合成', ch: 'ca-01', at: '#s5', k: '振幅 位相 合成', g: String.raw`
@@ -102,14 +102,14 @@ Object.assign(TB.cards, {
     <p>\(\boldsymbol a\times\boldsymbol b\) は、\(\boldsymbol a\) と \(\boldsymbol b\) の両方に垂直なベクトル。大きさは \(|\boldsymbol a||\boldsymbol b|\sin\theta\) で、二つが平行なら0になる。</p>
     <p>向きは、\(\boldsymbol a\) から \(\boldsymbol b\) へ回した右ねじが進む向き。順番を入れかえると、逆向きになる。</p>` },
   /* 力学 第4章で足したカード */
-  lineint: { t: '線積分', ch: 'va-01', k: '道に沿った積分 仕事', g: String.raw`
+  lineint: { t: '線積分', ch: 'va-01', at: '#s3', k: '道に沿った積分 仕事', g: String.raw`
     \[\int_{\mathrm A}^{\mathrm B}\boldsymbol F\cdot\dd\boldsymbol r\]
     <p>道を短い矢印 \(\dd\boldsymbol r\) に分け、それぞれの場所の \(\boldsymbol F\) との内積を、道に沿って足したもの。</p>
     <p>計算するときは、道を一つの変数で \(\boldsymbol r(s)\) と表し、\(\int\boldsymbol F\cdot\dv{\boldsymbol r}{s}\,\dd s\) とする。すると、ふつうの積分になる。同じ2点を結んでも、道が違えば、値は違ってよい。</p>` },
   partial: { t: '偏微分', ch: 'ca-05', at: '#s2', k: '多変数 ∂', g: String.raw`
     \[\frac{\partial f}{\partial x}=\lim_{h\to0}\frac{f(x+h,y)-f(x,y)}{h}\]
     <p>変数がいくつもある関数を、一つだけ動かして微分する。ほかの変数は、ただの定数とみなせばよい。\(f=x^2y\) なら、\(\dfrac{\partial f}{\partial x}=2xy\)、\(\dfrac{\partial f}{\partial y}=x^2\)。</p>` },
-  grad: { t: '勾配', ch: 'va-01', k: 'グラディエント ナブラ', g: String.raw`
+  grad: { t: '勾配', ch: 'va-01', at: '#s2', k: 'グラディエント ナブラ', g: String.raw`
     \[\nabla U=\left(\frac{\partial U}{\partial x},\ \frac{\partial U}{\partial y},\ \frac{\partial U}{\partial z}\right)\]
     <p>それぞれの向きの傾き（<b>偏微分</b>）を並べたベクトル。\(U\) が最も急に増える向きを指し、長さがその傾きになる。</p>
     <p>地図の等高線でいえば、線に垂直で、上り坂の向きである。\(U=mgy\) なら \(\nabla U=(0,\ mg,\ 0)\)。</p>` },
@@ -164,5 +164,5 @@ Object.assign(TB.cards, {
     <p>行列で図形を変換すると、面積は \(ad-bc\) 倍になる。負なら、図形が裏返る。0なら、平面がつぶれて線になり、もとに戻せない。</p>` },
 
   /* 解析力学 第10章で足したカード */
-  sepvar: { t: '偏微分方程式の変数分離', ch: 'pd-01', k: '微分方程式', g: String.raw`<p>未知の関数を、一つずつの変数だけの関数の和（または積）と仮定して、方程式を分ける方法である。</p><p>たとえば \(f(x)=g(y)\) が、どの \(x\) と \(y\) でも成り立つとする。\(x\) だけを動かしても右辺は変わらないので、左辺も変わらない。だから、両辺とも同じ定数になる。</p><p>この定数を使って、\(f(x)=c\)、\(g(y)=c\) と、二つの簡単な方程式に分けられる。微分方程式の両辺に変数を集める「変数分離」とは、名前は同じだが、別の方法である。</p>` }
+  sepvar: { t: '偏微分方程式の変数分離', ch: 'pd-01', at: '#s6', k: '微分方程式', g: String.raw`<p>未知の関数を、一つずつの変数だけの関数の和（または積）と仮定して、方程式を分ける方法である。</p><p>たとえば \(f(x)=g(y)\) が、どの \(x\) と \(y\) でも成り立つとする。\(x\) だけを動かしても右辺は変わらないので、左辺も変わらない。だから、両辺とも同じ定数になる。</p><p>この定数を使って、\(f(x)=c\)、\(g(y)=c\) と、二つの簡単な方程式に分けられる。微分方程式の両辺に変数を集める「変数分離」とは、名前は同じだが、別の方法である。</p>` }
 });

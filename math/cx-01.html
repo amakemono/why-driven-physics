@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>複素数とオイラーの公式（複素関数論 第1章）</title>
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<style>
+.uses{columns:2 280px;column-gap:40px;list-style:none;padding:0!important}
+.uses li{break-inside:avoid;border-top:1px solid var(--rule);padding:9px 0;margin:0!important;font-size:14.5px;line-height:1.7}
+.uses a{color:var(--t-physics);font-weight:700}
+</style>
+</head>
+<body data-vol="math" data-ch="cx-01">
+<div class="hero"><div class="in">
+  <div>
+    <p class="where"><a href="../outline.html#cx">数学編 ・ 複素関数論</a> ・ 第1章</p>
+    <h1>複素数とオイラーの公式</h1>
+    <p class="ask">2乗して \(-1\) になる数が、なぜ現実の波を計算するのに役立つのか</p>
+    <p class="lead">「2乗して負になる数」は、実在しない作りものに見える。ところが、それを平面の点として描くと、かけ算が「回転」になる。回るものと揺れるものを、一つの数で扱えるようになるしくみを、図から組み立てる。</p>
+  </div>
+  <canvas data-sim="heroCircle" role="img" aria-label="円を回る点の影が、波を描く図"></canvas>
+</div></div>
+
+<div class="page">
+<nav class="toc"></nav>
+<main class="text">
+
+<section class="goals">
+  <div><h2>この章でできるようになること</h2>
+    <ul>
+      <li>複素数の和と積を、平面の図で説明できる</li>
+      <li>極形式とオイラーの公式を使って、積・商・べきを計算できる</li>
+      <li>三角関数の公式を、オイラーの公式から導ける</li>
+      <li>同じ角振動数の波の和を、フェーザで求められる</li>
+      <li>実部をとる操作と、かけ算の順番に注意できる</li>
+    </ul></div>
+  <div><h2>先に知っておくこと</h2>
+    <ul>
+      <li><a data-ch="ca-01"></a>（三角関数と加法定理）</li>
+      <li><a data-ch="ca-03"></a>（テイラー展開）</li>
+      <li>この章を使う物理：<a data-ch="cm-06"></a></li>
+    </ul></div>
+</section>
+<p>2乗して \(-1\) になる数が、なぜ現実の波を計算するのに役立つのか</p>
+<p>lead: 「2乗して負になる数」は、実在しない作りものに見える。ところが、それを平面の点として描くと、かけ算が「回転」になる。回るものと揺れるものを、一つの数で扱えるようになるしくみを、図から組み立てる。</p>
+<p>hero: heroCircle</p>
+<p>alt: 円を回る点の影が、波を描く図</p>
+<p>goal: 複素数の和と積を、平面の図で説明できる</p>
+<p>goal: 極形式とオイラーの公式を使って、積・商・べきを計算できる</p>
+<p>goal: 三角関数の公式を、オイラーの公式から導ける</p>
+<p>goal: 同じ角振動数の波の和を、フェーザで求められる</p>
+<p>goal: 実部をとる操作と、かけ算の順番に注意できる</p>
+<p>pre: <a data-ch="ca-01"></a>（三角関数と加法定理）</p>
+<p>pre: <a data-ch="ca-03"></a>（テイラー展開）</p>
+<p>pre: この章を使う物理：<a data-ch="cm-06"></a></p>
+<p>next: ../physics/cm-06.html | 物理へ戻る | 力学 第6章「振動」</p>
+<p>use: 強制振動や交流回路では、振幅と位相を一つの複素数にまとめる。微分方程式を複素数で解く方法は<a data-ch="de-03"></a>にある。量子力学では、複素数は計算の道具にとどまらず、状態を表す言葉そのものになる。</p>
+
+
+<h2 id="s1" data-s="1 半分だけ、裏返す"><span class="n">1</span>半分だけ、裏返す</h2>
+<p>数直線の上の矢印に \(-1\) をかけると、反対を向く。もう一度かけると、元に戻る。\(-1\) 倍は「180°回す」ことだとみなせる。</p>
+
+<p>では、「2回続けると、180°回したことになる」操作は、何だろうか。もちろん、90°回すことである。ところが、数直線の上に、90°回った矢印の置き場所はない。</p>
+
+<p>そこで、数直線を飛び出して、平面に出よう。90°回す操作を \(\ii\) と書けば、\(\ii\) を2回続けることは、\(-1\) 倍になる。</p>
+
+\[\ii^2=-1\]
+
+<p>「2乗して \(-1\) になる数」は、実数の中にはない。しかし、平面の上の回転としてなら、少しも不思議ではない。</p>
+
+<ul class="asks">
+  <li><b>回転の混じったかけ算は、普通の計算規則に従うか</b><a href="#s2">第2節</a></li>
+  <li><b>かけ算で、長さと角度はどうなるか</b><a href="#s3">第3節</a></li>
+  <li><b>角度を、指数関数で書けるのはなぜか</b><a href="#s4">第4節</a></li>
+  <li><b>実数である波の計算に、どう使うのか</b><a href="#s5">第5節</a></li>
+</ul>
+
+
+<h2 id="s2" data-s="2 平面の上の数"><span class="n">2</span>平面の上の数</h2>
+<p><strong>複素数</strong>とは、実数 \(a,b\) を使って \(z=a+b\ii\) と書ける数である。\(a\) を<strong>実部</strong> \(\Re z\)、\(b\) を<strong>虚部</strong> \(\Im z\) という。平面の点 \((a,b)\) と対応させ、この平面を<strong>複素平面</strong>という。横の軸が実数、縦の軸が \(\ii\) の実数倍になる。</p>
+
+<p>足し算は、成分ごとに行う。<a data-ch="la-01">ベクトルの足し算</a>と同じである。かけ算は、文字式と同じように展開し、\(\ii^2\) を \(-1\) に置きかえる。</p>
+
+<div class="key"><b>積</b>
+\[(a+b\ii)(c+d\ii)=(ac-bd)+(ad+bc)\,\ii\]</div>
+
+<p>交換、結合、分配の法則は、すべて実数のときと同じように成り立つ。</p>
+
+<p>虚部の符号を変えた \(\bar z=a-b\ii\) を、<strong>共役</strong>な複素数という。図では、実軸について折り返した点になる。物理では \(z^*\) とも書く。原点からの距離 \(|z|=\sqrt{a^2+b^2}\) を<strong>絶対値</strong>という。</p>
+
+\[z\bar z=a^2+b^2=|z|^2,\qquad\Re z=\frac{z+\bar z}2,\qquad\Im z=\frac{z-\bar z}{2\ii}\]
+
+<p>割り算は、分母と分子に、分母の共役をかけて、分母を実数にする。</p>
+
+<div class="deriv" data-title="割り算の例">
+  <ol>
+    <li>\[\frac{1+3\ii}{1+\ii}&=\frac{(1+3\ii)(1-\ii)}{(1+\ii)(1-\ii)}\]<p>分母の共役 \(1-\ii\) をかける</p></li>
+    <li>\[&=\frac{4+2\ii}2=2+\ii\]<p>\(1-\ii+3\ii-3\ii^2=4+2\ii\)</p></li>
+  </ol>
+</div>
+
+
+<h2 id="s3" data-s="3 かけ算は、回して伸ばす"><span class="n">3</span>かけ算は、回して伸ばす</h2>
+<p>複素数を、長さ \(r=|z|\) と、実軸から測った角 \(\theta\) で表すと、\(z=r(\cos\theta+\ii\sin\theta)\) となる。これを<strong>極形式</strong>といい、\(\theta\) を<strong>偏角</strong>という。偏角には、\(2\pi\) の整数倍を足してもよい。</p>
+
+<p>二つの複素数をかけると、長さと角度はどうなるだろうか。</p>
+
+<div class="deriv" data-title="積の長さと角度">
+  <ol>
+    <li>\[z_1z_2&=r_1r_2(\cos\theta_1+\ii\sin\theta_1)(\cos\theta_2+\ii\sin\theta_2)\]</li>
+    <li>\[&=r_1r_2\bigl\{(\cos\theta_1\cos\theta_2-\sin\theta_1\sin\theta_2)+\ii(\sin\theta_1\cos\theta_2+\cos\theta_1\sin\theta_2)\bigr\}\]<p>展開して、実部と虚部に分ける</p></li>
+    <li data-eq="polar-product">\[&=r_1r_2\bigl\{\cos(\theta_1+\theta_2)+\ii\sin(\theta_1+\theta_2)\bigr\}\]<p>加法定理</p></li>
+  </ol>
+</div>
+
+<div class="key"><b>積は、長さをかけ、角度を足す</b>
+\[|z_1z_2|=|z_1||z_2|,\qquad\arg(z_1z_2)=\arg z_1+\arg z_2\]</div>
+
+<figure class="sim" data-sim="cmul">
+  <figcaption><b>かけ算を、図で見る</b>二つの点 z と w をつまんで動かそう。三角形は、「1と z」を「w と zw」へ、回して伸ばしたものである。</figcaption>
+  <ol class="try">
+    <li>\(w\) を \(\ii\)（真上の1の所）に置くと、\(zw\) は \(z\) からどう動いた点になるか。</li>
+    <li>\(w\) を単位円の上で動かすと、\(zw\) の長さは変わるか。</li>
+    <li>\(z\) と \(w\) を、実軸について対称に置くと、積はどこへ来るか。</li>
+  </ol>
+</figure>
+
+<p>\(w=\ii\) なら、\(z\) を90°回した点になる。\(w\) が単位円の上にあれば、長さは変わらず、回るだけである。対称に置けば、角度が打ち消し合い、積は実軸の上の \(|z|^2\) に来る。</p>
+
+<p>割り算は、その逆になる。長さは割り、角度は引く。</p>
+
+<fieldset class="quiz"><legend>確認　\(z=1+\ii\) のとき、\(z^8\) はいくつか。</legend>
+  <div class="opts">
+    <button>\(1+\ii^8=2\)<span class="fb">べき乗は、和の各項に配ることができない。</span></button>
+    <button data-ok>\(16\)<span class="fb">長さは \(\sqrt2\)、角度は45°。8乗すると、長さは \((\sqrt2)^8=16\)、角度は360°になり、正の実数に戻る。</span></button>
+    <button>\(256\ii\)<span class="fb">長さは \((\sqrt2)^8=2^4\)、角度は \(45°\times8=360°\) である。</span></button>
+  </div>
+</fieldset>
+
+<h3>行列で書いた回転と、同じもの</h3>
+<p>\(z=x+y\ii\) に \(a+b\ii\) をかけると、\((ax-by)+(bx+ay)\ii\) になる。点 \((x,y)\) の移り方を、行列で書けば、</p>
+
+\[\begin{pmatrix}x\\y\end{pmatrix}\ \to\ \begin{pmatrix}a&-b\\b&a\end{pmatrix}\begin{pmatrix}x\\y\end{pmatrix}\]
+
+<p>である。\(a=\cos\theta\)、\(b=\sin\theta\) なら、<a data-ch="la-02">平面の回転の行列</a>になる。\(\ii\) には \(\begin{pmatrix}0&-1\\1&0\end{pmatrix}\) が対応し、2乗すると、確かに \(-1\) 倍になる。複素数とは、「平面を回して、伸ばす」操作に、数の名前をつけたものだといえる。</p>
+
+
+<h2 id="s4" data-s="4 回転を、指数関数で書く"><span class="n">4</span>回転を、指数関数で書く</h2>
+<p><a data-eq="polar-product"></a>で \(r=1\) とすると、\(c(\theta)=\cos\theta+\ii\sin\theta\) は、\(c(\theta_1)c(\theta_2)=c(\theta_1+\theta_2)\) を満たす。かけ算が足し算に変わるのは、指数関数の性質である。では、\(c(\theta)\) は、どんな指数関数だろうか。</p>
+
+<p>\(\ee^x\) のテイラー展開は、足し算とかけ算だけでできているので、\(x\) に複素数を入れても計算できる。これを、複素数の指数関数の<strong>定義</strong>とする。</p>
+
+<div class="deriv" data-title="\(\ee^{\ii\theta}\) を計算する">
+  <ol>
+    <li>\[\ee^{\ii\theta}&=1+\ii\theta+\frac{(\ii\theta)^2}{2!}+\frac{(\ii\theta)^3}{3!}+\frac{(\ii\theta)^4}{4!}+\cdots\]</li>
+    <li>\[&=\left(1-\frac{\theta^2}{2!}+\frac{\theta^4}{4!}-\cdots\right)+\ii\left(\theta-\frac{\theta^3}{3!}+\cdots\right)\]<p>\(\ii^2=-1,\ \ii^3=-\ii,\ \ii^4=1\) を使い、実部と虚部に分ける</p></li>
+    <li>\[&=\cos\theta+\ii\sin\theta\]<p>かっこの中は、cos と sin の展開</p></li>
+  </ol>
+</div>
+
+<div class="key"><b>オイラーの公式</b>
+\[\ee^{\ii\theta}=\cos\theta+\ii\sin\theta\]
+<p>極形式は \(z=r\,\ee^{\ii\theta}\) と書ける。とくに、\(\ee^{\ii\pi}=-1\)。</p></div>
+
+<p>動きとして見ることもできる。\(z=\ee^{\ii t}\) を \(t\) で微分すると、\(\ii z\) になる。つまり、速度は、いつも位置を90°回した向きで、長さは同じである。そんな動きは、半径1の円を、一定の速さで回るしかない。</p>
+
+<p>指数関数の規則 \(\ee^{z+w}=\ee^z\ee^w\) も成り立つ。だから、<a data-w="amplitude">振幅</a>の変化と回転を、\(\ee^{(\sigma+\ii\omega)t}=\ee^{\sigma t}\ee^{\ii\omega t}\) と、一つにまとめられる。</p>
+
+<details class="proof"><summary>指数の規則が成り立つ理由</summary>
+<p>\(\ee^{z}\ee^{w}\) の展開で、\(z\) と \(w\) について合わせて \(n\) 次の項は、\(\sum_{k=0}^n\frac{z^k}{k!}\frac{w^{n-k}}{(n-k)!}=\frac1{n!}\sum_{k=0}^n\frac{n!}{k!(n-k)!}z^kw^{n-k}=\frac{(z+w)^n}{n!}\) となり、\(\ee^{z+w}\) の \(n\) 次の項に等しい。計算に使ったのは、積の順番を入れかえてよいことと、二項定理だけである（項を並べかえてよいことは、絶対値をとった和が収束することからわかる）。（証明終）</p></details>
+
+<h3>三角関数の公式が、計算で出てくる</h3>
+<p>\(\ee^{\ii\theta}\) と、その共役 \(\ee^{-\ii\theta}\) を足したり引いたりすると、三角関数が取り出せる。</p>
+
+<div class="key"><b>三角関数を、指数関数で書く</b>
+\[\cos\theta=\frac{\ee^{\ii\theta}+\ee^{-\ii\theta}}2,\qquad\sin\theta=\frac{\ee^{\ii\theta}-\ee^{-\ii\theta}}{2\ii}\]</div>
+
+<div class="deriv" data-title="例：\(\cos^3\theta\) を、1乗の形に直す">
+  <ol>
+    <li>\[\cos^3\theta&=\frac18(\ee^{\ii\theta}+\ee^{-\ii\theta})^3\]</li>
+    <li>\[&=\frac18(\ee^{3\ii\theta}+3\ee^{\ii\theta}+3\ee^{-\ii\theta}+\ee^{-3\ii\theta})\]<p>二項定理</p></li>
+    <li>\[&=\frac14\cos3\theta+\frac34\cos\theta\]<p>共役どうしを組にする</p></li>
+  </ol>
+</div>
+
+<p>また、\((\ee^{\ii\theta})^n=\ee^{\ii n\theta}\) の両辺を書き下すと、\((\cos\theta+\ii\sin\theta)^n=\cos n\theta+\ii\sin n\theta\)（ド・モアブルの公式）になる。覚えていなくても、必要なときに、その場で作れる。</p>
+
+
+<h2 id="s5" data-s="5 影を忘れて、回転を足す"><span class="n">5</span>影を忘れて、回転を足す</h2>
+<p>揺れる量 \(x=A\cos(\omega t+\delta)\) は、円を回る点の影である。影の代わりに、回る点そのものを扱おう。</p>
+
+\[A\cos(\omega t+\delta)=\Re\left(\tilde A\,\ee^{\ii\omega t}\right),\qquad\tilde A=A\,\ee^{\ii\delta}\]
+
+<p>\(\tilde A\) は、<a data-w="amplitude">振幅</a>と<a data-w="phase">位相</a>を一つにまとめた、時刻によらない複素数である。これを<strong>フェーザ</strong>（複素振幅）という。</p>
+
+<figure class="sim" data-sim="phasor">
+  <figcaption><b>回る点と、その影</b>上で複素数が回り、下に、実部の記録が残る。</figcaption>
+  <ol class="try">
+    <li>回る速さを変えると、影の記録の何が変わるか。</li>
+    <li>伸び縮み \(\sigma\) を負にすると、点の道すじと影は、どうなるか。</li>
+  </ol>
+</figure>
+
+<p>回る速さは、波の間隔を決める。\(\sigma\) を負にすると、点はらせんを描いて中心に近づき、影は減衰する振動になる。</p>
+
+<p>同じ \(\omega\) の波を足すときは、\(\ee^{\ii\omega t}\) が共通なので、フェーザだけを足せばよい。実部をとる操作は、足し算と順番を入れかえられるからである。</p>
+
+<div class="deriv" data-title="例：\(3\cos\omega t+4\sin\omega t\)">
+  <p>\(\sin\omega t=\cos(\omega t-\frac\pi2)\) なので、そのフェーザは \(\ee^{-\ii\pi/2}=-\ii\) である。</p>
+  <ol>
+    <li>\[\tilde A&=3-4\ii\]</li>
+    <li>\[&=5\,\ee^{-\ii\delta},\quad\tan\delta=\frac43\]<p>絶対値は5、\(\delta\simeq53°\)</p></li>
+    <li>\[3\cos\omega t+4\sin\omega t&=5\cos(\omega t-\delta)\]<p>実部に戻す</p></li>
+  </ol>
+</div>
+
+<p>三つ以上の波でも、矢印をつないでいくだけで足せる。また、時間で微分することは、\(\ii\omega\) をかけることに変わる。\(\ii\) は位相を90°進め、\(\omega\) は振幅を変える。微分方程式が、割り算で解けるようになるのは、このためである。</p>
+
+<div class="box warn"><span class="kind">つまずきやすい点</span>
+<h4>かけ算の前に、実部をとる</h4>
+<p>\(\Re(zw)\) と \((\Re z)(\Re w)\) は、等しくない。\(z=w=\ii\) なら、\(\Re(zw)=-1\) だが、\((\Re z)(\Re w)=0\) である。エネルギーや仕事率のように、揺れる量どうしの積を求めるときは、実部をとってから、かける。</p>
+<p>1周期の平均だけなら、フェーザのまま計算できる公式がある。</p>
+\[\bigl\langle\Re(\tilde A\ee^{\ii\omega t})\,\Re(\tilde B\ee^{\ii\omega t})\bigr\rangle=\frac12\Re(\tilde A\,\tilde B^*)\]</div>
+
+<details class="proof"><summary>平均の公式</summary>
+<p>\(\Re z=\frac12(z+\bar z)\) を使って積を展開すると、\(\frac14(\tilde A\tilde B\ee^{2\ii\omega t}+\tilde A\tilde B^*+\tilde A^*\tilde B+\tilde A^*\tilde B^*\ee^{-2\ii\omega t})\) となる。\(\ee^{\pm2\ii\omega t}\) は、1周期の間に2回転するので、平均すると0になる。残る二つは共役どうしなので、和は \(2\Re(\tilde A\tilde B^*)\) で、全体は \(\frac12\Re(\tilde A\tilde B^*)\) になる。（証明終）</p></details>
+
+<fieldset class="quiz"><legend>確認　\(\cos\omega t\) と \(\cos(\omega t+120°)\) と \(\cos(\omega t+240°)\) を足すと、どうなるか。</legend>
+  <div class="opts">
+    <button data-ok>いつも0になる<span class="fb">フェーザは、120°ずつ向きの違う、同じ長さの矢印である。つなぐと、正三角形になって閉じる。三相交流で、電流の戻り道を省けるのは、このためである。</span></button>
+    <button>振幅3の波になる<span class="fb">位相がそろっていれば、そうなる。ここでは、互いにずれている。</span></button>
+    <button>振幅1の波になる<span class="fb">二つ目と三つ目の和が、一つ目を打ち消す。\(\ee^{\ii120°}+\ee^{\ii240°}=-1\) となる。</span></button>
+  </div>
+</fieldset>
+
+
+<h2 id="s6" data-s="6 円を、等しく分ける"><span class="n">6</span>円を、等しく分ける</h2>
+<p>\(z^3=1\) の解はいくつあるだろうか。実数の中には、1しかない。複素平面では、「3回続けて回すと、元に戻る」回転を探せばよい。120°でも、240°でもよい。</p>
+
+<div class="key"><b>1の n 乗根</b>
+\[z^n=1\quad\Longleftrightarrow\quad z=\ee^{2\pi\ii k/n}\qquad(k=0,1,\cdots,n-1)\]
+<p>単位円の上に、等間隔に並ぶ \(n\) 個の点になる。</p></div>
+
+<p>一般に \(z^n=R\,\ee^{\ii\alpha}\) の解は、長さが \(R^{1/n}\) で、角度が \(\frac{\alpha+2\pi k}n\) の、\(n\) 個の点である。どんな \(n\) 次方程式も、重なりを含めて、ちょうど \(n\) 個の複素数の解をもつ（代数学の基本定理）。<a data-ch="la-04">固有値</a>を探すとき、複素数まで広げれば必ず見つかるのは、このおかげである。</p>
+
+<p>係数が実数の方程式なら、\(z\) が解のとき、\(\bar z\) も解になる。両辺の共役をとればわかる。回転を表す行列の固有値が、\(\ee^{\pm\ii\theta}\) と組で現れたのも、減衰する振動の特性方程式の解が \(-\gamma\pm\ii\Omega\) と並んだのも、これが理由である。</p>
+
+<fieldset class="quiz"><legend>確認　\(z^2=\ii\) の解はどれか。</legend>
+  <div class="opts">
+    <button>解はない<span class="fb">複素数まで広げれば、必ず解がある。</span></button>
+    <button>\(\ee^{\ii\pi/4}\) だけ<span class="fb">2乗して90°になる角度は、45°のほかにもう一つある。</span></button>
+    <button data-ok>\(\pm\ee^{\ii\pi/4}=\pm\frac{1+\ii}{\sqrt2}\)<span class="fb">45°と225°。2倍すると、それぞれ90°と450°で、同じ向きになる。</span></button>
+  </div>
+</fieldset>
+
+<h2 id="s7" data-s="7 この数学が使われる場所"><span class="n">7</span>この数学が使われる場所</h2>
+
+<p>強制振動や交流回路では、振幅と位相を一つの複素数にまとめる。微分方程式を複素数で解く方法は<a data-ch="de-03"></a>にある。量子力学では、複素数は計算の道具にとどまらず、状態を表す言葉そのものになる。</p>
+<p>この章を参照する物理編の章は、次のとおりである。</p>
+<ul class="uses" id="uses"></ul>
+
+<nav class="next" aria-label="次に進む">
+  <a href="../physics/cm-06.html"><b>物理へ戻る</b>力学 第6章「振動」</a>
+  <a href="../outline.html#cx-02"><b>次の章</b>正則関数（準備中）</a>
+</nav>
+</main>
+</div>
+<script src="../assets/vendor/katex/katex.min.js"></script>
+<script src="../assets/js/tb.js"></script>
+<script src="../data/catalog.js"></script>
+<script src="../data/math-cards.js"></script>
+<script src="../data/terms.js"></script>
+<script src="../assets/js/sims.js"></script>
+<script>
+TB.page = () => {
+  const ul = document.getElementById('uses');
+  for (const p of TB.parts) for (const c of p.ch) if (c.m?.includes(document.body.dataset.ch)) {
+    const li = TB.el('<li><a></a><br><span></span></li>'); li.firstChild.dataset.ch = c.id;
+    li.lastChild.textContent = c.q; ul.append(li);
+  }
+};
+</script>
+</body>
+</html>

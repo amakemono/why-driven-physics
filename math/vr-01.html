@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>汎関数とオイラー–ラグランジュ方程式（変分法 第1章）</title>
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<style>
+.uses{columns:2 280px;column-gap:40px;list-style:none;padding:0!important}
+.uses li{break-inside:avoid;border-top:1px solid var(--rule);padding:9px 0;margin:0!important;font-size:14.5px;line-height:1.7}
+.uses a{color:var(--t-physics);font-weight:700}
+</style>
+</head>
+<body data-vol="math" data-ch="vr-01">
+<div class="hero"><div class="in">
+  <div>
+    <p class="where"><a href="../outline.html#vr">数学編 ・ 変分法</a> ・ 第1章</p>
+    <h1>汎関数とオイラー–ラグランジュ方程式</h1>
+    <p class="ask">無数の曲線の中から「いちばんよい一本」を、どうやって選び出すのか</p>
+    <p class="lead">関数の最小値なら、微分して0とおけばよい。では、「曲線」を一本変えるごとに値が変わるときは、何で微分すればよいのか。曲線をまるごと変数とみなす方法を作り、いちばん速い滑り台の形を求める。</p>
+  </div>
+  <canvas data-sim="heroPaths" role="img" aria-label="両端を固定した何本もの道のうち、一本が太く光っている図"></canvas>
+</div></div>
+
+<div class="page">
+<nav class="toc"></nav>
+<main class="text">
+
+<section class="goals">
+  <div><h2>この章でできるようになること</h2>
+    <ul>
+      <li>汎関数と関数の違いを説明できる</li>
+      <li>オイラー–ラグランジュ方程式を、部分積分を使って導ける</li>
+      <li>変数が現れないとき、第一積分を使って問題を解ける</li>
+      <li>最速降下線がサイクロイドになることを導ける</li>
+      <li>束縛のある変分の問題を、未定乗数で解ける</li>
+    </ul></div>
+  <div><h2>先に知っておくこと</h2>
+    <ul>
+      <li><a data-ch="ca-04"></a>（部分積分）</li>
+      <li><a data-ch="ca-05"></a>（偏微分と連鎖律）</li>
+      <li>この章を使う物理：<a data-ch="am-03"></a></li>
+    </ul></div>
+</section>
+<p>無数の曲線の中から「いちばんよい一本」を、どうやって選び出すのか</p>
+<p>lead: 関数の最小値なら、微分して0とおけばよい。では、「曲線」を一本変えるごとに値が変わるときは、何で微分すればよいのか。曲線をまるごと変数とみなす方法を作り、いちばん速い滑り台の形を求める。</p>
+<p>hero: heroPaths</p>
+<p>alt: 両端を固定した何本もの道のうち、一本が太く光っている図</p>
+<p>goal: 汎関数と関数の違いを説明できる</p>
+<p>goal: オイラー–ラグランジュ方程式を、部分積分を使って導ける</p>
+<p>goal: 変数が現れないとき、第一積分を使って問題を解ける</p>
+<p>goal: 最速降下線がサイクロイドになることを導ける</p>
+<p>goal: 束縛のある変分の問題を、未定乗数で解ける</p>
+<p>pre: <a data-ch="ca-04"></a>（部分積分）</p>
+<p>pre: <a data-ch="ca-05"></a>（偏微分と連鎖律）</p>
+<p>pre: この章を使う物理：<a data-ch="am-03"></a></p>
+<p>next: ../physics/am-03.html | 物理へ戻る | 解析力学 第3章「最小作用の原理」</p>
+<p>use: 力学は、作用という汎関数の停留条件で書き直せる。同じ計算が、光の道すじ（フェルマーの原理）や、曲がった時空の「まっすぐな線」にも使われる。場を変数とする場合は<a data-ch="vr-03"></a>で扱う。</p>
+
+
+<h2 id="s1" data-s="1 いちばん速い滑り台"><span class="n">1</span>いちばん速い滑り台</h2>
+<p>高い所から、斜め下の点まで、玉を滑らせる。摩擦はないとする。どんな形の坂なら、いちばん早く着くだろうか。</p>
+
+<fieldset class="quiz guess"><legend>予想　いちばん早く着くのは、どれか。</legend>
+  <div class="opts">
+    <button>まっすぐな坂<span class="fb">道のりは、いちばん短い。</span></button>
+    <button>途中まで急に落ち、そのあとなだらかになる坂<span class="fb">道のりは長くなるが、早いうちに速さがつく。</span></button>
+  </div>
+</fieldset>
+
+<p>短い道か、速い道か。その折り合いで決まる問題であり、坂の形をどれか一つの数で表して微分する、というわけにはいかない。候補は、二点を結ぶ<strong>すべての曲線</strong>だからである。</p>
+
+<figure class="sim" data-sim="brach">
+  <figcaption><b>三つの玉の競走</b>高さの差は1 m、横の距離は約1.57 m。同時に放して、着く順番を見る。</figcaption>
+  <ol class="try">
+    <li>直線と、理論の曲線（橙）では、どちらが先に着くか。</li>
+    <li>「自分の坂」の曲がり具合を変えて、いちばん速くしよう。橙の曲線に勝てるか。</li>
+    <li>曲げすぎると、どうなるか。</li>
+  </ol>
+</figure>
+
+<p>直線は約0.84秒、橙の曲線は約0.71秒である。自分の坂は、曲げていくと直線より速くなるが、曲げすぎると、道のりの長さが響いて遅くなる。どう曲げても、橙の曲線には勝てない。なぜ勝てないと言い切れるのかを、これから明らかにする。</p>
+
+<ul class="asks">
+  <li><b>「曲線ごとに決まる値」を、どう書くか</b><a href="#s2">第2節</a></li>
+  <li><b>曲線を変数にして、どう「微分」するか</b><a href="#s3">第3節</a></li>
+  <li><b>橙の曲線の正体は、何か</b><a href="#s4">第4節</a></li>
+  <li><b>「長さが決まっている」のような条件があるときは、どうするか</b><a href="#s5">第5節</a></li>
+</ul>
+
+
+<h2 id="s2" data-s="2 曲線を入れると、数が出てくる"><span class="n">2</span>曲線を入れると、数が出てくる</h2>
+<p>点Aを原点とし、下向きに \(y\) をとる。坂の形を \(y(x)\) とすると、深さ \(y\) での速さは、エネルギー保存から \(v=\sqrt{2gy}\) である。短い道のり \(\sqrt{\dd x^2+\dd y^2}=\sqrt{1+y'^2}\,\dd x\) を、速さで割って足せば、かかる時間になる。</p>
+
+<div data-eq="brach-time">\[T[y]=\int_0^{X}\frac{\sqrt{1+y'^2}}{\sqrt{2gy}}\,\dd x\]</div>
+
+<p>関数は、数を入れると数が出てくる。\(T\) は、<strong>関数 \(y(x)\) を丸ごと</strong>入れると、数が一つ出てくる。このような対応を<strong>汎関数</strong>といい、角かっこを使って \(T[y]\) と書く。\(T\) は、ある一点の \(y\) の値では決まらない。曲線全体で決まる。</p>
+
+<p>二点を結ぶ曲線の長さ \(\int\sqrt{1+y'^2}\,\dd x\) も、囲む面積 \(\int y\,\dd x\) も、力学の<a data-w="action">作用</a>も、汎関数である。ここでは、次の形のものを扱う。</p>
+
+<div class="key"><b>この章で扱う汎関数</b>
+\[J[y]=\int_a^bF(y,y',x)\,\dd x,\qquad y(a),\ y(b)\ \text{は固定}\]</div>
+
+<fieldset class="quiz"><legend>確認　次のうち、汎関数はどれか。</legend>
+  <div class="opts">
+    <button>\(y(x)\) に対して、\(y'(x)\)<span class="fb">出てくるものが数ではなく、また関数である。</span></button>
+    <button data-ok>\(y(x)\) に対して、\(\int_0^1y(x)^2\,\dd x\)<span class="fb">関数を一つ入れると、数が一つ出てくる。</span></button>
+    <button>\(x\) に対して、\(x^2\)<span class="fb">数を入れて数が出てくるので、ふつうの関数である。</span></button>
+  </div>
+</fieldset>
+
+
+<h2 id="s3" data-s="3 曲線を、少しだけ変えてみる"><span class="n">3</span>曲線を、少しだけ変えてみる</h2>
+<p>関数 \(f(x)\) が \(x_0\) で最小なら、\(x\) を少しずらしても、1次では値が変わらない。曲線でも、同じことをする。いちばんよい曲線を \(y(x)\) とし、好きな形のずれ \(\eta(x)\) を、少しだけ加えよう。</p>
+
+\[y(x)+\varepsilon\,\eta(x),\qquad\eta(a)=\eta(b)=0\]
+
+<p>両端は動かせないので、\(\eta\) は両端で0になる。\(\eta\) を一つ選べば、\(J[y+\varepsilon\eta]\) は、数 \(\varepsilon\) の<strong>ふつうの関数</strong>である。\(y\) が最小を与えるなら、\(\varepsilon=0\) で微分が0になるはずである。曲線の問題が、ふつうの微分に戻った。</p>
+
+<div class="deriv" data-title="ε で微分する">
+  <ol>
+    <li>\[\dv{}\varepsilon J[y+\varepsilon\eta]\Big|_{\varepsilon=0}&=\int_a^b\left(\frac{\partial F}{\partial y}\eta+\frac{\partial F}{\partial y'}\eta'\right)\dd x\]<p>積分の中を連鎖律で微分する。\(y'\) は \(\varepsilon\eta'\) だけ変わる</p></li>
+    <li>\[&=\int_a^b\left(\frac{\partial F}{\partial y}-\dv{}x\frac{\partial F}{\partial y'}\right)\eta\,\dd x+\left[\frac{\partial F}{\partial y'}\eta\right]_a^b\]<p>\(\eta'\) を、部分積分で \(\eta\) に直す</p></li>
+    <li>\[&=\int_a^b\left(\frac{\partial F}{\partial y}-\dv{}x\frac{\partial F}{\partial y'}\right)\eta\,\dd x\]<p>両端では \(\eta=0\)</p></li>
+  </ol>
+</div>
+
+<p>\(\eta\) と \(\eta'\) を別々に扱うことはできない。片方を決めれば、もう片方も決まるからである。部分積分で \(\eta\) だけにそろえたのは、このためだった。</p>
+
+<p>この積分が、<strong>どんな</strong> \(\eta\) でも0になる。そうなるには、かっこの中が、どこでも0でなければならない。</p>
+
+<div class="thm"><b>補題（変分法の基本補題）</b>
+<p>連続な \(g(x)\) について、両端で0になるすべてのなめらかな \(\eta\) で \(\int_a^bg\,\eta\,\dd x=0\) なら、\(g(x)=0\) である。</p></div>
+
+<details class="proof"><summary>証明</summary>
+<p>ある点 \(c\) で \(g(c)>0\) だったとする。連続なので、\(c\) の近くの区間でも \(g>0\) である。その区間の中だけで正になり、外では0になる \(\eta\) を選べば、積分は正になり、仮定に反する。\(g(c)<0\) のときも同じである。（証明終）</p></details>
+
+<div class="key"><b>オイラー–ラグランジュ方程式</b>
+\[\frac{\partial F}{\partial y}-\dv{}x\frac{\partial F}{\partial y'}=0\]</div>
+
+<p>「すべての曲線の中で」という途方もない条件が、各点で成り立つ微分方程式に変わった。\(\varepsilon\) をかけた1次の変化を \(\delta J\) と書き、<a data-w="variation">変分</a>という。\(\delta J=0\) となる曲線を、<strong>停留曲線</strong>という。</p>
+
+<div class="deriv" data-title="例：二点を結ぶ、いちばん短い線">
+  <p>\(F=\sqrt{1+y'^2}\) は、\(y\) を含まない。</p>
+  <ol>
+    <li>\[\dv{}x\left(\frac{y'}{\sqrt{1+y'^2}}\right)&=0\]<p>\(\frac{\partial F}{\partial y}=0\)</p></li>
+    <li>\[\frac{y'}{\sqrt{1+y'^2}}&=\text{一定}\]<p>したがって、\(y'\) も一定</p></li>
+  </ol>
+</div>
+
+<p>直線になる。当たり前の答えだが、同じ計算が、球面の上でも、曲がった空間でも使える。</p>
+
+<div class="box warn"><span class="kind">つまずきやすい点</span>
+<h4>∂F/∂y では、y′ を動かさない</h4>
+<p>\(\frac{\partial F}{\partial y}\) を計算するときは、\(y\) と \(y'\) を別々の変数とみなす。\(F\) は、三つの数を入れると値が決まる関数だからである。そのあと、\(\dv{}x\) をとるときには、\(y(x)\) と \(y'(x)\) を代入して、\(x\) の関数として微分する。</p></div>
+
+
+<h2 id="s4" data-s="4 変数が一つ現れないだけで、一段解ける"><span class="n">4</span>変数が一つ現れないだけで、一段解ける</h2>
+<p>オイラー–ラグランジュ方程式は、ふつう2階の微分方程式になる。しかし、\(F\) に現れない変数があると、一度積分した形が、すぐに手に入る。</p>
+
+<p>\(F\) が \(y\) を含まないなら、直線の例のように、\(\frac{\partial F}{\partial y'}\) が一定になる。\(F\) が \(x\) を直接には含まないときは、次の量が一定になる。</p>
+
+<div class="key"><b>F が x を含まないときの第一積分</b>
+\[y'\frac{\partial F}{\partial y'}-F=\text{一定}\]</div>
+
+<div class="deriv" data-title="一定になることを確かめる">
+  <ol>
+    <li>\[\dv{}x\left(y'\frac{\partial F}{\partial y'}-F\right)&=y''\frac{\partial F}{\partial y'}+y'\dv{}x\frac{\partial F}{\partial y'}-\left(\frac{\partial F}{\partial y}y'+\frac{\partial F}{\partial y'}y''\right)\]<p>\(F\) は \(y\) と \(y'\) を通してだけ \(x\) による</p></li>
+    <li>\[&=y'\left(\dv{}x\frac{\partial F}{\partial y'}-\frac{\partial F}{\partial y}\right)=0\]<p>停留曲線では、かっこの中が0</p></li>
+  </ol>
+</div>
+
+<p>力学で、時刻が直接に現れなければ<a data-w="energyfunction">エネルギー関数</a>が保存するのは、これである。</p>
+
+<h3>滑り台の形を求める</h3>
+<p><a data-eq="brach-time"></a>は \(x\) を含まないので、第一積分が使える。定数の \(\sqrt{2g}\) は除いて、\(F=\sqrt{\frac{1+y'^2}y}\) とする。</p>
+
+<div class="deriv" data-title="最速降下線の方程式">
+  <ol>
+    <li>\[y'\frac{\partial F}{\partial y'}-F&=\frac{y'^2}{\sqrt{y(1+y'^2)}}-\sqrt{\frac{1+y'^2}y}\]</li>
+    <li>\[&=\frac{-1}{\sqrt{y(1+y'^2)}}\]<p>通分すると、\(y'^2-(1+y'^2)=-1\)</p></li>
+    <li data-eq="brach-ode">\[y(1+y'^2)&=2a\]<p>これが一定なので、定数を \(2a\) とおく</p></li>
+  </ol>
+</div>
+
+<p>解くために、\(y=a(1-\cos\theta)\) とおいてみよう。\(0\le y\le2a\) の範囲を、\(\theta\) でなぞる置き方である。</p>
+
+<div class="deriv" data-title="θ で表す">
+  <ol>
+    <li>\[y'^2&=\frac{2a-y}y=\frac{1+\cos\theta}{1-\cos\theta}\]<p><a data-eq="brach-ode"></a>を \(y'^2\) について解く</p></li>
+    <li>\[y'&=\frac{\sin\theta}{1-\cos\theta}\]<p>分母と分子に \(1-\cos\theta\) をかけて、平方根をとる</p></li>
+    <li>\[\dv x\theta&=\frac{\dd y/\dd\theta}{y'}=\frac{a\sin\theta\,(1-\cos\theta)}{\sin\theta}=a(1-\cos\theta)\]<p>\(\dv y\theta=a\sin\theta\)</p></li>
+    <li>\[x&=a(\theta-\sin\theta),\quad y=a(1-\cos\theta)\]<p>\(\theta=0\) で \(x=0\)</p></li>
+  </ol>
+</div>
+
+<p>これは、<strong>サイクロイド</strong>という、半径 \(a\) の車輪が転がるときに、縁の一点が描く曲線である（上下を逆にしたもの）。<a data-eq="brach-time"></a>に入れると、</p>
+
+<div class="deriv" data-title="かかる時間">
+  <ol>
+    <li>\[T&=\int\frac{\sqrt{\dd x^2+\dd y^2}}{\sqrt{2gy}}\]</li>
+    <li>\[&=\int_0^{\theta_1}\frac{a\sqrt{2(1-\cos\theta)}}{\sqrt{2ga(1-\cos\theta)}}\,\dd\theta\]<p>\(\left(\dv x\theta\right)^2+\left(\dv y\theta\right)^2=2a^2(1-\cos\theta)\)</p></li>
+    <li>\[&=\sqrt{\frac ag}\,\theta_1\]</li>
+  </ol>
+</div>
+
+<p>実験では \(\theta_1=\pi\)、\(2a=1\) mなので、\(T=\pi\sqrt{0.5/9.8}\simeq0.71\) 秒になる。出発点では真下へ落ち、早く速さをつける形になっている。</p>
+
+<div class="box hist"><span class="kind">歴史</span>
+<h4>一晩で解かれた問題</h4>
+<p>1696年、ヨハン・ベルヌーイは、この問題を世の数学者たちに出した。ニュートンは、造幣局の仕事から帰った夜に知り、翌朝までに解いて、名前を伏せて送ったと伝えられる。のちに、オイラーとラグランジュが、一つひとつの工夫をまとめて、どの問題にも使える方法にした。</p></div>
+
+
+<h2 id="s5" data-s="5 条件がついているとき"><span class="n">5</span>条件がついているとき</h2>
+<p>長さの決まったひもで、できるだけ広い面積を囲みたい。長さ \(\ell\) のひもの両端を、\(x\) 軸の上の \(x=\pm b\) に留め、軸との間の面積 \(\int y\,\dd x\) を最大にしよう。今度は、勝手に \(\eta\) を加えると、長さが変わってしまう。</p>
+
+<p>条件が \(K[y]=\int G\,\dd x=\ell\) のとき、\(\eta\) を一つではなく二つ用意する。\(y+\varepsilon_1\eta_1+\varepsilon_2\eta_2\) とすると、\(J\) も \(K\) も、\(\varepsilon_1\) と \(\varepsilon_2\) のふつうの関数になる。すると、「\(K\) を一定に保ちながら、\(J\) を停留にする」という、二変数の条件つきの問題になる。これは、<a data-ch="vr-02">未定乗数法</a>で解ける。答えは、次の形になる。</p>
+
+<div class="key"><b>条件つきの変分</b>
+<p>\(K[y]=\ell\) のもとで \(J[y]\) を停留にする曲線は、\(F-\lambda G\) のオイラー–ラグランジュ方程式を満たす。</p>
+\[\frac{\partial(F-\lambda G)}{\partial y}-\dv{}x\frac{\partial(F-\lambda G)}{\partial y'}=0\]
+<p>定数 \(\lambda\) は、最後に、条件 \(K=\ell\) から決める。</p></div>
+
+<details class="proof"><summary>証明</summary>
+<p>\(y+\varepsilon_1\eta_1+\varepsilon_2\eta_2\) について、\(J\) と \(K\) の \(\varepsilon_i\) での微分（0での値）を \(J_i,K_i\) と書く。\(y\) が条件つきの停留なら、\(K_i\) がすべて0でない限り、\(J_i=\lambda K_i\)（\(i=1,2\)）となる数 \(\lambda\) がある（未定乗数法）。\(K_2\ne0\) となる \(\eta_2\) を一つ選んで固定すると、\(\lambda=J_2/K_2\) も決まる。\(\eta_1\) は何でもよいので、すべての \(\eta_1\) で \(\int(\cdots)\eta_1\,\dd x=0\) となる。ここで \((\cdots)\) は、\(F-\lambda G\) のオイラー–ラグランジュ方程式の左辺である。基本補題から、これが0になる。（証明終）</p></details>
+
+<div class="deriv" data-title="いちばん広く囲む形">
+  <p>\(F=y\)、\(G=\sqrt{1+y'^2}\) なので、\(F-\lambda G=y-\lambda\sqrt{1+y'^2}\) である。</p>
+  <ol>
+    <li>\[1+\lambda\,\dv{}x\frac{y'}{\sqrt{1+y'^2}}&=0\]</li>
+    <li>\[\frac{y'}{\sqrt{1+y'^2}}&=-\frac x\lambda\]<p>積分する。左右対称な形を選んで、定数は0とする</p></li>
+    <li>\[y'&=\frac{-x}{\sqrt{\lambda^2-x^2}}\]<p>\(y'\) について解く（\(\lambda>0\)）</p></li>
+    <li>\[x^2+(y-y_0)^2&=\lambda^2\]<p>もう一度積分する</p></li>
+  </ol>
+</div>
+
+<p>円の一部になる。\(\lambda\) は半径で、ひもの長さから決まる。どこでも同じだけ曲がることが、面積を最大にする条件なのである（ここでは、\(y\) が \(x\) の関数で書ける場合、つまり半円より浅い場合を考えた）。</p>
+
+<fieldset class="quiz"><legend>確認　汎関数 \(\int(y'^2-y^2)\,\dd x\) の停留曲線が満たす方程式はどれか。</legend>
+  <div class="opts">
+    <button data-ok>\(y''+y=0\)<span class="fb">\(\frac{\partial F}{\partial y}=-2y\)、\(\dv{}x\frac{\partial F}{\partial y'}=2y''\) なので、\(-2y-2y''=0\)。調和振動子の式になる。</span></button>
+    <button>\(y''-y=0\)<span class="fb">\(\frac{\partial F}{\partial y}=-2y\) の符号に注意する。</span></button>
+    <button>\(y'^2-y^2=0\)<span class="fb">\(F\) そのものを0とおくのではない。</span></button>
+  </div>
+</fieldset>
+
+
+<h2 id="s6" data-s="6 停留は、最小とは限らない"><span class="n">6</span>停留は、最小とは限らない</h2>
+<p>オイラー–ラグランジュ方程式は、1次の変化が0になる条件である。最小か、最大か、峠かは、まだ決まっていない。</p>
+
+<p>球面の上の二点を結ぶ、いちばん短い線を考えよう。停留曲線は、球の中心を通る平面で切った、大きな円（大円）になる。二点が近ければ、大円には、近い側の道と、遠回りの道がある。どちらも停留曲線だが、最短なのは近い側だけである。遠回りの道は、最短でも、最長でもない。</p>
+
+<p>最小を確かめるには、2次の変化を調べるか、別の議論をする。まっすぐな線なら、次のように直接示せる。</p>
+
+<div class="deriv" data-title="直線が本当に最短であること">
+  <p>両端が同じ高さになるように座標をとる。曲線 \(y(x)\) の長さを、直線の長さ \(b-a\) と比べる。</p>
+  <ol>
+    <li>\[\int_a^b\sqrt{1+y'^2}\,\dd x&\ge\int_a^b1\,\dd x=b-a\]<p>等しいのは、どこでも \(y'=0\) のときだけ</p></li>
+  </ol>
+</div>
+
+<p>未知の関数がいくつもあるときは、\(F(y_1,y_2,\cdots,y_1',y_2',\cdots,x)\) について、一つずつ変えてみればよい。ほかを止めたまま \(y_i\) だけを変えると、それぞれに一本ずつ、同じ形の方程式が得られる。</p>
+
+\[\frac{\partial F}{\partial y_i}-\dv{}x\frac{\partial F}{\partial y_i'}=0\qquad(i=1,2,\cdots)\]
+
+<p>\(x\) を時刻 \(t\)、\(y_i\) を座標 \(q_i\)、\(F\) を<a data-w="lagrangian">ラグランジアン</a> \(L\) と読みかえれば、<a data-w="lagrangeeq">ラグランジュ方程式</a>そのものになる。力学の法則が、この形で書けるということが、<a data-ch="am-03">最小作用の原理</a>である。</p>
+
+<h2 id="s7" data-s="7 この数学が使われる場所"><span class="n">7</span>この数学が使われる場所</h2>
+
+<p>力学は、作用という汎関数の停留条件で書き直せる。同じ計算が、光の道すじ（フェルマーの原理）や、曲がった時空の「まっすぐな線」にも使われる。場を変数とする場合は<a data-ch="vr-03"></a>で扱う。</p>
+<p>この章を参照する物理編の章は、次のとおりである。</p>
+<ul class="uses" id="uses"></ul>
+
+<nav class="next" aria-label="次に進む">
+  <a href="../physics/am-03.html"><b>物理へ戻る</b>解析力学 第3章「最小作用の原理」</a>
+  <a href="vr-02.html"><b>次の章</b>未定乗数法とルジャンドル変換</a>
+</nav>
+</main>
+</div>
+<script src="../assets/vendor/katex/katex.min.js"></script>
+<script src="../assets/js/tb.js"></script>
+<script src="../data/catalog.js"></script>
+<script src="../data/math-cards.js"></script>
+<script src="../data/terms.js"></script>
+<script src="../assets/js/sims.js"></script>
+<script>
+TB.page = () => {
+  const ul = document.getElementById('uses');
+  for (const p of TB.parts) for (const c of p.ch) if (c.m?.includes(document.body.dataset.ch)) {
+    const li = TB.el('<li><a></a><br><span></span></li>'); li.firstChild.dataset.ch = c.id;
+    li.lastChild.textContent = c.q; ul.append(li);
+  }
+};
+</script>
+</body>
+</html>

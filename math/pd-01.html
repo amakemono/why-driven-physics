@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>波動・拡散・ラプラス方程式（偏微分方程式と特殊関数 第1章）</title>
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<style>
+.uses{columns:2 280px;column-gap:40px;list-style:none;padding:0!important}
+.uses li{break-inside:avoid;border-top:1px solid var(--rule);padding:9px 0;margin:0!important;font-size:14.5px;line-height:1.7}
+.uses a{color:var(--t-physics);font-weight:700}
+</style>
+</head>
+<body data-vol="math" data-ch="pd-01">
+<div class="hero"><div class="in">
+  <div>
+    <p class="where"><a href="../outline.html#pd">数学編 ・ 偏微分方程式と特殊関数</a> ・ 第1章</p>
+    <h1>波動・拡散・ラプラス方程式</h1>
+    <p class="ask">波は遠くまで届くのに、熱はなぜぼやけていくのか</p>
+    <p class="lead">弦をはじくと、山の形がそのまま走っていく。熱した針金では、温度の山が、その場で崩れて広がる。方程式の違いは、時間の微分が2回か1回かだけである。その小さな違いが、情報の伝わり方をどう変えるのかを調べる。</p>
+  </div>
+  <canvas data-sim="heroPulse" role="img" aria-label="弦の上の二つの山が、左右へ走り、端で跳ね返ってすれ違う図"></canvas>
+</div></div>
+
+<div class="page">
+<nav class="toc"></nav>
+<main class="text">
+
+<section class="goals">
+  <div><h2>この章でできるようになること</h2>
+    <ul>
+      <li>波動方程式と拡散方程式を、小さな区間のつり合いから導ける</li>
+      <li>ダランベールの解を導き、初期条件から波の形を決められる</li>
+      <li>拡散の広がりが、時間の平方根に比例することを使える</li>
+      <li>三つの型の違いと、それぞれに必要な条件を説明できる</li>
+      <li>変数分離で、偏微分方程式を常微分方程式に分けられる</li>
+    </ul></div>
+  <div><h2>先に知っておくこと</h2>
+    <ul>
+      <li><a data-ch="ca-05"></a>（偏微分と連鎖律）</li>
+      <li><a data-ch="de-03"></a>（2階の線形微分方程式）</li>
+      <li>この章を使う物理：<a data-ch="am-10"></a></li>
+    </ul></div>
+</section>
+<p>波は遠くまで届くのに、熱はなぜぼやけていくのか</p>
+<p>lead: 弦をはじくと、山の形がそのまま走っていく。熱した針金では、温度の山が、その場で崩れて広がる。方程式の違いは、時間の微分が2回か1回かだけである。その小さな違いが、情報の伝わり方をどう変えるのかを調べる。</p>
+<p>hero: heroPulse</p>
+<p>alt: 弦の上の二つの山が、左右へ走り、端で跳ね返ってすれ違う図</p>
+<p>goal: 波動方程式と拡散方程式を、小さな区間のつり合いから導ける</p>
+<p>goal: ダランベールの解を導き、初期条件から波の形を決められる</p>
+<p>goal: 拡散の広がりが、時間の平方根に比例することを使える</p>
+<p>goal: 三つの型の違いと、それぞれに必要な条件を説明できる</p>
+<p>goal: 変数分離で、偏微分方程式を常微分方程式に分けられる</p>
+<p>pre: <a data-ch="ca-05"></a>（偏微分と連鎖律）</p>
+<p>pre: <a data-ch="de-03"></a>（2階の線形微分方程式）</p>
+<p>pre: この章を使う物理：<a data-ch="am-10"></a></p>
+<p>next: ../physics/am-10.html | 物理へ戻る | 解析力学 第10章「ハミルトン–ヤコビ理論」</p>
+<p>use: 弦や音や光の波、熱の伝わり方、静かな電場の形が、この章の三つの方程式で表される。変数分離は、ハミルトン–ヤコビ方程式を解くときにも使われる。くわしい解き方は<a data-ch="pd-02"></a>に続く。</p>
+
+
+<h2 id="s1" data-s="1 同じ山が、違う運命をたどる"><span class="n">1</span>同じ山が、違う運命をたどる</h2>
+<p>長い弦の真ん中を山の形に持ち上げて、静かに放す。同じ形の温度の山を、長い針金に作って、放っておく。どちらも、はじめの形は同じである。このあと、どうなるだろうか。</p>
+
+<fieldset class="quiz guess"><legend>予想　弦の山と、温度の山は、それぞれどうなるか。</legend>
+  <div class="opts">
+    <button>どちらも、その場で低くなって広がる<span class="fb">温度の山は、確かにそうなる。弦も同じだろうか。</span></button>
+    <button>弦の山は左右に分かれて走り、温度の山は広がってぼやける<span class="fb">弦をはじいた波が端まで届くことは、よく知られている。</span></button>
+  </div>
+</fieldset>
+
+<figure class="sim" data-sim="wavheat">
+  <figcaption><b>同じ形から始める</b>上が弦（両端を留めてある）、下が針金の温度（両端を0度に保ってある）。同じ形から始めて、時間を進める。</figcaption>
+  <ol class="try">
+    <li>弦の山は、どんな形で進み、端でどうなるか。</li>
+    <li>温度の山は、角のある「台形」から始めると、角はどうなるか。</li>
+    <li>時間がたっても、はじめの形の名残が見えるのは、どちらか。</li>
+  </ol>
+</figure>
+
+<p>弦では、高さが半分の、同じ形の山が左右へ走り、端で上下を逆にして跳ね返る。1往復すると、はじめの形に戻る。温度では、角がすぐに丸くなり、どんな形から始めても、同じ、なだらかな山になって消えていく。</p>
+
+<p>二つの現象を表す方程式を立てて、違いがどこから生まれるのかを見つけよう。</p>
+
+<ul class="asks">
+  <li><b>弦と熱の方程式は、どこが違うのか</b><a href="#s2">第2節</a></li>
+  <li><b>波が、形を保って走るのはなぜか</b><a href="#s3">第3節</a></li>
+  <li><b>熱の山は、どんな速さで広がるのか</b><a href="#s4">第4節</a></li>
+  <li><b>解を一つに決めるには、何を与えればよいか</b><a href="#s5">第5節</a></li>
+  <li><b>二つの変数の方程式を、一つずつに分けられるか</b><a href="#s6">第6節</a></li>
+</ul>
+
+
+<h2 id="s2" data-s="2 小さな区間の、出入りを数える"><span class="n">2</span>小さな区間の、出入りを数える</h2>
+<p>未知の関数が、位置 \(x\) と時刻 \(t\) の二つの変数をもつとき、方程式には<a data-w="ode">微分方程式</a>の中に偏微分が現れる。これを<strong>偏微分方程式</strong>という。</p>
+
+<h3>弦</h3>
+<p>弦のずれを \(u(x,t)\)、張力を \(T\)、1 mあたりの質量を \(\rho\) とする。傾きが小さければ、張力の縦の成分は \(T\frac{\partial u}{\partial x}\) である。長さ \(\dd x\) の区間には、両端から引かれる力の<strong>差</strong>がはたらく。</p>
+
+<div class="deriv" data-title="弦の運動方程式">
+  <ol>
+    <li>\[\rho\,\dd x\frac{\partial^2u}{\partial t^2}&=T\frac{\partial u}{\partial x}\Big|_{x+\dd x}-T\frac{\partial u}{\partial x}\Big|_x\]<p>右の端は上へ、左の端は逆向きに引かれる</p></li>
+    <li>\[&=T\frac{\partial^2u}{\partial x^2}\dd x\]<p>差を、微分で書く</p></li>
+  </ol>
+</div>
+
+<h3>熱</h3>
+<p>温度を \(u(x,t)\) とする。熱は、温度の高い側から低い側へ、傾きに比例して流れる。流れの強さは \(J=-k\frac{\partial u}{\partial x}\) である。区間の熱は、入ってくる流れと出ていく流れの差だけ増える。</p>
+
+<div class="deriv" data-title="熱の収支">
+  <p>1 mあたり、1度上げるのに要る熱を \(C\) とする。</p>
+  <ol>
+    <li>\[C\,\dd x\frac{\partial u}{\partial t}&=J(x)-J(x+\dd x)=-\frac{\partial J}{\partial x}\dd x\]</li>
+    <li>\[&=k\frac{\partial^2u}{\partial x^2}\dd x\]<p>\(J=-k\frac{\partial u}{\partial x}\) を入れる</p></li>
+  </ol>
+</div>
+
+<div class="key"><b>三つの方程式</b>
+\[\frac{\partial^2u}{\partial t^2}=c^2\frac{\partial^2u}{\partial x^2}\quad\text{（波動方程式）}\]
+\[\frac{\partial u}{\partial t}=D\frac{\partial^2u}{\partial x^2}\quad\text{（拡散方程式）}\]
+\[\frac{\partial^2u}{\partial x^2}+\frac{\partial^2u}{\partial y^2}=0\quad\text{（ラプラス方程式）}\]
+<p>弦では \(c^2=T/\rho\)、熱では \(D=k/C\) である。</p></div>
+
+<p>三つ目は、平らな板の温度が、時間がたって変わらなくなったときの方程式である。平面での拡散方程式で、\(\frac{\partial u}{\partial t}=0\) とおけば得られる。</p>
+
+<p>右辺の \(\frac{\partial^2u}{\partial x^2}\) は、両隣の平均と比べて、その点がどれだけ低いかを表す。山では負、谷では正になる。波動方程式は、「山は、下向きに<strong>加速</strong>される」、拡散方程式は、「山は、下向きに<strong>動く</strong>」と言っている。加速される弦には勢いがつき、つり合いの位置を行き過ぎる。温度には勢いがないので、平らになったところで止まる。</p>
+
+<p>三つとも<a data-w="linear">線形</a>なので、解と解を足したものも、解になる。</p>
+
+
+<h2 id="s3" data-s="3 波は、形を保って走る"><span class="n">3</span>波は、形を保って走る</h2>
+<p>波動方程式は、次のように「因数分解」できる。</p>
+
+\[\left(\frac{\partial}{\partial t}-c\frac{\partial}{\partial x}\right)\left(\frac{\partial}{\partial t}+c\frac{\partial}{\partial x}\right)u=0\]
+
+<p>そこで、\(\xi=x-ct\)、\(\eta=x+ct\) という、波と一緒に走る座標を使ってみよう。</p>
+
+<div class="deriv" data-title="走る座標で書き直す">
+  <ol>
+    <li>\[\frac{\partial u}{\partial x}&=\frac{\partial u}{\partial\xi}+\frac{\partial u}{\partial\eta},\quad\frac{\partial u}{\partial t}=-c\frac{\partial u}{\partial\xi}+c\frac{\partial u}{\partial\eta}\]<p>連鎖律</p></li>
+    <li>\[\frac{\partial^2u}{\partial t^2}-c^2\frac{\partial^2u}{\partial x^2}&=-4c^2\frac{\partial^2u}{\partial\xi\,\partial\eta}=0\]<p>もう一度ずつ微分して、差をとる</p></li>
+  </ol>
+</div>
+
+<p>\(\frac{\partial u}{\partial\eta}\) は、\(\xi\) で微分すると0なので、\(\eta\) だけの関数である。それを \(\eta\) で積分すると、\(\eta\) だけの関数と、\(\xi\) だけの関数の和になる。</p>
+
+<div class="key"><b>ダランベールの解</b>
+\[u(x,t)=f(x-ct)+g(x+ct)\]
+<p>\(f\) は右へ、\(g\) は左へ、形を変えずに速さ \(c\) で進む。\(f\) と \(g\) は、どんな形でもよい。</p></div>
+
+<p>\(t\) が増えても、\(x\) が \(ct\) だけ増えれば、\(f(x-ct)\) の値は変わらない。だから、形がそのまま走る。</p>
+
+<p>\(f\) と \(g\) は、はじめの形 \(u(x,0)=\varphi(x)\) と、はじめの速さ \(\frac{\partial u}{\partial t}(x,0)=\psi(x)\) から決まる。</p>
+
+<div class="deriv" data-title="初期条件から決める">
+  <ol>
+    <li>\[f(x)+g(x)&=\varphi(x),\qquad-cf'(x)+cg'(x)=\psi(x)\]<p>\(t=0\) とおく</p></li>
+    <li>\[g(x)-f(x)&=\frac1c\int_{x_0}^x\psi(s)\,\dd s+\text{定数}\]<p>二つ目を積分する</p></li>
+    <li data-eq="dalembert-initial">\[u(x,t)&=\frac12\bigl\{\varphi(x-ct)+\varphi(x+ct)\bigr\}+\frac1{2c}\int_{x-ct}^{x+ct}\psi(s)\,\dd s\]<p>\(f\) と \(g\) について解いて、足す。定数は打ち消し合う</p></li>
+  </ol>
+</div>
+
+<p>静かに放した弦（\(\psi=0\)）では、はじめの形の半分ずつが、左右へ走る。実験で見たとおりである。</p>
+
+<p><a data-eq="dalembert-initial"></a>を見ると、場所 \(x\)、時刻 \(t\) の値は、\(x-ct\) から \(x+ct\) までの、はじめの状態だけで決まっている。それより遠くで何があっても、まだ知らせが届いていない。<strong>波の世界には、伝わる速さの限界がある</strong>。</p>
+
+<h3>端での跳ね返り</h3>
+<p>\(x=0\) を留めた弦では、いつも \(u(0,t)=0\) でなければならない。左へ進む波 \(g(x+ct)\) がやってきたとき、\(f(-ct)=-g(ct)\)、つまり \(f(s)=-g(-s)\) とすれば、条件を満たせる。壁の向こう側から、上下も左右も逆にした波が走ってきて、端ですれ違うと考えればよい。留めた端での跳ね返りで、波の上下が逆になるのは、このためである。</p>
+
+<fieldset class="quiz"><legend>確認　弦の張力を4倍にした。波が端まで届く時間は、何倍になるか。</legend>
+  <div class="opts">
+    <button>\(\frac14\) 倍<span class="fb">速さは、張力の平方根に比例する。</span></button>
+    <button data-ok>\(\frac12\) 倍<span class="fb">\(c=\sqrt{T/\rho}\) なので、速さが2倍になる。</span></button>
+    <button>変わらない<span class="fb">強く張るほど、引き戻す力が強くなり、波は速く伝わる。</span></button>
+  </div>
+</fieldset>
+
+
+<h2 id="s4" data-s="4 熱は、ぼやけて広がる"><span class="n">4</span>熱は、ぼやけて広がる</h2>
+<p>拡散方程式には、形を保って走る解はない。代わりに、広がり方の法則がある。</p>
+
+<p>長さを \(a\) 倍、時間を \(a^2\) 倍にしてみよう。左辺は \(\frac1{a^2}\) 倍、右辺も \(\frac1{a^2}\) 倍になるので、方程式は変わらない。つまり、2倍の距離に広がるには、4倍の時間がかかる。</p>
+
+<p>一点に集めた熱が広がる様子を求めよう。幅が \(\sqrt t\) に比例して広がり、熱の合計が変わらないなら、高さは \(\frac1{\sqrt t}\) に比例して下がるはずである。そこで、\(u=\frac1{\sqrt t}F(s)\)、\(s=\frac x{\sqrt t}\) とおく。</p>
+
+<div class="deriv" data-title="一点から広がる解">
+  <ol>
+    <li>\[\frac{\partial u}{\partial t}&=-\frac1{2t^{3/2}}\bigl(F+sF'\bigr)\]<p>\(\frac{\partial s}{\partial t}=-\frac s{2t}\)</p></li>
+    <li>\[D\frac{\partial^2u}{\partial x^2}&=\frac D{t^{3/2}}F''\]<p>\(\frac{\partial s}{\partial x}=\frac1{\sqrt t}\)</p></li>
+    <li>\[DF''+\frac12(sF)'&=0\]<p>等しいとおくと、\(t\) が消えて、常微分方程式になる</p></li>
+    <li>\[DF'+\frac12sF&=0\]<p>積分する。遠くで0になるので、定数は0</p></li>
+    <li>\[F&=A\,\ee^{-s^2/(4D)}\]<p>変数分離</p></li>
+  </ol>
+</div>
+
+<p>\(A\) は、合計が1になるように決める。それには \(\int_{-\infty}^\infty\ee^{-x^2/a}\dd x=\sqrt{\pi a}\) という積分を使う。左辺を2乗して平面の積分とみなし、<a data-ch="ca-06">極座標</a>に直すと、\(2\pi\int_0^\infty\ee^{-r^2/a}\,r\,\dd r=\pi a\) となるからである。\(a=4Dt\) とすれば、次の形になる。</p>
+
+<div class="key"><b>一点から広がる熱</b>
+\[K(x,t)=\frac1{\sqrt{4\pi Dt}}\,\ee^{-x^2/(4Dt)}\]
+<p>山の幅の目安は \(\sqrt{2Dt}\) で、時間の平方根に比例して広がる。</p></div>
+
+<p>水に溶けた食塩では、\(D\) は約 \(10^{-9}\) m²/sである。かき混ぜずに1 cm広がるには、\(t=\frac{L^2}{2D}\simeq5\times10^4\) 秒、およそ14時間かかる。10 cmなら、その100倍で、2か月近い。拡散は、近くには速く、遠くにはひどく遅い。</p>
+
+<p>はじめの分布 \(\varphi(x)\) は、たくさんの点の集まりとみなせる。それぞれの点が広がったものを足し合わせれば、答えになる。</p>
+
+\[u(x,t)=\int_{-\infty}^\infty K(x-y,t)\,\varphi(y)\,\dd y\]
+
+<p>ある時刻の値は、はじめの分布を、幅 \(\sqrt{2Dt}\) でぼかしたものである。だから、角はすぐに丸くなり、細かい模様から先に消えていく。どんな形から始めても、似たような山になるので、いまの分布から、はじめの形を正確に復元することは難しい。拡散は、時間の向きを区別する。\(t\) を \(-t\) に変えると、方程式が変わってしまうのである。波動方程式は、2回微分なので変わらない。</p>
+
+<div class="box warn"><span class="kind">つまずきやすい点</span>
+<h4>熱は、無限の速さで伝わるのか</h4>
+<p>\(K(x,t)\) は、どんなに短い時間でも、すべての \(x\) で正である。式の上では、一瞬で遠くまで伝わることになる。ただし、\(x\) が幅の何十倍もある所では、値は途方もなく小さく、意味をもたない。拡散方程式は、分子の細かい動きをならした近似なので、ごく短い時間やごく遠い場所には使えない。</p></div>
+
+
+<h2 id="s5" data-s="5 何を与えれば、解が決まるか"><span class="n">5</span>何を与えれば、解が決まるか</h2>
+<p>ラプラス方程式の解は、「どの点の値も、周りの平均になっている」関数である。山も谷もない。だから、次のことが言える。</p>
+
+<div class="thm"><b>定理1（最大値の原理）</b>
+<p>ひと続きの、広さの限られた領域で、ラプラス方程式を満たし、縁まで連続な関数は、最大値も最小値も、縁の上でとる。</p></div>
+
+<details class="proof"><summary>証明</summary>
+<p>\(w=u+\varepsilon(x^2+y^2)\)（\(\varepsilon>0\)）とすると、\(\frac{\partial^2w}{\partial x^2}+\frac{\partial^2w}{\partial y^2}=4\varepsilon>0\) である。もし \(w\) が内側の点で最大なら、そこでは、二つの2階微分がどちらも0以下でなければならず、矛盾する。だから、\(w\) の最大値は縁の上にある。縁までの距離の限界を \(R\) とすると、内側で \(u\le w\le\max_{\text{縁}}w\le\max_{\text{縁}}u+\varepsilon R^2\)。\(\varepsilon\to0\) とすれば、\(u\le\max_{\text{縁}}u\) となる。最小値は、\(-u\) を考えればよい。（証明終）</p></details>
+
+<p>すると、縁での値を決めれば、解は一つしかない。二つの解の差は、縁で0になる解なので、最大も最小も0、つまり、どこでも0になる。</p>
+
+<p>拡散方程式では、はじめの分布と、両端での条件を与える。波動方程式では、はじめの形に加えて、はじめの速さも要る。時間について2回微分しているからである。</p>
+
+<div class="scroll"><table style="min-width:600px">
+  <thead><tr><th></th><th>波動方程式</th><th>拡散方程式</th><th>ラプラス方程式</th></tr></thead>
+  <tbody>
+    <tr><td>型の名前</td><td>双曲型</td><td>放物型</td><td>楕円型</td></tr>
+    <tr><td>表すもの</td><td>伝わる波</td><td>ならされていく分布</td><td>落ち着いた後の形</td></tr>
+    <tr><td>時間の条件</td><td>はじめの形と速さ</td><td>はじめの形</td><td>なし</td></tr>
+    <tr><td>縁の条件</td><td>端での値か傾き</td><td>端での値か傾き</td><td>縁の全体での値か傾き</td></tr>
+    <tr><td>角や段差</td><td>残って、走る</td><td>すぐに丸くなる</td><td>内側には現れない</td></tr>
+    <tr><td>影響の届く範囲</td><td>速さ \(c\) で届く所まで</td><td>すぐに全体（遠くは、ごくわずか）</td><td>縁のどこを変えても、内側の全体</td></tr>
+  </tbody></table></div>
+
+<p>縁での<strong>値</strong>を与える条件をディリクレ条件、縁での<strong>傾き</strong>を与える条件をノイマン条件という。針金の端を氷につけておくのは前者、断熱材でふさぐのは後者（傾きが0）になる。</p>
+
+<aside class="mnote"><b>型の名前と、2次曲線</b><p>2階の線形偏微分方程式 \(a\frac{\partial^2u}{\partial x^2}+2b\frac{\partial^2u}{\partial x\partial y}+c\frac{\partial^2u}{\partial y^2}+\cdots=0\) は、\(ac-b^2\) の符号で分類される。正なら楕円型、0なら放物型、負なら双曲型である。2次曲線 \(ax^2+2bxy+cy^2=1\) の形と、同じ分け方になっている。</p></aside>
+
+<fieldset class="quiz"><legend>確認　両端を断熱材でふさいだ針金の、長い時間の後の温度はどうなるか。</legend>
+  <div class="opts">
+    <button>全体が0度になる<span class="fb">端から熱が逃げないので、熱の合計は変わらない。</span></button>
+    <button data-ok>全体が、はじめの温度の平均になる<span class="fb">熱の合計が変わらず、傾きもなくなるので、一様な温度に落ち着く。</span></button>
+    <button>はじめの分布のまま変わらない<span class="fb">端で出入りがなくても、針金の中では、熱い所から冷たい所へ流れる。</span></button>
+  </div>
+</fieldset>
+
+
+<h2 id="s6" data-s="6 二つの変数を、切り離す"><span class="n">6</span>二つの変数を、切り離す</h2>
+<p>両端を留めた長さ \(\ell\) の弦を、別の方法で解こう。形を保ったまま、大きさだけが時間とともに変わる動きを探す。つまり、\(u(x,t)=X(x)\,\Theta(t)\) と仮定する。</p>
+
+<div class="deriv" data-title="両辺を、別々の変数にする">
+  <ol>
+    <li>\[X\,\Theta''&=c^2X''\Theta\]<p>波動方程式に代入する</p></li>
+    <li>\[\frac{\Theta''}{c^2\Theta}&=\frac{X''}X\]<p>両辺を \(c^2X\Theta\) で割る</p></li>
+  </ol>
+</div>
+
+<p>左辺は \(t\) だけ、右辺は \(x\) だけの関数である。\(t\) だけを変えても、右辺は変わらないので、左辺も変わらない。だから、両辺とも同じ<strong>定数</strong>でなければならない。偏微分方程式が、二つの常微分方程式に分かれた。</p>
+
+<div class="key"><b>偏微分方程式の変数分離</b>
+<p>変数ごとの関数の積（または和）を仮定し、式を「\(x\) だけの部分＝\(t\) だけの部分」の形にできれば、両辺は同じ定数に等しい。</p></div>
+
+<p>定数を \(-\kappa^2\) とおくと、\(X''=-\kappa^2X\) なので、\(X=A\cos\kappa x+B\sin\kappa x\) となる。両端で0という条件から、\(A=0\) と \(\sin\kappa\ell=0\) が出て、\(\kappa=\frac{n\pi}\ell\)（\(n=1,2,\cdots\)）に限られる（定数が0や正の場合は、両端で0になる解が、\(X=0\) しかない）。</p>
+
+<div class="key"><b>両端を留めた弦の、基本の揺れ</b>
+\[u_n=\sin\frac{n\pi x}\ell\,\bigl(a_n\cos\omega_nt+b_n\sin\omega_nt\bigr),\qquad\omega_n=\frac{n\pi c}\ell\]</div>
+
+<p>端の条件が、許される揺れを、とびとびの列に絞りこんだ。いちばん低い音の、2倍、3倍、…の高さの音が並ぶ。弦楽器の音色は、この混ざり具合で決まる。量子力学で、原子のエネルギーがとびとびになるのも、波が端の条件に縛られるからである。</p>
+
+<p>同じ方法を拡散方程式に使うと、時間の部分は1階になり、\(\ee^{-D(n\pi/\ell)^2t}\) と減っていく。\(n\) が大きい、細かい模様ほど、\(n^2\) に比例して速く消える。長い時間の後に残るのは、\(n=1\) のなだらかな山だけである。実験で、どの形からも同じ山になったのは、このためだった。</p>
+
+<p>線形なので、これらの解を足し合わせても、解になる。どんなはじめの形も、この足し合わせで作れるのだろうか。答えは「はい」で、その方法を<a data-ch="fo-01"></a>で扱う。</p>
+
+<h3>足し算に分ける方法</h3>
+<p>かけ算ではなく、足し算に分けるほうがよい方程式もある。</p>
+
+\[\left(\frac{\partial S}{\partial x}\right)^2+\left(\frac{\partial S}{\partial y}\right)^2=k^2\]
+
+<p>\(S=X(x)+Y(y)\) とおくと、\(X'(x)^2=k^2-Y'(y)^2\) となり、左辺は \(x\) だけ、右辺は \(y\) だけになる。両辺を定数 \(a^2\) とおけば、\(S=ax+\sqrt{k^2-a^2}\,y+\text{定数}\) という解が得られる。<a data-w="hamjac">ハミルトン–ヤコビ方程式</a>を解くときに使うのは、この形である。この方程式は線形ではないので、解どうしを足しても、解にはならない。</p>
+
+<fieldset class="quiz"><legend>確認　\(\frac{\partial u}{\partial t}=D\frac{\partial^2u}{\partial x^2}\) に \(u=X(x)\Theta(t)\) を入れて分けた式はどれか。</legend>
+  <div class="opts">
+    <button>\(\frac{\Theta''}\Theta=D\frac{X''}X\)<span class="fb">時間の微分は1回である。</span></button>
+    <button data-ok>\(\frac{\Theta'}{D\Theta}=\frac{X''}X\)<span class="fb">両辺を \(DX\Theta\) で割った。両辺は、同じ定数に等しい。</span></button>
+    <button>\(\Theta'=DX''\)<span class="fb">\(X\Theta'=DX''\Theta\) から、まだ変数が分かれていない。</span></button>
+  </div>
+</fieldset>
+
+<h2 id="s7" data-s="7 この数学が使われる場所"><span class="n">7</span>この数学が使われる場所</h2>
+
+<p>弦や音や光の波、熱の伝わり方、静かな電場の形が、この章の三つの方程式で表される。変数分離は、ハミルトン–ヤコビ方程式を解くときにも使われる。くわしい解き方は<a data-ch="pd-02"></a>に続く。</p>
+<p>この章を参照する物理編の章は、次のとおりである。</p>
+<ul class="uses" id="uses"></ul>
+
+<nav class="next" aria-label="次に進む">
+  <a href="../physics/am-10.html"><b>物理へ戻る</b>解析力学 第10章「ハミルトン–ヤコビ理論」</a>
+  <a href="../outline.html#pd-02"><b>次の章</b>変数分離と固有関数展開（準備中）</a>
+</nav>
+</main>
+</div>
+<script src="../assets/vendor/katex/katex.min.js"></script>
+<script src="../assets/js/tb.js"></script>
+<script src="../data/catalog.js"></script>
+<script src="../data/math-cards.js"></script>
+<script src="../data/terms.js"></script>
+<script src="../assets/js/sims.js"></script>
+<script>
+TB.page = () => {
+  const ul = document.getElementById('uses');
+  for (const p of TB.parts) for (const c of p.ch) if (c.m?.includes(document.body.dataset.ch)) {
+    const li = TB.el('<li><a></a><br><span></span></li>'); li.firstChild.dataset.ch = c.id;
+    li.lastChild.textContent = c.q; ul.append(li);
+  }
+};
+</script>
+</body>
+</html>

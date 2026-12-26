@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>勾配と線積分（ベクトル解析 第1章）</title>
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<style>
+.uses{columns:2 280px;column-gap:40px;list-style:none;padding:0!important}
+.uses li{break-inside:avoid;border-top:1px solid var(--rule);padding:9px 0;margin:0!important;font-size:14.5px;line-height:1.7}
+.uses a{color:var(--t-physics);font-weight:700}
+</style>
+</head>
+<body data-vol="math" data-ch="va-01">
+<div class="hero"><div class="in">
+  <div>
+    <p class="where"><a href="../outline.html#va">数学編 ・ ベクトル解析</a> ・ 第1章</p>
+    <h1>勾配と線積分</h1>
+    <p class="ask">帰り道のない「高さ」と、一周すると増えている「高さ」は、どこが違うのか</p>
+    <p class="lead">山のどこにいても、いちばん急な上り坂の向きが一つ決まる。その向きを集めた矢印の地図から、もとの山を復元できるだろうか。できる地図と、できない地図がある。その境目が、エネルギーという帳簿をつけられるかどうかの境目になる。</p>
+  </div>
+  <canvas data-sim="heroContour" role="img" aria-label="等高線の地図の上を、いちばん急な向きに下っていく点"></canvas>
+</div></div>
+
+<div class="page">
+<nav class="toc"></nav>
+<main class="text">
+
+<section class="goals">
+  <div><h2>この章でできるようになること</h2>
+    <ul>
+      <li>勾配を計算し、その向きと長さの意味を言える</li>
+      <li>道を一つの変数で表して、線積分を計算できる</li>
+      <li>保存場の条件を、道・一周・ポテンシャルの三通りの言い方で説明できる</li>
+      <li>偏微分の条件から保存場を見分け、ポテンシャルを求められる</li>
+      <li>穴のある領域で、見分け方が使えなくなる例を挙げられる</li>
+    </ul></div>
+  <div><h2>先に知っておくこと</h2>
+    <ul>
+      <li><a data-ch="ca-05"></a>（偏微分と、多変数の連鎖律）</li>
+      <li><a data-ch="la-01"></a>（内積）</li>
+      <li>この章を使う物理：<a data-ch="cm-04"></a>、<a data-ch="am-01"></a></li>
+    </ul></div>
+</section>
+<p>帰り道のない「高さ」と、一周すると増えている「高さ」は、どこが違うのか</p>
+<p>lead: 山のどこにいても、いちばん急な上り坂の向きが一つ決まる。その向きを集めた矢印の地図から、もとの山を復元できるだろうか。できる地図と、できない地図がある。その境目が、エネルギーという帳簿をつけられるかどうかの境目になる。</p>
+<p>hero: heroContour</p>
+<p>alt: 等高線の地図の上を、いちばん急な向きに下っていく点</p>
+<p>goal: 勾配を計算し、その向きと長さの意味を言える</p>
+<p>goal: 道を一つの変数で表して、線積分を計算できる</p>
+<p>goal: 保存場の条件を、道・一周・ポテンシャルの三通りの言い方で説明できる</p>
+<p>goal: 偏微分の条件から保存場を見分け、ポテンシャルを求められる</p>
+<p>goal: 穴のある領域で、見分け方が使えなくなる例を挙げられる</p>
+<p>pre: <a data-ch="ca-05"></a>（偏微分と、多変数の連鎖律）</p>
+<p>pre: <a data-ch="la-01"></a>（内積）</p>
+<p>pre: この章を使う物理：<a data-ch="cm-04"></a>、<a data-ch="am-01"></a></p>
+<p>next: ../physics/cm-04.html | 物理へ戻る | 力学 第4章「仕事とエネルギー」</p>
+<p>use: 仕事は線積分であり、位置エネルギーは、保存場のポテンシャルである。一般化力や、波面に垂直に進む光線にも、勾配が現れる。熱力学では、熱が完全微分でないことが、理論の出発点になる。</p>
+
+
+<h2 id="s1" data-s="1 一周したら、高くなっていた？"><span class="n">1</span>一周したら、高くなっていた？</h2>
+<p>等高線の地図を持って、山を歩く。どんな道を通っても、出発点に戻れば、高さは元どおりになる。登った分の合計と、下った分の合計が、必ず等しいからである。</p>
+
+<p>では、らせん階段の図を平らな紙に写して、「この向きに進むと、これだけ登る」という矢印だけを描いたらどうだろう。中心のまわりを一周すると、紙の上では元の場所に戻ったのに、矢印の合計では、一階分登っている。この矢印の地図には、場所ごとに決まった高さがない。</p>
+
+<p>矢印の地図を渡されたとき、それが「高さ」から作られたものかどうかを、見分けたい。物理では、これが「力から位置エネルギーを作れるか」という問いになる。</p>
+
+<ul class="asks">
+  <li><b>高さの地図から、坂の向きをどう計算するか</b><a href="#s2">第2節</a></li>
+  <li><b>矢印を、道に沿ってどう足し合わせるか</b><a href="#s3">第3節</a></li>
+  <li><b>矢印の地図から、高さを復元できるのは、どんなときか</b><a href="#s4">第4節</a></li>
+  <li><b>全部の道を試さずに、見分けられるか</b><a href="#s5">第5節</a></li>
+</ul>
+
+
+<h2 id="s2" data-s="2 いちばん急な向き"><span class="n">2</span>いちばん急な向き</h2>
+<p>高さが \(f(x,y)\) の山で、ある点から、単位ベクトル \(\boldsymbol n=(n_x,n_y)\) の向きに少し進む。進んだ距離を \(s\) とすると、位置は \((x+sn_x,\ y+sn_y)\) なので、高さの変わる速さは、多変数の<a data-m="multichain">連鎖律</a>から求められる。</p>
+
+<div class="deriv" data-title="進む向きによる傾き">
+  <ol>
+    <li>\[\dv fs&=\frac{\partial f}{\partial x}n_x+\frac{\partial f}{\partial y}n_y\]<p>\(\dv xs=n_x\)、\(\dv ys=n_y\)</p></li>
+    <li>\[&=\nabla f\cdot\boldsymbol n\]<p>偏微分を並べて、一つのベクトルとみる</p></li>
+  </ol>
+</div>
+
+<div class="key"><b>勾配</b>
+\[\nabla f=\left(\frac{\partial f}{\partial x},\ \frac{\partial f}{\partial y},\ \frac{\partial f}{\partial z}\right)\]
+<p>平面では、はじめの二つの成分だけになる。少しの移動 \(\dd\boldsymbol r\) による変化は、\(\dd f=\nabla f\cdot\dd\boldsymbol r\) である。</p></div>
+
+<p>偏微分は、座標軸の向きの傾きでしかなかった。それを並べた \(\nabla f\) との内積をとれば、<strong>どの向きの傾きも</strong>わかる。\(\boldsymbol n\) と \(\nabla f\) の間の角を \(\alpha\) とすると、傾きは \(|\nabla f|\cos\alpha\) なので、次のことが読みとれる。</p>
+
+<ul>
+  <li>\(\alpha=0\) のとき、傾きは最大になる。\(\nabla f\) は、<strong>いちばん急に登る向き</strong>を指し、長さが、その傾きになる。</li>
+  <li>\(\alpha=90°\) のとき、傾きは0になる。だから、\(\nabla f\) は、<strong>等高線に垂直</strong>である。</li>
+</ul>
+
+<figure class="sim" data-sim="gradmap">
+  <figcaption><b>向きを変えて、傾きを読む</b>点をつまんで、地図の上を動かそう。橙の矢印が勾配、青い矢印が進む向きである。</figcaption>
+  <ol class="try">
+    <li>進む向きを一回りさせると、傾きが最大、0、最小になるのは、橙の矢印に対してどんな向きのときか。</li>
+    <li>等高線が混んでいる所と、すいている所では、橙の矢印の長さはどう違うか。</li>
+    <li>山頂や谷底では、橙の矢印はどうなるか。</li>
+  </ol>
+</figure>
+
+<p>傾きは、橙の矢印と同じ向きで最大、垂直な向きで0、逆向きで最小（いちばん急な下り）になる。等高線の混んだ所は急な坂なので、矢印は長い。山頂や谷底、<a data-w="saddle">峠</a>では、どの向きにも傾きがなく、矢印は消える。</p>
+
+<fieldset class="quiz"><legend>確認　\(f=x^2+3y\) の、点 \((1,2)\) での勾配と、いちばん急な傾きはどれか。</legend>
+  <div class="opts">
+    <button>勾配 \((1,6)\)、傾き7<span class="fb">値を代入した式の各項ではなく、偏微分を並べる。長さは、成分の和ではない。</span></button>
+    <button data-ok>勾配 \((2,3)\)、傾き \(\sqrt{13}\)<span class="fb">\(\frac{\partial f}{\partial x}=2x=2\)、\(\frac{\partial f}{\partial y}=3\)。長さは \(\sqrt{4+9}\) になる。</span></button>
+    <button>勾配 \((2,3)\)、傾き5<span class="fb">向きは正しい。長さは、2乗の和の平方根で求める。</span></button>
+  </div>
+</fieldset>
+
+
+<h2 id="s3" data-s="3 道に沿って、足し合わせる"><span class="n">3</span>道に沿って、足し合わせる</h2>
+<p>今度は、矢印の地図 \(\boldsymbol F(x,y)\) が先にある。力の地図でも、風の地図でもよい。道に沿って進みながら、進む向きの成分に、進んだ距離をかけて足していく。</p>
+
+<p>道を短い移動 \(\dd\boldsymbol r\) に分けると、一つ分は \(\boldsymbol F\cdot\dd\boldsymbol r\) である。これを足し合わせたものを、<strong>線積分</strong>という。計算するときは、道を一つの変数 \(s\) で \(\boldsymbol r(s)\) と表す。</p>
+
+<div class="key"><b>線積分</b>
+\[\int_C\boldsymbol F\cdot\dd\boldsymbol r=\int_{s_1}^{s_2}\boldsymbol F(\boldsymbol r(s))\cdot\dv{\boldsymbol r}s\,\dd s\]</div>
+
+<p>右辺は、ふつうの積分になっている。\(s\) は、時刻でも、道の長さでも、\(x\) 座標でもよい。変数を \(s=s(u)\) と取りかえても、<a data-ch="ca-04">置換積分</a>で \(\dv{\boldsymbol r}s\dd s=\dv{\boldsymbol r}u\dd u\) となり、値は同じである。同じ道を逆にたどれば、符号が変わる。</p>
+
+<p>例として、\(\boldsymbol F=(-y,x)\) を、\((1,0)\) から \((0,1)\) まで、二つの道で積分してみよう。</p>
+
+<div class="deriv" data-title="まっすぐ行く">
+  <p>\(\boldsymbol r=(1-s,\ s)\)、\(0\le s\le1\) とする。\(\dv{\boldsymbol r}s=(-1,1)\)。</p>
+  <ol>
+    <li>\[\boldsymbol F\cdot\dv{\boldsymbol r}s&=(-s)(-1)+(1-s)(1)=1\]</li>
+    <li>\[\int_0^1 1\,\dd s&=1\]</li>
+  </ol>
+</div>
+
+<div class="deriv" data-title="円に沿って行く">
+  <p>\(\boldsymbol r=(\cos s,\ \sin s)\)、\(0\le s\le\frac\pi2\) とする。\(\dv{\boldsymbol r}s=(-\sin s,\cos s)\)。</p>
+  <ol>
+    <li>\[\boldsymbol F\cdot\dv{\boldsymbol r}s&=\sin^2s+\cos^2s=1\]</li>
+    <li>\[\int_0^{\pi/2}1\,\dd s&=\frac\pi2\]</li>
+  </ol>
+</div>
+
+<p>両端が同じでも、道が違えば、値が違ってしまった。この地図は、らせん階段の仲間である。</p>
+
+
+<h2 id="s4" data-s="4 高さを復元できる地図"><span class="n">4</span>高さを復元できる地図</h2>
+<p>どんな地図なら、道によらないだろうか。次の実験で、三つの地図を比べてみよう。</p>
+
+<figure class="sim" data-sim="workpath">
+  <figcaption><b>二つの点を、いろいろな道で結ぶ</b>Aをつまんで、Bまで運ぼう。運ぶ間に足し合わせた線積分（力の地図なら、仕事）が、道の長さとともに記録される。</figcaption>
+  <ol class="try">
+    <li>重力の地図では、道を変えると、値はどうなるか。</li>
+    <li>渦を巻く力では、「上回り」と「下回り」で、値はどれだけ違うか。</li>
+  </ol>
+</figure>
+
+<p>重力の地図では、どの道でも \(-7.0\) になる。渦を巻く力では、上回りが約 \(-20.3\)、下回りが約 \(+20.3\) と、符号まで違う。重力の値が道によらないのは、高さから作られた地図だからである。このことは、一般に成り立つ。</p>
+
+<div class="thm"><b>定理1（勾配の線積分）</b>
+<p>\(\boldsymbol F=\nabla\phi\) なら、AからBまでのどんな道 \(C\) についても、</p>
+\[\int_C\nabla\phi\cdot\dd\boldsymbol r=\phi(\mathrm B)-\phi(\mathrm A)\]</div>
+
+<details class="proof"><summary>証明</summary>
+<p>連鎖律から、\(\nabla\phi\cdot\dv{\boldsymbol r}s=\dv{}s\phi(\boldsymbol r(s))\) である。これを \(s\) で積分すると、微分積分学の基本定理から、\(\phi(\boldsymbol r(s_2))-\phi(\boldsymbol r(s_1))=\phi(\mathrm B)-\phi(\mathrm A)\) となる。（証明終）</p></details>
+
+<p>微分積分学の基本定理が、曲がった道の上に広がった形になっている。途中の道すじは消えて、両端の値だけが残る。逆向きも成り立つ。</p>
+
+<div class="thm"><b>定理2（保存場の三つの言い方）</b>
+<p>ひと続きの領域で、連続な \(\boldsymbol F\) について、次の三つは同じことである。</p>
+<p>1. 線積分が、両端だけで決まり、途中の道によらない。</p>
+<p>2. どんな一周の道でも、\(\oint\boldsymbol F\cdot\dd\boldsymbol r=0\) となる。</p>
+<p>3. \(\boldsymbol F=\nabla\phi\) となる関数 \(\phi\) がある。</p></div>
+
+<details class="proof"><summary>証明</summary>
+<p><strong>1⇒2</strong> 一周の道を、二点A、Bで二つに切る。AからBへの二つの道の値が等しいので、行って戻れば、差し引き0になる。<strong>2⇒1</strong> 二つの道の一方を行き、もう一方を戻れば、一周になる。それが0なので、二つの値は等しい。</p>
+<p><strong>3⇒1</strong> は、定理1である。<strong>1⇒3</strong> 基準の点Oを決め、\(\phi(\mathrm P)=\int_{\mathrm O}^{\mathrm P}\boldsymbol F\cdot\dd\boldsymbol r\) とおく。道によらないので、Pだけの関数になる。Pから \(x\) の向きに \(h\) だけ進んだ点との差は、まっすぐな道をとって \(\int_0^hF_x(x+s,y)\,\dd s\) である。\(h\) で割って \(h\to0\) とすると、\(\frac{\partial\phi}{\partial x}=F_x\) となる。ほかの成分も同じである。（証明終）</p></details>
+
+<p>このような場を<strong>保存場</strong>といい、物理では、符号を変えた \(U=-\phi\) を<a data-w="potential">ポテンシャル</a>とよぶ。力は \(\boldsymbol F=-\nabla U\) となり、いちばん急な下り坂の向きを指す。\(\phi\) や \(U\) は、定数を足しても勾配が変わらないので、どこを0とするかは自由に選べる。</p>
+
+
+<h2 id="s5" data-s="5 全部の道を、試さなくても"><span class="n">5</span>全部の道を、試さなくても</h2>
+<p>定理2は美しいが、すべての道を試すことはできない。場所ごとの計算だけで、見分けられないだろうか。</p>
+
+<p>\(\boldsymbol F=\nabla\phi\) なら、\(F_x=\frac{\partial\phi}{\partial x}\)、\(F_y=\frac{\partial\phi}{\partial y}\) である。<a data-ch="ca-05#s5">偏微分の順番は、入れかえられる</a>ので、\(\frac{\partial F_x}{\partial y}\) と \(\frac{\partial F_y}{\partial x}\) は、どちらも \(\phi\) を \(x\) と \(y\) で1回ずつ微分したものになり、等しい。</p>
+
+<div class="key"><b>保存場の見分け方（平面）</b>
+\[\frac{\partial F_y}{\partial x}-\frac{\partial F_x}{\partial y}=0\]
+<p>保存場なら、必ず成り立つ。<strong>穴のない領域</strong>では、逆に、これが成り立てば保存場である。</p></div>
+
+<p>左辺は、小さな長方形を一周したときの線積分を、面積で割ったものにあたる。どの場所にも、小さな渦がない、という条件である。渦を巻く力 \((-3(y-1.5),\ 3(x-2))\) では、この値が \(3-(-3)=6\) になる。上回りと下回りの差 \(40.56\) は、二つの道が囲む面積 \(2.6\times2.6=6.76\) の、ちょうど6倍になっている。空間での条件と、面積との一般の関係は、<a data-ch="va-03"></a>で扱う。</p>
+
+<details class="proof"><summary>逆が成り立つことの証明（長方形の領域の場合）</summary>
+<p>点 \((x_0,y_0)\) から、まず横へ、次に縦へ進む道で、\(\phi(x,y)=\int_{x_0}^xF_x(s,y_0)\,\dd s+\int_{y_0}^yF_y(x,t)\,\dd t\) と定める。すぐに \(\frac{\partial\phi}{\partial y}=F_y(x,y)\) がわかる。\(x\) で微分すると、\(F_x(x,y_0)+\int_{y_0}^y\frac{\partial F_y}{\partial x}(x,t)\,\dd t\)。条件から \(\frac{\partial F_y}{\partial x}\) を \(\frac{\partial F_x}{\partial y}\) に置きかえると、\(F_x(x,y_0)+F_x(x,y)-F_x(x,y_0)=F_x(x,y)\) となる。よって \(\nabla\phi=\boldsymbol F\) である。（証明終）</p></details>
+
+<p>証明は、そのまま \(\phi\) の求め方にもなっている。</p>
+
+<div class="deriv" data-title="例：\(\boldsymbol F=(2xy,\ x^2+3y^2)\) の φ を求める">
+  <p>\(\frac{\partial F_y}{\partial x}=2x\)、\(\frac{\partial F_x}{\partial y}=2x\) で等しいので、\(\phi\) がある。</p>
+  <ol>
+    <li>\[\phi&=\int2xy\,\dd x=x^2y+c(y)\]<p>\(y\) を定数とみて積分する。積分の「定数」は、\(y\) の関数になる</p></li>
+    <li>\[\frac{\partial\phi}{\partial y}&=x^2+c'(y)=x^2+3y^2\]<p>\(F_y\) と比べる</p></li>
+    <li>\[\phi&=x^2y+y^3+\text{定数}\]</li>
+  </ol>
+</div>
+
+<h3>穴があると、話が変わる</h3>
+<p>!guess \(\boldsymbol F=\left(\frac{-y}{x^2+y^2},\ \frac{x}{x^2+y^2}\right)\) は、原点以外のすべての点で、見分け方の式を満たす。原点のまわりを一周すると、線積分は0になるだろうか。</p>
+<ul>
+  <li>0になる || どこにも渦がないのだから、当然そうなりそうである。原点では、式が決まっていないことが気になる。</li>
+  <li>0にならない || 原点だけは、調べていない。そこに、何か隠れているかもしれない。</li>
+</ul>
+
+
+<p>半径1の円に沿って、\(\boldsymbol r=(\cos s,\sin s)\) で計算すると、\(\boldsymbol F\cdot\dv{\boldsymbol r}s=1\) なので、一周の値は \(2\pi\) になる。0ではない。</p>
+
+<p>この \(\boldsymbol F\) は、<a data-w="polarcoord">極座標</a>の角度 \(\theta\) の勾配である。角度は、少し動く間は、なめらかに変わる「高さ」として使える。しかし、原点を一周すると、\(2\pi\) だけ増えて戻ってくる。らせん階段の正体は、これだった。原点を囲まない道なら、値はいつも0になる。</p>
+
+<p>どの場所の近くにも異常がないのに、全体としては高さを決められない。穴のある領域では、局所の条件と全体の性質が、食い違うことがある。磁場のない所を通った電子が、磁場の影響を受けるという量子力学の現象にも、このしくみが現れる。</p>
+
+
+<h2 id="s6" data-s="6 小さな変化の式が、何かの変化になっているか"><span class="n">6</span>小さな変化の式が、何かの変化になっているか</h2>
+<p>同じ問いは、場所の座標でない変数にも現れる。\(P(x,y)\,\dd x+Q(x,y)\,\dd y\) という小さな変化の式が、ある関数 \(f\) の変化 \(\dd f\) に等しいとき、これを<strong>完全微分</strong>という。条件は、前の節と同じである。</p>
+
+\[\frac{\partial P}{\partial y}=\frac{\partial Q}{\partial x}\]
+
+<p>完全微分なら、\(f\) は「状態」で決まる量になり、途中のたどり方によらない。そうでなければ、量としての \(f\) はなく、道ごとの合計があるだけになる。</p>
+
+<p>例えば、\(y\,\dd x-x\,\dd y\) は、\(\frac{\partial P}{\partial y}=1\)、\(\frac{\partial Q}{\partial x}=-1\) なので、完全微分ではない。ところが、\(y^2\) で割ると、</p>
+
+<div class="deriv" data-title="割ると、完全微分になる">
+  <ol>
+    <li>\[\frac{y\,\dd x-x\,\dd y}{y^2}&=\frac1y\dd x-\frac x{y^2}\dd y\]</li>
+    <li>\[&=\dd\left(\frac xy\right)\]<p>\(\frac xy\) を、\(x\) と \(y\) で偏微分して並べたものになっている</p></li>
+  </ol>
+</div>
+
+<p>となり、\(\frac xy\) という量の変化になる。このように、かけると完全微分になる関数も、<strong>積分因子</strong>という（<a data-ch="de-02#s5">1階の微分方程式</a>で使ったものも、同じはたらきをしていた）。熱力学で、気体が受けとる小さな熱は、完全微分ではない。温度で割ると完全微分になり、そこからエントロピーという量が生まれる。</p>
+
+<fieldset class="quiz"><legend>確認　\(\boldsymbol F=(y,\ x)\) と \(\boldsymbol G=(y,\ -x)\) のうち、保存場はどれか。</legend>
+  <div class="opts">
+    <button data-ok>\(\boldsymbol F\) だけ<span class="fb">\(\boldsymbol F=\nabla(xy)\) である。\(\boldsymbol G\) では \(-1-1=-2\) となり、0にならない。</span></button>
+    <button>\(\boldsymbol G\) だけ<span class="fb">\(\frac{\partial G_y}{\partial x}=-1\)、\(\frac{\partial G_x}{\partial y}=1\) で、等しくない。</span></button>
+    <button>両方<span class="fb">場所だけで決まる場でも、保存場とは限らない。\(\boldsymbol G\) は、時計回りに渦を巻いている。</span></button>
+  </div>
+</fieldset>
+
+<h2 id="s7" data-s="7 この数学が使われる場所"><span class="n">7</span>この数学が使われる場所</h2>
+
+<p>仕事は線積分であり、位置エネルギーは、保存場のポテンシャルである。一般化力や、波面に垂直に進む光線にも、勾配が現れる。熱力学では、熱が完全微分でないことが、理論の出発点になる。</p>
+<p>この章を参照する物理編の章は、次のとおりである。</p>
+<ul class="uses" id="uses"></ul>
+
+<nav class="next" aria-label="次に進む">
+  <a href="../physics/cm-04.html"><b>物理へ戻る</b>力学 第4章「仕事とエネルギー」</a>
+  <a href="../outline.html#va-02"><b>次の章</b>発散とガウスの定理（準備中）</a>
+</nav>
+</main>
+</div>
+<script src="../assets/vendor/katex/katex.min.js"></script>
+<script src="../assets/js/tb.js"></script>
+<script src="../data/catalog.js"></script>
+<script src="../data/math-cards.js"></script>
+<script src="../data/terms.js"></script>
+<script src="../assets/js/sims.js"></script>
+<script>
+TB.page = () => {
+  const ul = document.getElementById('uses');
+  for (const p of TB.parts) for (const c of p.ch) if (c.m?.includes(document.body.dataset.ch)) {
+    const li = TB.el('<li><a></a><br><span></span></li>'); li.firstChild.dataset.ch = c.id;
+    li.lastChild.textContent = c.q; ul.append(li);
+  }
+};
+</script>
+</body>
+</html>

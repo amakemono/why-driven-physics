@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>リー群とリー代数（群とリー代数 第3章）</title>
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<style>
+.uses{columns:2 280px;column-gap:40px;list-style:none;padding:0!important}
+.uses li{break-inside:avoid;border-top:1px solid var(--rule);padding:9px 0;margin:0!important;font-size:14.5px;line-height:1.7}
+.uses a{color:var(--t-physics);font-weight:700}
+</style>
+</head>
+<body data-vol="math" data-ch="gp-03">
+<div class="hero"><div class="in">
+  <div>
+    <p class="where"><a href="../outline.html#gp">数学編 ・ 群とリー代数</a> ・ 第3章</p>
+    <h1>リー群とリー代数</h1>
+    <p class="ask">無数にある回転を、たった三つの行列で語れるのはなぜか</p>
+    <p class="lead">回転には、無数の軸と角度がある。それでも、「ほんの少しだけ回す」操作に目を向けると、すべてが三つの行列の足し算になる。順番を入れかえたときの、わずかな食い違いが、群の形を決めている。力学の括弧の計算も、量子力学のスピンも、同じ規則に従う。</p>
+  </div>
+  <canvas data-sim="heroTop" role="img" aria-label="傾いて回るこまの軸が、円を描いて動いていく図"></canvas>
+</div></div>
+
+<div class="page">
+<nav class="toc"></nav>
+<main class="text">
+
+<section class="goals">
+  <div><h2>この章でできるようになること</h2>
+    <ul>
+      <li>回転の行列の条件から、小さな回転の形を導ける</li>
+      <li>生成子の指数関数から、有限の回転を作れる</li>
+      <li>交換子が、順番による食い違いを表すことを説明できる</li>
+      <li>角運動量のポアソン括弧と、回転の生成子の関係を言える</li>
+      <li>SU(2)とSO(3)が、局所では同じで、全体では違うことを説明できる</li>
+      <li>交換関係だけから、行列の大きさと固有値の並びを導ける</li>
+    </ul></div>
+  <div><h2>先に知っておくこと</h2>
+    <ul>
+      <li><a data-ch="gp-01"></a>（群の定義）</li>
+      <li><a data-ch="la-04"></a>（行列の指数関数、固有値）</li>
+      <li><a data-ch="la-05"></a>（空間の回転）</li>
+      <li>この章を使う物理：<a data-ch="am-08"></a></li>
+    </ul></div>
+</section>
+<p>無数にある回転を、たった三つの行列で語れるのはなぜか</p>
+<p>lead: 回転には、無数の軸と角度がある。それでも、「ほんの少しだけ回す」操作に目を向けると、すべてが三つの行列の足し算になる。順番を入れかえたときの、わずかな食い違いが、群の形を決めている。力学の括弧の計算も、量子力学のスピンも、同じ規則に従う。</p>
+<p>hero: heroTop</p>
+<p>alt: 傾いて回るこまの軸が、円を描いて動いていく図</p>
+<p>goal: 回転の行列の条件から、小さな回転の形を導ける</p>
+<p>goal: 生成子の指数関数から、有限の回転を作れる</p>
+<p>goal: 交換子が、順番による食い違いを表すことを説明できる</p>
+<p>goal: 角運動量のポアソン括弧と、回転の生成子の関係を言える</p>
+<p>goal: SU(2)とSO(3)が、局所では同じで、全体では違うことを説明できる</p>
+<p>goal: 交換関係だけから、行列の大きさと固有値の並びを導ける</p>
+<p>pre: <a data-ch="gp-01"></a>（群の定義）</p>
+<p>pre: <a data-ch="la-04"></a>（行列の指数関数、固有値）</p>
+<p>pre: <a data-ch="la-05"></a>（空間の回転）</p>
+<p>pre: この章を使う物理：<a data-ch="am-08"></a></p>
+<p>next: ../physics/am-08.html | 物理へ戻る | 解析力学 第8章「正準変換とポアソン括弧」</p>
+<p>use: ポアソン括弧で閉じた量の集まりは、変換の群の、小さな部分を表している。量子力学では、同じ交換関係から、角運動量がとびとびの値をとることが出てくる。最後の節の議論は、<a data-ch="qm-09"></a>で、そのまま使われる。</p>
+
+
+<h2 id="s1" data-s="1 小さく回せば、順番は気にならないか"><span class="n">1</span>小さく回せば、順番は気にならないか</h2>
+<p><a data-ch="la-05">空間の回転</a>は、順番を変えると、結果が変わる。本を、左右の軸で90°、上下の軸で90°回すと、順番によって、まるで違う向きになった。では、回す角度を小さくしたら、どうだろうか。</p>
+
+<fieldset class="quiz guess"><legend>予想　二つの軸で \(\varepsilon\) ずつ回す。順番を変えたときの向きの食い違いは、\(\varepsilon\) を半分にすると、どうなるか。</legend>
+  <div class="opts">
+    <button>半分になる<span class="fb">回す角度が半分なのだから、食い違いも半分、というのが自然に思える。</span></button>
+    <button>4分の1になる<span class="fb">食い違いは、二つの回転の「かけ合わせ」から生まれるのかもしれない。</span></button>
+  </div>
+</fieldset>
+
+<figure class="sim" data-sim="smallrot">
+  <figcaption><b>順番の違いを、測る</b>左の本は「左右の軸→上下の軸」、右の本は「上下の軸→左右の軸」の順に、同じ角度ずつ回してある。</figcaption>
+  <ol class="try">
+    <li>角度を90°から20°まで小さくすると、二つの本の向きの違いは、目で見てわかるか。</li>
+    <li>角度を20°から10°に半分にすると、食い違いは何分の1になるか。</li>
+  </ol>
+</figure>
+
+<p>20°での食い違いは約7°、10°では約1.7°で、ほぼ4分の1になる。食い違いは、角度の2乗に比例して小さくなる。だから、1次までの計算では、小さな回転は、順番を気にせずに足せる。そして、2次の食い違いには、群の性質が詰まっている。この二つを、順に調べていく。</p>
+
+<ul class="asks">
+  <li><b>小さな回転は、どんな行列で書けるか</b><a href="#s2">第2節</a></li>
+  <li><b>小さな回転から、大きな回転をどう作るか</b><a href="#s3">第3節</a></li>
+  <li><b>順番による食い違いは、何を表しているか</b><a href="#s4">第4節</a></li>
+  <li><b>力学の括弧とは、どうつながるのか</b><a href="#s5">第5節</a></li>
+  <li><b>同じ規則に従うものは、回転のほかにもあるか</b><a href="#s6">第6節</a></li>
+</ul>
+
+
+<h2 id="s2" data-s="2 回転の群と、小さな回転"><span class="n">2</span>回転の群と、小さな回転</h2>
+<p>回転は、長さと角度を変えない。その条件は、行列で \(R^\top R=1\) と書けた（\(1\) は単位行列）。さらに、鏡に映す操作を除くと、\(\det R=1\) となる。</p>
+
+<div class="key"><b>回転の群</b>
+<p>\(R^\top R=1\)、\(\det R=1\) を満たす実数の \(n\times n\) 行列の全体を、\(\mathrm{SO}(n)\) という。</p></div>
+
+<p>二つの回転の積も、逆も、この条件を満たすので、群になる。平面の回転 \(\mathrm{SO}(2)\) は角度一つ、空間の回転 \(\mathrm{SO}(3)\) は、軸の向き二つと角度一つの、合わせて三つの数で決まる。このように、連続な数で要素が決まり、積がその数のなめらかな関数になる群を、<strong>リー群</strong>という。</p>
+
+<p>ほんの少しの回転を \(R=1+\varepsilon X\) と書いて、条件に入れてみよう。</p>
+
+<div class="deriv" data-title="小さな回転の条件">
+  <ol>
+    <li>\[(1+\varepsilon X)^\top(1+\varepsilon X)&=1+\varepsilon(X^\top+X)+\cdots\]<p>\(\varepsilon^2\) の項は省く</p></li>
+    <li>\[X^\top&=-X\]<p>\(\varepsilon\) の1次が0になる条件</p></li>
+  </ol>
+</div>
+
+<p>\(X\) は、転置すると符号の変わる、<strong>反対称行列</strong>である。対角成分は0で、右上の成分だけで決まる。\(3\times3\) なら、自由な成分は三つになる。次の三つを、基準に選ぼう。</p>
+
+<div class="key"><b>回転の生成子</b>
+\[X_1=\begin{pmatrix}0&0&0\\0&0&-1\\0&1&0\end{pmatrix},\ X_2=\begin{pmatrix}0&0&1\\0&0&0\\-1&0&0\end{pmatrix},\ X_3=\begin{pmatrix}0&-1&0\\1&0&0\\0&0&0\end{pmatrix}\]
+<p>どの小さな回転も、\(1+\varepsilon_1X_1+\varepsilon_2X_2+\varepsilon_3X_3\) と書ける。</p></div>
+
+<p>\(X_1,X_2,X_3\) は、\(x,y,z\) 軸のまわりの小さな回転を生み出すので、<strong>生成子</strong>という。ベクトルにかけると、\((\varepsilon_1X_1+\varepsilon_2X_2+\varepsilon_3X_3)\boldsymbol r=\boldsymbol\varepsilon\times\boldsymbol r\) となる。小さな回転による移動が<a data-ch="la-01#s4">外積</a>で書けたのは、このためである。</p>
+
+<p>曲がった群の要素は、足しても群の要素にならない。しかし、単位元のすぐ近くの「向き」である生成子は、足したり定数倍したりできる。曲がった面を調べる代わりに、接する平面を調べるのである。</p>
+
+
+<h2 id="s3" data-s="3 小さな回転を、積み重ねる"><span class="n">3</span>小さな回転を、積み重ねる</h2>
+<p>角度 \(\theta\) の回転は、\(\theta/n\) の小さな回転を、\(n\) 回続けたものである。同じ軸のまわりなら、順番の心配もない。\(n\) を大きくしていくと、</p>
+
+\[R(\theta)=\lim_{n\to\infty}\left(1+\frac\theta nX\right)^n=\ee^{\theta X}\]
+
+<p>となる。生成子の<a data-ch="la-04">指数関数</a>が、有限の回転になる。平面の回転で確かめよう。</p>
+
+<div class="deriv" data-title="SO(2)の場合">
+  <p>\(X=\begin{pmatrix}0&-1\\1&0\end{pmatrix}\) は、\(X^2=-1\) を満たす。</p>
+  <ol>
+    <li>\[\ee^{\theta X}&=\left(1-\frac{\theta^2}{2!}+\cdots\right)1+\left(\theta-\frac{\theta^3}{3!}+\cdots\right)X\]<p>偶数次と奇数次に分ける</p></li>
+    <li>\[&=\cos\theta\;1+\sin\theta\;X\]</li>
+  </ol>
+</div>
+
+<p><a data-ch="cx-01#s4">オイラーの公式</a>と、まったく同じ計算である。空間では、軸の単位ベクトルを \(\boldsymbol n\) として \(X=n_1X_1+n_2X_2+n_3X_3\) とおくと、\(X^3=-X\) が成り立ち、次のようになる。</p>
+
+<div class="key"><b>軸 n のまわりの、角度 θ の回転</b>
+\[\ee^{\theta X}=1+\sin\theta\,X+(1-\cos\theta)\,X^2\]</div>
+
+<details class="proof"><summary>証明</summary>
+<p>\(X\boldsymbol r=\boldsymbol n\times\boldsymbol r\) なので、\(X^2\boldsymbol r=\boldsymbol n\times(\boldsymbol n\times\boldsymbol r)=\boldsymbol n(\boldsymbol n\cdot\boldsymbol r)-\boldsymbol r\)。もう一度 \(\boldsymbol n\) との外積をとると、\(X^3\boldsymbol r=-\boldsymbol n\times\boldsymbol r\)、つまり \(X^3=-X\) である。すると、奇数次の項は \(\left(\theta-\frac{\theta^3}{3!}+\cdots\right)X\)、2次以上の偶数次の項は \(\left(\frac{\theta^2}{2!}-\frac{\theta^4}{4!}+\cdots\right)X^2\) とまとまる。（証明終）</p></details>
+
+<p>どんな回転も、ある軸のまわりの回転なので、\(\mathrm{SO}(3)\) の要素は、すべて \(\ee^{\theta X}\) と書ける。無数の回転が、三つの生成子から作り出された。</p>
+
+<fieldset class="quiz"><legend>確認　\(X^\top=-X\) のとき、\(\ee^{\theta X}\) が長さを変えないことは、どう確かめられるか。</legend>
+  <div class="opts">
+    <button data-ok>\((\ee^{\theta X})^\top\ee^{\theta X}=\ee^{-\theta X}\ee^{\theta X}=1\) となる<span class="fb">転置すると、展開の各項の \(X\) が \(-X\) に変わる。\(X\) どうしは交換するので、指数はそのまま足せる。</span></button>
+    <button>\(\ee^{\theta X}=1\) だから<span class="fb">回転は、長さは変えないが、ベクトルを動かす。</span></button>
+    <button>\(X\) が長さを変えないから<span class="fb">\(X\) そのものは回転ではない。軸に平行なベクトルを0にしてしまう。</span></button>
+  </div>
+</fieldset>
+
+
+<h2 id="s4" data-s="4 食い違いを、行列で表す"><span class="n">4</span>食い違いを、行列で表す</h2>
+<p>第1節で見た食い違いを、計算しよう。\(A=\ee^{\varepsilon X}\) と \(B=\ee^{\varepsilon Y}\) を、2次まで展開して、二つの順番の差をとる。</p>
+
+<div class="deriv" data-title="順番による差">
+  <ol>
+    <li>\[AB-BA&=\left(1+\varepsilon X+\frac{\varepsilon^2}2X^2\right)\left(1+\varepsilon Y+\frac{\varepsilon^2}2Y^2\right)-(\text{順番を逆にしたもの})\]</li>
+    <li>\[&=\varepsilon^2(XY-YX)+\cdots\]<p>1次の項と、\(X^2\)、\(Y^2\) の項は、打ち消し合う</p></li>
+  </ol>
+</div>
+
+<div class="key"><b>交換子</b>
+\[[X,Y]=XY-YX\]</div>
+
+<p>食い違いは、\(\varepsilon^2\) に比例し、その中身が<strong>交換子</strong>になる。回転の生成子で計算すると、交換子は、また生成子になる。</p>
+
+<div class="key"><b>回転の生成子の交換関係</b>
+\[[X_1,X_2]=X_3,\qquad[X_2,X_3]=X_1,\qquad[X_3,X_1]=X_2\]</div>
+
+<div class="deriv" data-title="一つ目を確かめる">
+  <ol>
+    <li>\[X_1X_2&=\begin{pmatrix}0&0&0\\1&0&0\\0&0&0\end{pmatrix},\quad X_2X_1=\begin{pmatrix}0&1&0\\0&0&0\\0&0&0\end{pmatrix}\]</li>
+    <li>\[X_1X_2-X_2X_1&=\begin{pmatrix}0&-1&0\\1&0&0\\0&0&0\end{pmatrix}=X_3\]</li>
+  </ol>
+</div>
+
+<p>つまり、\(x\) 軸と \(y\) 軸の小さな回転の順番を変えると、\(z\) 軸のまわりに \(\varepsilon^2\) だけ、向きがずれる。実験の10°では \(\varepsilon=0.175\) なので、\(\varepsilon^2\simeq0.030\)、角度にして約1.7°となり、読みとった値に合う。</p>
+
+<p>生成子の足し算と、交換子の計算で閉じた集まりを、<strong>リー代数</strong>という。一般に、生成子 \(X_a\) の交換子は、生成子の和で書ける。</p>
+
+\[[X_a,X_b]=\sum_cf_{abc}X_c\]
+
+<p>係数 \(f_{abc}\) を<strong>構造定数</strong>という。回転では、\((a,b,c)\) が \((1,2,3)\) を順に回したものなら \(1\)、逆回りなら \(-1\)、同じものがあれば0である。交換子は、<a data-w="jacobiid">ヤコビ恒等式</a> \([X,[Y,Z]]+[Y,[Z,X]]+[Z,[X,Y]]=0\) も満たす（展開すれば、12個の項が打ち消し合う）。</p>
+
+<details class="proof"><summary>交換子が、必ず生成子になる理由</summary>
+<p>\(A(s)=\ee^{sX}\) と \(B(t)=\ee^{tY}\) が群の要素なら、\(A(s)B(t)A(s)^{-1}\) も群の要素で、\(t=0\) で単位行列になる。だから、\(t\) で微分して \(t=0\) とおいた \(A(s)YA(s)^{-1}\) は、生成子である。これはどの \(s\) でも成り立ち、生成子の集まりは足し算と定数倍で閉じているので、\(s\) で微分したものも生成子である。\(s=0\) での微分は \(XY-YX\) になる。（証明終）</p></details>
+
+<p>構造定数が決まれば、単位元の近くでの、群の積の規則がすべて決まることが知られている。指数関数の積を、交換子だけで書く公式（ベイカー–キャンベル–ハウスドルフの公式）があるからである。はじめの数項は、次のようになる。</p>
+
+\[\ee^X\ee^Y=\exp\left(X+Y+\frac12[X,Y]+\cdots\right)\]
+
+
+<h2 id="s5" data-s="5 力学の括弧にも、同じ規則がある"><span class="n">5</span>力学の括弧にも、同じ規則がある</h2>
+<p>解析力学の<a data-w="poisson">ポアソン括弧</a>も、順番を変えると符号が変わり、ヤコビ恒等式を満たす。<a data-w="angmom">角運動量</a>の成分どうしを計算すると、</p>
+
+\[\{L_x,L_y\}=L_z,\qquad\{L_y,L_z\}=L_x,\qquad\{L_z,L_x\}=L_y\]
+
+<p>となる。\(X_a\) の交換関係と、同じ形である。偶然ではない。</p>
+
+<p>量 \(G\) が生み出す小さな変化は、\(\delta q=\varepsilon\{q,G\}\)、\(\delta p=\varepsilon\{p,G\}\) だった。\(G=L_z\) とすると、\(\delta x=-\varepsilon y\)、\(\delta y=\varepsilon x\) となり、\(z\) 軸のまわりの小さな回転になる。つまり、\(L_z\) は、位相空間の上の関数として書いた、回転の生成子である。</p>
+
+<div class="deriv" data-title="順番による食い違いと、ポアソン括弧">
+  <p>どんな量 \(u\) にも、\(D_Gu=\{u,G\}\) という操作を考える。二つの操作の交換子を計算する。</p>
+  <ol>
+    <li>\[D_FD_Gu-D_GD_Fu&=\{\{u,G\},F\}-\{\{u,F\},G\}\]</li>
+    <li>\[&=\{u,\{G,F\}\}\]<p>ヤコビ恒等式で、\(u\) を外へ出す</p></li>
+    <li>\[&=-D_{\{F,G\}}u\]</li>
+  </ol>
+</div>
+
+<p>操作の交換子は、ポアソン括弧が生み出す操作になる（負号は、操作を続ける順番の約束から来るもので、\(D\) の符号を変えて定義すれば消える）。<strong>群の、順番による食い違い</strong>を、行列では交換子が、力学ではポアソン括弧が、量子力学では演算子の交換関係が表している。三つは、同じ構造の、三つの現れ方である。</p>
+
+<p>ずらす操作なら、生成子は運動量になる。\(\{p_x,p_y\}=0\) は、「右へずらしてから奥へずらす」のと、その逆とが同じことを表している。</p>
+
+<fieldset class="quiz"><legend>確認　\(\{L_x,p_y\}=p_z\) という関係は、どんなことを表しているか。</legend>
+  <div class="opts">
+    <button>\(L_x\) と \(p_y\) は、同時に保存できない<span class="fb">自由な粒子では、どちらも保存する。このとき、\(p_z\) も保存する。</span></button>
+    <button data-ok>\(x\) 軸のまわりに回すことと、\(y\) の向きにずらすことは、順番を変えると、\(z\) の向きに食い違う<span class="fb">先にずらしてから回すと、ずらした向きも一緒に回ってしまう。その分が、\(z\) の向きに現れる。</span></button>
+    <button>運動量は、回転しても変わらない<span class="fb">運動量はベクトルなので、一緒に回る。その変わり方を表しているのが、この式である。</span></button>
+  </div>
+</fieldset>
+
+
+<h2 id="s6" data-s="6 1回転しても、元に戻らない"><span class="n">6</span>1回転しても、元に戻らない</h2>
+<p>同じ交換関係を満たす行列は、\(X_1,X_2,X_3\) だけだろうか。複素数を許すと、もっと小さな、\(2\times2\) の行列がある。</p>
+
+<p>長さを保つ複素数の行列は、転置して共役をとったもの \(U^\dagger\) を使って、\(U^\dagger U=1\) と書ける。これを<strong>ユニタリ行列</strong>という。</p>
+
+<div class="key"><b>SU(2)</b>
+<p>\(U^\dagger U=1\)、\(\det U=1\) を満たす \(2\times2\) の複素行列の全体を、\(\mathrm{SU}(2)\) という。その生成子は、次のパウリ行列を使って、\(-\frac{\ii}2\sigma_a\) と書ける。</p>
+\[\sigma_1=\begin{pmatrix}0&1\\1&0\end{pmatrix},\quad\sigma_2=\begin{pmatrix}0&-\ii\\\ii&0\end{pmatrix},\quad\sigma_3=\begin{pmatrix}1&0\\0&-1\end{pmatrix}\]</div>
+
+<p>\(1+\varepsilon Y\) を条件に入れると、\(Y^\dagger=-Y\) と、\(Y\) のトレースが0であることが出てくる。この条件を満たす行列は、\(-\frac{\ii}2\sigma_a\) の、実数を係数とする和で、すべて書ける。交換子を計算しよう。</p>
+
+<div class="deriv" data-title="回転と同じ交換関係">
+  <p>\(\sigma_1\sigma_2=\ii\sigma_3\)、\(\sigma_2\sigma_1=-\ii\sigma_3\) なので、\(Y_a=-\frac{\ii}2\sigma_a\) とすると、</p>
+  <ol>
+    <li>\[[Y_1,Y_2]&=\left(-\frac{\ii}2\right)^2(\sigma_1\sigma_2-\sigma_2\sigma_1)\]</li>
+    <li>\[&=-\frac14\cdot2\ii\sigma_3=-\frac{\ii}2\sigma_3=Y_3\]</li>
+  </ol>
+</div>
+
+<p>構造定数は、\(\mathrm{SO}(3)\) と同じである。単位元の近くでは、二つの群は区別がつかない。では、全体ではどうだろうか。\(z\) 軸のまわりの回転にあたるものを、作ってみる。</p>
+
+\[\ee^{\theta Y_3}=\begin{pmatrix}\ee^{-\ii\theta/2}&0\\0&\ee^{\ii\theta/2}\end{pmatrix}\]
+
+<p>\(\theta=2\pi\) を入れると、\(-1\) になる。<strong>360°回しても、元に戻らない</strong>。もう1回転、合わせて720°回して、ようやく元に戻る。</p>
+
+<details class="proof"><summary>SU(2)の二つの要素が、一つの回転に対応すること</summary>
+<p>ベクトル \(\boldsymbol r\) を、行列 \(M=x\sigma_1+y\sigma_2+z\sigma_3\) で表す。\(\det M=-(x^2+y^2+z^2)\) である。\(UMU^\dagger\) は、また同じ形の行列になり、行列式も変わらないので、\(\boldsymbol r\) の長さを変えない線形写像、つまり回転を表す（\(U\) を単位行列から連続に変えられるので、鏡に映す操作は現れない）。\(U\) と \(-U\) は、同じ回転を与える。逆に、\(UMU^\dagger=M\) がすべての \(M\) で成り立つのは、\(U\) がすべてのパウリ行列と交換するときで、\(U=\pm1\) に限られる。（証明終）</p></details>
+
+<p>この2対1の対応は、ただの数学の遊びではない。電子などの粒子の状態は、\(\mathrm{SU}(2)\) の側に従っている。1回転すると符号が変わることは、中性子を使った実験で確かめられている。</p>
+
+
+<h2 id="s7" data-s="7 交換関係だけから、並びが決まる"><span class="n">7</span>交換関係だけから、並びが決まる</h2>
+<p>同じ交換関係を満たす行列は、\(2\times2\)、\(3\times3\) のほかにも作れるだろうか。大きさは自由だろうか。答えは、交換関係だけから出てくる。</p>
+
+<p>量子力学の習慣に合わせて、\(J_a=\ii X_a\) とおく。すると、交換関係は次の形になる。</p>
+
+\[[J_1,J_2]=\ii J_3,\qquad[J_2,J_3]=\ii J_1,\qquad[J_3,J_1]=\ii J_2\]
+
+<p>ユニタリ行列を生み出すとき、\(J_a\) は、転置して共役をとっても変わらない行列（エルミート行列）になり、固有値は実数である。\(J_\pm=J_1\pm\ii J_2\) とおくと、交換関係は、次のように書き直せる。</p>
+
+<div data-eq="ladder-ops">\[[J_3,J_\pm]=\pm J_\pm,\qquad J_\mp J_\pm=J^2-J_3^2\mp J_3\]</div>
+
+<p>ここで \(J^2=J_1^2+J_2^2+J_3^2\) は、三つの \(J_a\) のすべてと交換する。</p>
+
+<div class="deriv" data-title="固有値を、1だけずらす">
+  <p>\(J_3\boldsymbol v=m\boldsymbol v\) とする。</p>
+  <ol>
+    <li>\[J_3(J_\pm\boldsymbol v)&=(J_\pm J_3\pm J_\pm)\boldsymbol v\]<p><a data-eq="ladder-ops"></a>の一つ目</p></li>
+    <li>\[&=(m\pm1)\,J_\pm\boldsymbol v\]</li>
+  </ol>
+</div>
+
+<p>\(J_+\) をかけるたびに、\(J_3\) の固有値は1ずつ上がる。行列の大きさが有限なら、固有値の数も有限なので、どこかで \(J_+\boldsymbol v=\boldsymbol0\) となって止まる。そのときの固有値を \(j\) としよう。同じように、下がる側も、どこかで止まる。</p>
+
+<div class="thm"><b>定理1（固有値の並び）</b>
+<p>全体が、より小さな組に分かれないとき、\(J_3\) の固有値は</p>
+\[m=-j,\ -j+1,\ \cdots,\ j-1,\ j\]
+<p>と並び、行列の大きさは \(2j+1\) になる。\(j\) は、\(0,\frac12,1,\frac32,\cdots\) のどれかに限られる。</p></div>
+
+<details class="proof"><summary>証明</summary>
+<p>一番上のベクトル \(\boldsymbol v\) では \(J_+\boldsymbol v=\boldsymbol0\) なので、<a data-eq="ladder-ops"></a>の二つ目から \(0=J_-J_+\boldsymbol v=(J^2-j^2-j)\boldsymbol v\)、つまり \(J^2=j(j+1)\) である。\(J^2\) はすべての \(J_a\) と交換するので、\(J_-\) で下げていったベクトルでも、同じ値をとる。一番下の固有値を \(m'\) とすると、\(0=J_+J_-\) から \(j(j+1)=m'(m'-1)\) となり、\(m'=-j\) または \(m'=j+1\)。下げていったのだから、\(m'=-j\) である。\(j\) から \(-j\) まで1ずつ下がるので、\(2j\) は0以上の整数になる。</p>
+<p>こうして並んだ \(2j+1\) 個のベクトルは、\(J_3,J_\pm\) をかけても、互いの定数倍に移るだけである（\(J_+J_-\) が、それぞれのベクトルを定数倍するため）。だから、これだけで閉じた組になる。（証明終）</p></details>
+
+<p>\(j=\frac12\) なら \(2\times2\) のパウリ行列、\(j=1\) なら \(3\times3\) で、\(X_a\) を複素数の基底で見たものになる。整数の \(j\) では、360°の回転で元に戻り、半端な \(j\) では符号が変わる。</p>
+
+<p>「回転の順番を変えると、2次で食い違う」という事実だけから、とびとびの固有値が出てきた。\(J^2\) の値が \(j^2\) ではなく \(j(j+1)\) になることも、量子力学の角運動量の、いちばん目立つ特徴である。</p>
+
+<fieldset class="quiz"><legend>確認　\(J_3\) の固有値が、\(2,1,0,-1,-2\) の五つであるとき、\(J^2\) の値はいくつか。</legend>
+  <div class="opts">
+    <button>\(4\)<span class="fb">\(j^2\) ではない。交換関係から出てくる、余分な \(j\) がある。</span></button>
+    <button data-ok>\(6\)<span class="fb">\(j=2\) なので、\(j(j+1)=6\)。</span></button>
+    <button>\(10\)<span class="fb">\(m^2\) の合計になっている。</span></button>
+  </div>
+</fieldset>
+
+<h2 id="s8" data-s="8 この数学が使われる場所"><span class="n">8</span>この数学が使われる場所</h2>
+
+<p>ポアソン括弧で閉じた量の集まりは、変換の群の、小さな部分を表している。量子力学では、同じ交換関係から、角運動量がとびとびの値をとることが出てくる。最後の節の議論は、<a data-ch="qm-09"></a>で、そのまま使われる。</p>
+<p>この章を参照する物理編の章は、次のとおりである。</p>
+<ul class="uses" id="uses"></ul>
+
+<nav class="next" aria-label="次に進む">
+  <a href="../physics/am-08.html"><b>物理へ戻る</b>解析力学 第8章「正準変換とポアソン括弧」</a>
+  <a href="../outline.html#gp-04"><b>次の章</b>ローレンツ群とSU(N)（準備中）</a>
+</nav>
+</main>
+</div>
+<script src="../assets/vendor/katex/katex.min.js"></script>
+<script src="../assets/js/tb.js"></script>
+<script src="../data/catalog.js"></script>
+<script src="../data/math-cards.js"></script>
+<script src="../data/terms.js"></script>
+<script src="../assets/js/sims.js"></script>
+<script>
+TB.page = () => {
+  const ul = document.getElementById('uses');
+  for (const p of TB.parts) for (const c of p.ch) if (c.m?.includes(document.body.dataset.ch)) {
+    const li = TB.el('<li><a></a><br><span></span></li>'); li.firstChild.dataset.ch = c.id;
+    li.lastChild.textContent = c.q; ul.append(li);
+  }
+};
+</script>
+</body>
+</html>
