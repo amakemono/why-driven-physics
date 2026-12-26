@@ -278,7 +278,7 @@
 
   /* ---------- わかりにくい所を知らせる ----------
      GitHubのIssueを書く画面を、場所と引用を入れて開く。ただのリンクなので、通信もAPIキーも要らない。
-     ・節の見出し、問題の見出し、ページの下に置く。文字を選ぶと、画面の下にも出る
+     ・節の終わり、問題の終わり、ページの下に置く（見出しの横に置くと、狭い画面で見出しが二段になる）。文字を選ぶと、画面の下にも出る
      ・file:// で開いていても、書きこむのは公開ページのURL（手元のフォルダの場所を外に出さないため） */
   const repo = 'https://github.com/amakemono/why-driven-physics', site = 'https://amakemono.github.io/why-driven-physics/';
   TB.reportUrl = (at, quote) => {
@@ -296,9 +296,12 @@
     const t = f.textContent.replace(/[^\S\n]+/g, ' ').replace(/ ?\n\s*/g, '\n').trim(); return t.length > 300 ? t.slice(0, 300) + '…' : t;
   }
   function report() {
-    const a = (at) => { const e = el('<a class="rep" target="_blank" rel="noopener" aria-label="ここのわかりにくい所を知らせる" title="わかりにくい所や間違いを、GitHubで知らせる"></a>'); e.href = TB.reportUrl(at); return e; };   // 文字はCSSで出す（見出しの文字を、目次や検索に使うため）
-    if (D.body.dataset.ch) for (const h of $$('main h2[id]')) h.append(a(h));
-    for (const p of $$('.prob[id]')) $('h3', p)?.append(a(p));
+    const a = (at) => { const e = el('<a class="rep" target="_blank" rel="noopener" aria-label="ここのわかりにくい所を知らせる" title="わかりにくい所や間違いを、GitHubで知らせる"></a>'); e.href = TB.reportUrl(at); return e; };   // 文字はCSSで出す（AIに渡す文章などに混ざらないように）
+    if (D.body.dataset.ch) {
+      const m = $('main'), hs = $$('main h2[id]'), top = (n) => { while (n.parentElement !== m) n = n.parentElement; return n; };
+      hs.forEach((h, i) => m.insertBefore(a(h), hs[i + 1] ? top(hs[i + 1]) : $(':scope>.next', m)));
+    }
+    for (const p of $$('.prob[id]')) p.append(a(p));
     const f = el('<a class="btn main repf" target="_blank" rel="noopener" hidden>ここがわかりにくい</a>'); D.body.append(f); let wait;
     D.addEventListener('selectionchange', () => {
       clearTimeout(wait); wait = setTimeout(() => {   // 押した瞬間に選択が外れる端末があるので、少し待ってから消す
