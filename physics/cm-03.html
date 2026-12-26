@@ -302,7 +302,7 @@
 <div class="key" data-eq="stokes-drag"><b>ストークスの抵抗（小さく、遅い球）</b>
 \[\A{D}=6\pi\eta r\,\V{v}\]</div>
 
-<aside class="mnote"><b>なぜ \(6\pi\) なのか</b><p>球のまわりの流れを解かないと出てこない数である。計算は <a data-ch="wv-09"></a> で行う。速さ、半径、粘性率に比例することだけなら、単位を合わせることでわかる。この三つから力の単位を作る方法は、\(\eta r\V{v}\) しかない。</p></aside>
+<aside class="mnote"><b>なぜ \(6\pi\) なのか</b><p>球のまわりの流れを解かないと出てこない数である。計算は <a data-ch="wv-09"></a> で行う。速さ、半径、粘性率に比例することだけなら、単位を合わせることでわかる。動きがゆっくりで、流体の密度が効かなければ、この三つから力の単位を作る方法は、\(\eta r\V{v}\) しかない。</p></aside>
 
 <h3>解き方は、もっと簡単になる</h3>
 
@@ -449,7 +449,7 @@
 
 <p>電荷 \(q\) をもつ粒子が受ける力を<a data-w="lorentz">ローレンツ力</a>という。くわしくは<a data-ch="em-05">電磁気学</a>で学ぶが、ここでは、実験でわかっている性質を二つ使う。</p>
 <ul>
-  <li><strong>電場</strong> \(\boldsymbol E\) からは、\(\A{\boldsymbol F}=q\boldsymbol E\) の力を受ける。電場が一様なら、大きさも向きも一定で、地面の近くの重力と同じ性格の力になる。だから、第2節の式がそのまま使える。</li>
+  <li><strong>電場</strong> \(\boldsymbol E\) からは、\(\A{\boldsymbol F}=q\boldsymbol E\) の力を受ける。電場が一様なら、大きさも向きも一定で、地面の近くの重力と同じ性格の力になる。だから、\(g\) を \(qE/m\) に置きかえれば、第2節の式が使える。</li>
   <li><strong>磁場</strong> \(\boldsymbol B\) からは、<strong>動いているときだけ</strong>力を受ける。向きは、速度にも磁場にも垂直である。</li>
 </ul>
 <p>磁場からの力は、<a data-m="cross">外積</a>を使うと一つの式で書ける。</p>
@@ -567,7 +567,7 @@
 <div class="box"><span class="kind">物理的な意味</span>
 <h3>逆再生すると、違いが見える</h3>
 <p>真空中を落ちる球の動画は、逆再生しても、投げ上げた球に見えるだけで、おかしくない。磁場の中の陽子も、磁石の向きまで含めて逆にすれば、逆回りの円を描くだけである。ところが、終端速度で落ちる雨粒を逆再生すると、水滴がひとりでに空へ昇っていく。ありえない映像になる。</p>
-<p>基本の力には、時間の向きがない。それなのに、分子の動きを一つの数に押しこめた抵抗力や摩擦力には、時間の向きがある。いったいどこから入りこんだのか。この問いは、<a data-ch="td-04"></a> と <a data-ch="sm-10"></a> まで続く、物理の大きなテーマになる。</p></div>
+<p>重力や電磁気力には、時間の向きがない。それなのに、分子の動きを一つの数に押しこめた抵抗力や摩擦力には、時間の向きがある。いったいどこから入りこんだのか。この問いは、<a data-ch="td-04"></a> と <a data-ch="sm-10"></a> まで続く、物理の大きなテーマになる。</p></div>
 
 <h2 id="s8" data-s="8 この先へ続く道"><span class="n">8</span>この先へ続く道</h2>
 
@@ -593,7 +593,7 @@
     <tr><td>落ち着くまでの時間</td><td>\(\tau=v_\infty/g\)</td><td><a data-eq="fall-speed"></a>、<a data-eq="stokes-speed"></a></td><td>静かに放せば、\(3\tau\) でほぼ終端速度</td></tr>
     <tr><td>レイノルズ数</td><td>\(\mathrm{Re}=2\rho vr/\eta\)</td><td><a data-eq="reynolds-def"></a></td><td>小さければねばり、大きければ押しのけ</td></tr>
     <tr><td>静止摩擦力の上限</td><td>\(f\le\mu N,\ \ \mu=\tan\theta_{\mathrm s}\)</td><td><a data-eq="friction-max"></a></td><td>必要なだけはたらき、限界がある</td></tr>
-    <tr><td>動摩擦力</td><td>\(f'=\mu'N\)</td><td><a data-eq="friction-kinetic"></a></td><td>動き出すと軽くなる。速さによらない</td></tr>
+    <tr><td>動摩擦力</td><td>\(f'=\mu'N\)</td><td><a data-eq="friction-kinetic"></a></td><td>動き出すと軽くなる。速さにほとんどよらない</td></tr>
     <tr><td>磁場の力</td><td>\(\boldsymbol F=q\,\boldsymbol v\times\boldsymbol B\)</td><td><a data-eq="magnetic-force"></a></td><td>いつも真横。曲げるだけで、速さは変えない</td></tr>
     <tr><td>磁場の中で1周する時間</td><td>\(T=2\pi m/(qB)\)</td><td><a data-eq="cyclotron-period"></a></td><td>速い粒子は、大きく回って同じ時間</td></tr>
   </tbody></table></div>

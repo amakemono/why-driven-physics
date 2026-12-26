@@ -77,7 +77,7 @@
 <p>ラグランジュ方程式を立てる手順は、いつも同じである。</p>
 
 <ol>
-  <li><strong>座標を選ぶ</strong>　自由度を数え、それと同じ数の変数を選ぶ。</li>
+  <li><strong>座標を選ぶ</strong>　自由度を数え、それと同じ数の変数を選ぶ（束縛力も知りたいときは、<a href="#s6">第6節</a>のように、わざと多く残す）。</li>
   <li><strong>速さを書く</strong>　すべての質点の速さを、選んだ座標で書く。速さは、<strong>慣性系から見たもの</strong>でなければならない。</li>
   <li><strong>\(L=T-U\) を書く</strong></li>
   <li><strong>座標ごとに微分する</strong>　\(\dv{}{t}\dfrac{\partial L}{\partial\V{\dot q}}=\dfrac{\partial L}{\partial\X{q}}\) に入れる。</li>
@@ -117,7 +117,7 @@
 
 <p>境目を超えると、なぜ底にいられないのか。底の近くでは \(\sin\X{\theta}\simeq\X{\theta}\)、\(\cos\X{\theta}\simeq1\) なので、<a data-eq="hoop-equation"></a>は \(\A{\ddot \theta}\simeq\left(\Omega^2-\dfrac gR\right)\X{\theta}\) となる。かっこの中が負なら、底へ戻す力がはたらき、<a data-w="harmonic">単振動</a>になる。正になった瞬間、ずれを広げる力に変わる。新しい場所は、逆に、ずれても戻る場所になっている。そこより下では、かっこの中が正なので登り、上では負なので下がるからである。てっぺんも右辺は0だが、ずれると必ず離れていくので、落ち着くことはない。</p>
 
-<p><strong>回転が速くなるにつれて、谷底が浅くなり、平らになり、最後に山に変わる</strong>のである。ここでいう谷は、遠心力の分も含めた、見かけの位置エネルギー \(-mgR\cos\X{\theta}-\frac12mR^2\Omega^2\sin^2\X{\theta}\) の谷を指す。</p>
+<p><strong>回転が速くなるにつれて、谷底が浅くなり、平らになり、最後に山に変わる</strong>のである。ここでいう谷は、遠心力の分も含めた、見かけの位置エネルギー（\(L\) のうち、速度を含まない部分の符号を変えたもの） \(-mgR\cos\X{\theta}-\frac12mR^2\Omega^2\sin^2\X{\theta}\) の谷を指す。</p>
 
 <p>重さを2倍にしても境目が変わらないのは、すべての項に \(m\) がかかっているからである。</p>
 
@@ -293,7 +293,7 @@
   <ol>
     <li>\[U_{\mathrm{eff}}'&=\frac{(\V{p_\phi}-\V{p_\psi}\cos\X{\theta})\,\V{p_\psi}}{I_1\sin\X{\theta}}-\frac{(\V{p_\phi}-\V{p_\psi}\cos\X{\theta})^2\cos\X{\theta}}{I_1\sin^3\X{\theta}}-Mg\ell\sin\X{\theta}\]<p>商の微分</p></li>
     <li>\[&=-\sin\X{\theta}\left(I_1\V{\dot \phi^2}\cos\X{\theta}-I_3\omega_3\V{\dot \phi}+Mg\ell\right)\]<p>\(\V{p_\phi}-\V{p_\psi}\cos\X{\theta}=I_1\V{\dot \phi}\sin^2\X{\theta}\) と \(\V{p_\psi}=I_3\omega_3\) を入れる</p></li>
-    <li>\[0&=I_1\V{\dot \phi^2}\cos\X{\theta}-I_3\omega_3\V{\dot \phi}+Mg\ell\]<p>谷底では傾きが0。\(\sin\X{\theta}\ne0\) で割る</p></li>
+    <li>\[0&=I_1\V{\dot \phi^2}\cos\X{\theta}-I_3\omega_3\V{\dot \phi}+Mg\ell\]<p>谷底では、\(U_{\mathrm{eff}}\) のグラフの傾きが0。\(\sin\X{\theta}\ne0\) で割る</p></li>
   </ol>
 </div>
 
@@ -345,11 +345,11 @@
 
 <p>\(\lambda\) は、面が押す力 \(\A{N}\) そのものだった（条件を、長さの式 \(\X{r}-R=0\) で書いたからである）。止まっていれば重力の成分と等しく、速く滑るほど小さくなる。エネルギー保存から \(\frac12mR^2\V{\dot \theta^2}=mgR(1-\cos\X{\theta})\) なので、\(\lambda=mg(3\cos\X{\theta}-2)\) となる。面は、押すことはできても、引くことはできない。\(\lambda\) が0になる \(\cos\X{\theta}=2/3\)、およそ \(48^\circ\) で、小物体は面から離れる。</p>
 
-<p>\(\lambda\) を<a data-w="multiplier">未定乗数</a>という。束縛力は、条件を破らない動きには仕事をしない。条件を破らない動きとは、\(\sum_j\dfrac{\partial f}{\partial\X{q_j}}\delta\X{q_j}=0\) を満たす動きである。そのすべてで仕事が0になるには、束縛力の一般化力が、\(\partial f/\partial\X{q_j}\) に比例していなければならない。その比例の係数が \(\lambda\) である。</p>
+<p>\(\lambda\) を<a data-w="multiplier">未定乗数</a>という。束縛力は、条件を破らない動きには仕事をしない。座標を、時刻を止めて \(\delta\X{q_j}\) だけわずかに動かすとしよう。条件を破らない動きとは、\(\sum_j\dfrac{\partial f}{\partial\X{q_j}}\delta\X{q_j}=0\) を満たす動きである。そのすべてで仕事が0になるには、束縛力の一般化力が、\(\partial f/\partial\X{q_j}\) に比例していなければならない。その比例の係数が \(\lambda\) である。</p>
 
 <div class="key" data-eq="multiplier-equation"><b>未定乗数を使ったラグランジュ方程式</b>
 \[\dv{}{t}\frac{\partial L}{\partial\V{\dot q_j}}-\frac{\partial L}{\partial\X{q_j}}=\lambda\frac{\partial f}{\partial\X{q_j}},\qquad f(\X{q_1},\X{q_2},\dots,t)=0\]
-\(L=T-U\) で、\(\lambda f\) は含めない。座標は多めに残し、微分が終わるまで、条件 \(f=0\) を使わない。右辺が、束縛力の一般化力になる。条件がいくつもあれば、\(\lambda\) も同じ数だけ足す。束縛力の仮想仕事が0で、\(L\) に含めていない力（摩擦など）がないとき。</div>
+\(L=T-U\) で、\(\lambda f\) は含めない（\(L\) に \(\lambda f\) を加えて、右辺を0としても、同じ式になる）。座標は多めに残し、微分が終わるまで、条件 \(f=0\) を使わない。右辺が、束縛力の一般化力になる。条件がいくつもあれば、\(\lambda\) も同じ数だけ足す。束縛力の仮想仕事が0で、\(L\) に含めていない力（摩擦など）がないとき。</div>
 
 <p>未知の量が一つ増えたが、条件の式も一つ残っているので、ちょうど解ける。<a data-ch="am-01#s6">前の章</a>で後回しにした、垂直抗力に比例する摩擦も、これで扱える。\(\lambda\) から垂直抗力を求め、摩擦力を右辺に加えればよい。</p>
 
