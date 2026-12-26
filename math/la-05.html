@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>直交・ユニタリ・エルミート行列（線形代数 第5章）</title>
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<style>
+.uses{columns:2 280px;column-gap:40px;list-style:none;padding:0!important}
+.uses li{break-inside:avoid;border-top:1px solid var(--rule);padding:9px 0;margin:0!important;font-size:14.5px;line-height:1.7}
+.uses a{color:var(--t-physics);font-weight:700}
+</style>
+</head>
+<body data-vol="math" data-ch="la-05">
+<div class="hero"><div class="in">
+  <div>
+    <p class="where"><a href="../outline.html#la">数学編 ・ 線形代数</a> ・ 第5章</p>
+    <h1>直交・ユニタリ・<br>エルミート行列</h1>
+    <p class="ask">本を縦に回してから横に回すのと、横に回してから縦に回すのとでは、同じ向きになるか</p>
+    <p class="lead">長さを変えない変換と、うまい軸が必ず見つかる行列。この二つは、物理でくり返し出会う、特別に行儀のよい行列である。立体の回転の不思議を調べ、最後に、量子力学を支える定理まで進む。</p>
+  </div>
+  <canvas data-sim="heroTop" role="img" aria-label="傾いた軸のまわりを回るこま"></canvas>
+</div></div>
+
+<div class="page">
+<nav class="toc"></nav>
+<main class="text">
+
+<section class="goals">
+  <div><h2>この章でできるようになること</h2>
+    <ul>
+      <li>直交行列の条件を書き、長さと角度を保つ理由を説明できる</li>
+      <li>立体の回転は、順番を入れかえると結果が変わることを示せる</li>
+      <li>3次元の回転行列から、回転軸と角度を求められる</li>
+      <li>エルミート行列の固有値が実数で、固有ベクトルが直交することを示せる</li>
+      <li>質量のついた固有値問題を、対称行列の問題に直せる</li>
+    </ul></div>
+  <div><h2>先に知っておくこと</h2>
+    <ul>
+      <li><a data-ch="la-02"></a>、<a data-ch="la-04"></a></li>
+      <li>複素数の四則演算（第4節から。<a data-ch="cx-01"></a>）</li>
+      <li>この章を使う物理：<a data-ch="cm-08"></a>、<a data-ch="cm-10"></a></li>
+    </ul></div>
+</section>
+<p>直交・ユニタリ・<br>エルミート行列</p>
+<p>ask: 本を縦に回してから横に回すのと、横に回してから縦に回すのとでは、同じ向きになるか</p>
+<p>lead: 長さを変えない変換と、うまい軸が必ず見つかる行列。この二つは、物理でくり返し出会う、特別に行儀のよい行列である。立体の回転の不思議を調べ、最後に、量子力学を支える定理まで進む。</p>
+<p>hero: heroTop</p>
+<p>alt: 傾いた軸のまわりを回るこま</p>
+<p>goal: 直交行列の条件を書き、長さと角度を保つ理由を説明できる</p>
+<p>goal: 立体の回転は、順番を入れかえると結果が変わることを示せる</p>
+<p>goal: 3次元の回転行列から、回転軸と角度を求められる</p>
+<p>goal: エルミート行列の固有値が実数で、固有ベクトルが直交することを示せる</p>
+<p>goal: 質量のついた固有値問題を、対称行列の問題に直せる</p>
+<p>pre: <a data-ch="la-02"></a>、<a data-ch="la-04"></a></p>
+<p>pre: 複素数の四則演算（第4節から。<a data-ch="cx-01"></a>）</p>
+<p>pre: この章を使う物理：<a data-ch="cm-08"></a>、<a data-ch="cm-10"></a></p>
+<p>next: ../physics/cm-08.html | 物理へ戻る | 力学 第8章「非慣性系」</p>
+<p>use: 回る座標から見た世界、こまの向き、分子の振動。どれも、長さを変えない変換が土台にある。量子力学では、ユニタリ行列が時間の流れを、エルミート行列が測定できる量を表す。</p>
+
+
+<h2 id="s1" data-s="1 本を、二通りに回す"><span class="n">1</span>本を、二通りに回す</h2>
+<p>手もとの本を、表紙を上にして机に置く。左右の軸のまわりに90°起こし、続けて、上下の軸のまわりに90°回す。次に、はじめに戻して、順番を逆にする。着く向きは、同じだろうか。</p>
+
+<fieldset class="quiz guess"><legend>予想　二つの回転の順番を入れかえると、最後の向きは、どうなるだろうか。</legend>
+  <div class="opts">
+    <button>同じになる<span class="fb">平面の中の回転なら、30°と50°の、どちらを先にしても80°になる。立体でも同じだろうか。</span></button>
+    <button>違う向きになる<span class="fb">平面とは違い、回す軸が二つある。一つ目の回転で、本のどの面が軸を向くかが変わりそうである。</span></button>
+  </div>
+</fieldset>
+
+<figure class="sim" data-sim="bookturn">
+  <figcaption><b>本を回す</b>ボタンを押すと、本が、画面に固定した軸のまわりに90°ずつ回る。二つの本に、同じ二つの回転を、逆の順番で行おう。</figcaption>
+  <ol class="try">
+    <li>二つの本の最後の向きを比べよう。</li>
+    <li>同じ回転を4回続けると、どうなるか。</li>
+  </ol>
+</figure>
+
+<p>同じ軸のまわりなら、90°を4回続けて、もとの向きに戻る。ところが、軸の違う二つの回転を混ぜると、二つの本は、違う向きになる。立体の回転は、順番を入れかえられない。平面の回転からは想像しにくいこの性質が、こまや人工衛星の動きを複雑にし、量子力学では、角運動量の三つの成分を同時に決められない理由になる。</p>
+
+<ul class="asks">
+  <li><b>長さを変えない変換を、式で見分けられるか</b><a href="#s2">第2節</a></li>
+  <li><b>立体の回転は、いつでも「一つの軸のまわりの回転」になるか</b><a href="#s3">第3節</a></li>
+  <li><b>複素数の行列にも、「長さを変えない」はあるか</b><a href="#s4">第4節</a></li>
+  <li><b>うまい軸が必ず見つかるのは、どんな行列か</b><a href="#s5">第5節</a></li>
+</ul>
+
+
+<h2 id="s2" data-s="2 長さを変えない行列"><span class="n">2</span>長さを変えない行列</h2>
+<p>回転しても、物の長さや角度は変わらない。長さも角度も内積で決まるので、内積が変わらない、と言えばよい。</p>
+
+<p>内積は、行列の言葉では \(\boldsymbol a\cdot\boldsymbol b=\boldsymbol a^{\mathsf T}\boldsymbol b\) と書ける。\(\mathsf T\) は行と列を入れかえる印（<strong>転置</strong>）で、縦のベクトルを横に寝かせる。積の転置は、順番が逆になり、\((AB)^{\mathsf T}=B^{\mathsf T}A^{\mathsf T}\) である。すると、</p>
+
+<div class="deriv" data-title="内積が変わらない条件">
+  <ol>
+    <li>\[(R\boldsymbol a)\cdot(R\boldsymbol b)&=(R\boldsymbol a)^{\mathsf T}R\boldsymbol b\]</li>
+    <li>\[&=\boldsymbol a^{\mathsf T}\,(R^{\mathsf T}R)\,\boldsymbol b\]<p>転置すると、順番が逆になる</p></li>
+  </ol>
+  <p>これが、どんな \(\boldsymbol a,\boldsymbol b\) でも \(\boldsymbol a^{\mathsf T}\boldsymbol b\) に等しいためには、間の行列が \(I\) でなければならない。</p>
+</div>
+
+<div class="key"><b>直交行列</b>
+\[R^{\mathsf T}R=I\qquad\text{つまり}\qquad R^{-1}=R^{\mathsf T}\]
+<p>列どうしが互いに垂直で、どの列も長さが1。</p></div>
+
+<p>逆行列を求める面倒な計算が、行と列を入れかえるだけで済む。両辺の行列式をとると \((\det R)^2=1\) なので、\(\det R\) は \(1\) か \(-1\) である。\(1\) なら回転、\(-1\) なら、鏡に映したような裏返しを含む。</p>
+
+<fieldset class="quiz"><legend>確認　\(\frac15\begin{pmatrix}3&4\\4&-3\end{pmatrix}\) は、どんな変換か。</legend>
+  <div class="opts">
+    <button>回転<span class="fb">列は互いに垂直で、長さも1である。ただし、行列式を計算してみよう。</span></button>
+    <button data-ok>裏返し<span class="fb">\(\frac1{25}(-9-16)=-1\) なので、ある直線についての裏返しである。二回続けると、もとに戻る。</span></button>
+    <button>長さが変わる変換<span class="fb">列の長さは \(\frac15\sqrt{9+16}=1\) で、互いに垂直なので、長さは変わらない。</span></button>
+  </div>
+</fieldset>
+
+
+<h2 id="s3" data-s="3 立体の回転には、必ず軸がある"><span class="n">3</span>立体の回転には、必ず軸がある</h2>
+<p>\(z\) 軸のまわりの回転は、\(z\) 成分をそのままにして、\(x\) と \(y\) を平面の回転で動かす。</p>
+
+\[R_z(\alpha)=\begin{pmatrix}\cos\alpha&-\sin\alpha&0\\\sin\alpha&\cos\alpha&0\\0&0&1\end{pmatrix},\qquad R_x(\beta)=\begin{pmatrix}1&0&0\\0&\cos\beta&-\sin\beta\\0&\sin\beta&\cos\beta\end{pmatrix}\]
+
+<p>90°ずつなら、\(R_zR_x\) と \(R_xR_z\) を計算して、違う行列になることを確かめられる。本の実験を、式で行ったことになる。</p>
+
+<p>\(R_z(\varphi)R_x(\theta)R_z(\psi)\) と、三つの回転を組み合わせれば、どんな向きも作れる。この三つの角が<a data-w="eulerangle">オイラー角</a>である（<a data-ch="am-02#s5">解析力学 第2章</a>）。では、三回に分けて回した結果を、一回の回転で済ませることはできるだろうか。</p>
+
+<div class="thm"><b>定理1（オイラーの回転定理）</b>
+<p>行列式が1の3次元の直交行列は、必ず、ある軸のまわりの、一回の回転である。</p></div>
+
+<details class="proof"><summary>証明</summary>
+<p>軸とは、動かないベクトル、つまり固有値1の固有ベクトルである。\(\det(R-I)=0\) を示せばよい。\(R^{\mathsf T}R=I\) から \(R-I=R-R^{\mathsf T}R=(I-R^{\mathsf T})R\)。行列式をとると、</p>
+\[\det(R-I)=\det(I-R^{\mathsf T})\det R=\det(I-R)\]
+<p>となる（転置しても行列式は変わらない）。3行3列では、すべての符号を変えると行列式の符号が変わるので、\(\det(I-R)=-\det(R-I)\)。よって \(\det(R-I)=0\) で、動かないベクトルがある。それに垂直な平面は、内積が保たれるので、自分自身に移り、その中では、行列式1の平面の直交変換、つまり回転になる。（証明終）</p></details>
+
+<p>回転の角 \(\alpha\) は、軸を \(z\) 軸に選べば \(R_z(\alpha)\) になることと、トレースが基底の選び方によらないことから、\(\operatorname{tr}R=1+2\cos\alpha\) で求められる。本の例の \(R_zR_x\) では、トレースが0なので \(\cos\alpha=-\frac12\)、120°の回転になる。90°の回転を二つ続けると、斜めの軸のまわりの120°の回転になるのである。</p>
+
+<p>トレースが基底によらないのは、\(\operatorname{tr}(AB)=\sum_{ij}A_{ij}B_{ji}=\operatorname{tr}(BA)\) から、\(\operatorname{tr}(P^{-1}RP)=\operatorname{tr}(RPP^{-1})=\operatorname{tr}R\) となるからである。</p>
+
+<h3>小さな回転は、外積になる</h3>
+<p>\(R(t)\) が時間とともに変わるとき、\(R^{\mathsf T}R=I\) と同じ条件 \(RR^{\mathsf T}=I\) を微分すると、\(\dot RR^{\mathsf T}+(\dot RR^{\mathsf T})^{\mathsf T}=0\) となる。つまり \(\Omega=\dot RR^{\mathsf T}\) は、行と列を入れかえると符号が変わる<strong>反対称行列</strong>である。3次元の反対称行列には、独立な数が三つしかない。それを \(\boldsymbol\omega\) とまとめると、</p>
+
+<div class="key"><b>回転の速さは、一本の矢印になる</b>
+\[\Omega=\begin{pmatrix}0&-\omega_z&\omega_y\\\omega_z&0&-\omega_x\\-\omega_y&\omega_x&0\end{pmatrix},\qquad\Omega\,\boldsymbol r=\boldsymbol\omega\times\boldsymbol r\]</div>
+
+<p>物体に固定された点 \(\boldsymbol r=R\boldsymbol r_0\) の速度は、\(\dot{\boldsymbol r}=\dot R\boldsymbol r_0=\dot RR^{\mathsf T}\boldsymbol r=\boldsymbol\omega\times\boldsymbol r\) である。<a data-w="angvel">角速度</a>がベクトルになるのは、3次元では、反対称行列の成分の数3が、たまたま空間の次元と同じだからだった。</p>
+
+
+<h2 id="s4" data-s="4 複素数の成分をもつベクトル"><span class="n">4</span>複素数の成分をもつベクトル</h2>
+<p>量子力学では、成分が複素数のベクトルを使う。「長さの2乗」を \(\sum v_i^2\) とすると、\((1,\ii)\) の長さが \(1+\ii^2=0\) になって困る。一方の複素共役をとって、\(\sum\bar v_iv_i=\sum|v_i|^2\) とすれば、必ず0以上になる。</p>
+
+<p>行と列を入れかえ、成分をすべて複素共役にしたものを、\(A^\dagger\)（エー・ダガー）と書く。複素数の内積は \(\boldsymbol a^\dagger\boldsymbol b=\sum\bar a_ib_i\) である。すると、直交行列と対称行列は、次のように広がる。</p>
+
+<div class="scroll"><table style="min-width:520px">
+  <thead><tr><th></th><th>実数の行列</th><th>複素数の行列</th><th>はたらき</th></tr></thead>
+  <tbody>
+    <tr><td>長さを変えない</td><td>直交行列 \(R^{\mathsf T}R=I\)</td><td><strong>ユニタリ行列</strong> \(U^\dagger U=I\)</td><td>回転、時間の経過</td></tr>
+    <tr><td>相手に移せる</td><td>対称行列 \(A^{\mathsf T}=A\)</td><td><strong>エルミート行列</strong> \(H^\dagger=H\)</td><td>伸び縮み、測定できる量</td></tr>
+  </tbody></table></div>
+
+<p>\(\begin{pmatrix}0&-\ii\\\ii&0\end{pmatrix}\) は、成分は複素数だが、エルミート行列である。固有値は \(\lambda^2-1=0\) から \(\pm1\) で、実数になっている。</p>
+
+
+<h2 id="s5" data-s="5 うまい軸が、必ずそろう"><span class="n">5</span>うまい軸が、必ずそろう</h2>
+<p>!thm - 定理2（スペクトル定理）</p>
+<p>エルミート行列 \(H\) では、固有値はすべて実数で、互いに直交する固有ベクトルが、次元の数だけそろう。したがって、固有ベクトルを並べたユニタリ行列 \(U\) によって、\(U^\dagger HU\) は対角行列になる。</p>
+
+<details class="proof"><summary>証明</summary>
+<p><strong>実数であること</strong>：\(H\boldsymbol v=\lambda\boldsymbol v\) とする。\(\boldsymbol v^\dagger H\boldsymbol v=\lambda\,\boldsymbol v^\dagger\boldsymbol v\)。左辺は一つの数で、その複素共役は \((\boldsymbol v^\dagger H\boldsymbol v)^\dagger=\boldsymbol v^\dagger H^\dagger\boldsymbol v=\boldsymbol v^\dagger H\boldsymbol v\) と、もとに等しいので、実数である。\(\boldsymbol v^\dagger\boldsymbol v\) は正の実数だから、\(\lambda\) も実数である。</p>
+<p><strong>直交する固有ベクトルがそろうこと</strong>：特性方程式は、複素数の範囲に必ず解をもつので、固有ベクトルが一つはある。それを \(\boldsymbol v_1\) とする。\(\boldsymbol v_1\) に直交する \(\boldsymbol w\) をとると、\(\boldsymbol v_1^\dagger(H\boldsymbol w)=(H\boldsymbol v_1)^\dagger\boldsymbol w=\lambda_1\boldsymbol v_1^\dagger\boldsymbol w=0\) なので、\(H\boldsymbol w\) も \(\boldsymbol v_1\) に直交する。つまり \(H\) は、\(\boldsymbol v_1\) に直交するベクトルだけの、次元が一つ小さい空間の中で、同じようにエルミートなはたらきをする。そこで固有ベクトルを一つ選び、また次元を一つ減らす。くり返せば、次元の数だけそろう。（証明終）</p></details>
+
+<p>実数の対称行列は、エルミート行列の特別な場合である。固有値が実数なので、固有ベクトルも実数で選べる。固有値が重なっていても、直交する固有ベクトルが足りなくなることはない。</p>
+
+<p>ユニタリ行列では、固有値の絶対値が1になる。長さが変わらないのだから、伸び縮みの倍率は1しかない。回転の行列の固有値が \(\cos\theta\pm\ii\sin\theta\) だったのは、その例である。</p>
+
+
+<h2 id="s6" data-s="6 質量が違うときの基準振動"><span class="n">6</span>質量が違うときの基準振動</h2>
+<p>連なったおもりの運動方程式は、質量が違えば、\(M\ddot{\boldsymbol q}=-K\boldsymbol q\) となる。\(M\) は質量を対角線に並べた行列、\(K\) は、ばねのつながり方を表す対称行列である。\(M^{-1}K\) は、対称行列とは限らない。直交する固有ベクトルは、もう期待できないのだろうか。</p>
+
+<p>質量の平方根を、変数の側に預けるとよい。\(\boldsymbol y=M^{1/2}\boldsymbol q\) とおく（\(q_i\) を \(\sqrt{m_i}\) 倍する）。</p>
+
+<div class="deriv" data-title="対称な形に直す">
+  <ol>
+    <li>\[M^{1/2}\ddot{\boldsymbol y}&=-KM^{-1/2}\boldsymbol y\]<p>\(\boldsymbol q=M^{-1/2}\boldsymbol y\) を代入する</p></li>
+    <li>\[\ddot{\boldsymbol y}&=-\left(M^{-1/2}KM^{-1/2}\right)\boldsymbol y\]<p>左から \(M^{-1/2}\) をかける。かっこの中は対称行列</p></li>
+  </ol>
+</div>
+
+<p>これで、定理2が使える。\(\boldsymbol y\) の固有ベクトルは直交する。もとの \(\boldsymbol q\) に戻すと、二つの振動の形 \(\boldsymbol a,\boldsymbol b\) は、質量の重みをつけた意味で直交する。</p>
+
+\[\sum_im_ia_ib_i=0\]
+
+<p>形が次元の数だけそろうことも、保証される。どんなに複雑な分子でも、小さな揺れは、必ず、独立な基準振動の重ね合わせになる（<a data-ch="am-05"></a>）。</p>
+
+
+<h2 id="s7" data-s="7 どんな行列も、回して、伸ばして、回す"><span class="n">7</span>どんな行列も、回して、伸ばして、回す</h2>
+<p>正方形でなくても、対称でなくても使える、便利な分解がある。\(A^{\mathsf T}A\) は、どんな実数の行列 \(A\) でも対称で、\(\boldsymbol x\cdot A^{\mathsf T}A\boldsymbol x=|A\boldsymbol x|^2\ge0\) から、固有値は0以上である。その固有ベクトルを \(\boldsymbol v_i\)、固有値を \(\sigma_i^2\) とすると、\(A\boldsymbol v_i\) どうしは直交し、長さは \(\sigma_i\) になる。</p>
+
+<div class="key"><b>特異値分解</b>
+\[A=U\Sigma V^{\mathsf T}\]
+<p>\(U\) と \(V\) は直交行列。\(\Sigma\) は、対角線に0以上の数 \(\sigma_i\)（特異値）を並べたもの。</p></div>
+
+<p>どんな線形写像も、「回して、軸の向きに伸ばし、もう一度回す」だけでできている。円は、必ず楕円に移る。写真のデータを圧縮するときは、大きい特異値だけを残す。位相空間の小さな円が、時間とともに細長い楕円に引きのばされていく速さも、この \(\sigma\) で測る。</p>
+
+<h2 id="s8" data-s="8 この数学が使われる場所"><span class="n">8</span>この数学が使われる場所</h2>
+
+<p>回る座標から見た世界、こまの向き、分子の振動。どれも、長さを変えない変換が土台にある。量子力学では、ユニタリ行列が時間の流れを、エルミート行列が測定できる量を表す。</p>
+<p>この章を参照する物理編の章は、次のとおりである。</p>
+<ul class="uses" id="uses"></ul>
+
+<nav class="next" aria-label="次に進む">
+  <a href="../physics/cm-08.html"><b>物理へ戻る</b>力学 第8章「非慣性系」</a>
+  <a href="../outline.html#la-06"><b>次の章</b>抽象ベクトル空間（準備中）</a>
+</nav>
+</main>
+</div>
+<script src="../assets/vendor/katex/katex.min.js"></script>
+<script src="../assets/js/tb.js"></script>
+<script src="../data/catalog.js"></script>
+<script src="../data/math-cards.js"></script>
+<script src="../data/terms.js"></script>
+<script src="../assets/js/sims.js"></script>
+<script>
+TB.page = () => {
+  const ul = document.getElementById('uses');
+  for (const p of TB.parts) for (const c of p.ch) if (c.m?.includes(document.body.dataset.ch)) {
+    const li = TB.el('<li><a></a><br><span></span></li>'); li.firstChild.dataset.ch = c.id;
+    li.lastChild.textContent = c.q; ul.append(li);
+  }
+};
+</script>
+</body>
+</html>

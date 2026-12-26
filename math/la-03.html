@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>連立方程式と行列式（線形代数 第3章）</title>
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<style>
+.uses{columns:2 280px;column-gap:40px;list-style:none;padding:0!important}
+.uses li{break-inside:avoid;border-top:1px solid var(--rule);padding:9px 0;margin:0!important;font-size:14.5px;line-height:1.7}
+.uses a{color:var(--t-physics);font-weight:700}
+</style>
+</head>
+<body data-vol="math" data-ch="la-03">
+<div class="hero"><div class="in">
+  <div>
+    <p class="where"><a href="../outline.html#la">数学編 ・ 線形代数</a> ・ 第3章</p>
+    <h1>連立方程式と行列式</h1>
+    <p class="ask">式の数と、わからない数の個数が同じなら、必ず解けるのか</p>
+    <p class="lead">中学校で習った連立方程式を、上から見直す。解がただ一つに決まるとき、無数にあるとき、一つもないときを分けているのは何か。答えは、「つぶれているかどうか」を測る一つの数、行列式にある。</p>
+  </div>
+  <canvas data-sim="heroLinear" role="img" aria-label="格子が、回転や伸縮やずれによって形を変えていく図"></canvas>
+</div></div>
+
+<div class="page">
+<nav class="toc"></nav>
+<main class="text">
+
+<section class="goals">
+  <div><h2>この章でできるようになること</h2>
+    <ul>
+      <li>掃き出し法で、連立方程式を解ける</li>
+      <li>解の自由度を「未知数の数−階数」で求められる</li>
+      <li>行列式を、面積と体積の倍率として説明できる</li>
+      <li>2行2列と3行3列の行列式を計算できる</li>
+      <li>「0でない解がある」条件を、行列式で書ける</li>
+    </ul></div>
+  <div><h2>先に知っておくこと</h2>
+    <ul>
+      <li><a data-ch="la-01"></a>（外積と、箱の体積）</li>
+      <li><a data-ch="la-02"></a></li>
+      <li>この章を使う物理：<a data-ch="cm-ex1"></a>、<a data-ch="am-08"></a></li>
+    </ul></div>
+</section>
+<p>式の数と、わからない数の個数が同じなら、必ず解けるのか</p>
+<p>lead: 中学校で習った連立方程式を、上から見直す。解がただ一つに決まるとき、無数にあるとき、一つもないときを分けているのは何か。答えは、「つぶれているかどうか」を測る一つの数、行列式にある。</p>
+<p>hero: heroLinear</p>
+<p>alt: 格子が、回転や伸縮やずれによって形を変えていく図</p>
+<p>goal: 掃き出し法で、連立方程式を解ける</p>
+<p>goal: 解の自由度を「未知数の数−階数」で求められる</p>
+<p>goal: 行列式を、面積と体積の倍率として説明できる</p>
+<p>goal: 2行2列と3行3列の行列式を計算できる</p>
+<p>goal: 「0でない解がある」条件を、行列式で書ける</p>
+<p>pre: <a data-ch="la-01"></a>（外積と、箱の体積）</p>
+<p>pre: <a data-ch="la-02"></a></p>
+<p>pre: この章を使う物理：<a data-ch="cm-ex1"></a>、<a data-ch="am-08"></a></p>
+<p>next: ../physics/cm-ex1.html | 物理へ戻る | 力学 補章1「次元解析とスケーリング」</p>
+<p>use: 次元解析で無次元量がいくつ作れるか、連成振動の振動数がいくつあるか、正準変換が面積を変えないか。まるで違う問いが、同じ「階数」と「行列式」で答えられる。</p>
+
+
+<h2 id="s1" data-s="1 式は二つあるのに"><span class="n">1</span>式は二つあるのに</h2>
+<p>次の三組は、どれも、式が二つ、わからない数が二つである。</p>
+
+<div class="scroll"><table style="min-width:480px">
+  <thead><tr><th></th><th>連立方程式</th><th>解</th></tr></thead>
+  <tbody>
+    <tr><td>甲</td><td>\(x+2y=5,\quad 3x+4y=11\)</td><td>\(x=1,\ y=2\) の一組</td></tr>
+    <tr><td>乙</td><td>\(x+2y=5,\quad 2x+4y=10\)</td><td>無数にある</td></tr>
+    <tr><td>丙</td><td>\(x+2y=5,\quad 2x+4y=11\)</td><td>一つもない</td></tr>
+  </tbody></table></div>
+
+<p>乙の二つ目の式は、一つ目を2倍しただけで、新しいことを何も言っていない。丙では、二つの式が食い違っている。図に描けば、甲は交わる2直線、乙は重なった2直線、丙は平行な2直線である。</p>
+
+<p>式が100本になったら、図は描けない。「見かけの式の数」ではなく、「本当に独立な式の数」を、計算で数える方法がいる。力学の<a data-w="pitheorem">パイ定理</a>でも、この数え方が鍵になっていた。</p>
+
+<ul class="asks">
+  <li><b>何本あっても、迷わず解ける手順はあるか</b><a href="#s2">第2節</a></li>
+  <li><b>独立な式の数は、どう数えるのか</b><a href="#s3">第3節</a></li>
+  <li><b>解が一つに決まるかを、解かずに見分けられるか</b><a href="#s4">第4節</a></li>
+  <li><b>3次元以上でも、同じことができるか</b><a href="#s5">第5節</a></li>
+</ul>
+
+
+<h2 id="s2" data-s="2 上から順に、文字を消していく"><span class="n">2</span>上から順に、文字を消していく</h2>
+<p>連立方程式の解は、次の三つの操作をしても変わらない。式を入れかえる。式を、0でない数で何倍かする。ある式に、別の式の何倍かを足す。どれも、逆の操作で戻せるからである。これだけを使って、左の文字から順に消していく。文字は書かず、係数だけを並べればよい。</p>
+
+<div class="deriv" data-title="三つの式を解く（掃き出し法）">
+  <p>\(x+y+z=6\)、\(2x+3y+z=11\)、\(x-y+2z=5\) の係数を並べる。縦線の右が、右辺である。</p>
+  <ol>
+    <li>\[(A\,|\,\boldsymbol b)&=\left(\begin{array}{ccc|c}1&1&1&6\\2&3&1&11\\1&-1&2&5\end{array}\right)\]</li>
+    <li>\[&\to\left(\begin{array}{ccc|c}1&1&1&6\\0&1&-1&-1\\0&-2&1&-1\end{array}\right)\]<p>2行目から1行目の2倍を、3行目から1行目を引く</p></li>
+    <li>\[&\to\left(\begin{array}{ccc|c}1&1&1&6\\0&1&-1&-1\\0&0&-1&-3\end{array}\right)\]<p>3行目に、2行目の2倍を足す</p></li>
+  </ol>
+  <p>下から順に読む。\(z=3\)、\(y=z-1=2\)、\(x=6-2-3=1\)。</p>
+</div>
+
+<p>階段の形になるまで進めれば、あとは下から順に決まる。式が何本あっても、手順は同じである。計算機が、100万本の式を解くときも、基本はこの方法による。</p>
+
+<p>乙にこの操作をすると、2行目は \(0=0\) となって消える。丙では \(0=1\) が現れ、解がないとわかる。</p>
+
+
+<h2 id="s3" data-s="3 本当に独立な式の数"><span class="n">3</span>本当に独立な式の数</h2>
+<p>掃き出して階段の形にしたとき、係数がすべて0にはならずに残った行の数を、<strong>階数</strong>（ランク）という。これが、本当に独立な式の数である。</p>
+
+<div class="thm"><b>定理1（解の自由度）</b>
+<p>\(n\) 個の未知数の連立方程式 \(A\boldsymbol x=\boldsymbol b\) に解があるなら、自由に選べる未知数の個数は、</p>
+\[n-\operatorname{rank}A\]
+<p>である。</p></div>
+
+<details class="proof"><summary>証明</summary>
+<p>階段の形で、残った行の数は \(r=\operatorname{rank}A\) である。各行の、左から初めて0でない係数をもつ文字を、その行の「頭」とよぶ。頭になる文字は \(r\) 個で、それぞれ別の列にある。頭でない \(n-r\) 個の文字に、好きな値を入れると、下の行から順に、頭の文字がただ一通りに決まる。したがって、自由に選べるのは \(n-r\) 個である。（証明終）</p></details>
+
+<p>右辺が0の<a data-w="homogeneous">同次</a>方程式 \(A\boldsymbol x=0\) では、\(\boldsymbol x=0\) がいつも解になる。知りたいのは、0以外の解があるかどうかである。定理1から、\(\operatorname{rank}A\lt n\) なら、0でない解がある。とくに、<strong>未知数の数が式の数より多ければ、必ずある</strong>。</p>
+
+<p>\(A\boldsymbol x=\boldsymbol b\) の解は、解の一つに、\(A\boldsymbol x=0\) の解を足したもので尽くされる。微分方程式の「特解＋同次方程式の一般解」と同じ形である。どちらも、線形だから成り立つ。</p>
+
+<h3>次元解析の「個数」</h3>
+<p>爆発の火の玉の半径 \(r\) が、エネルギー \(E\)、時間 \(t\)、空気の密度 \(\rho\) に関係しているとする。\(r^aE^bt^c\rho^d\) の次元をなくすには、質量、長さ、時間の指数を0にすればよい。</p>
+
+<div class="deriv" data-title="無次元量は、いくつ作れるか">
+  <ol>
+    <li>\[\text{質量：}&\ b+d=0\]</li>
+    <li>\[\text{長さ：}&\ a+2b-3d=0\]</li>
+    <li>\[\text{時間：}&\ -2b+c=0\]</li>
+  </ol>
+</div>
+
+<p>式は三つ、未知数は四つで、三つの式は独立（\(a,c,d\) を、それぞれ \(b\) で書ける）なので、階数は3である。自由度は \(4-3=1\)。\(b=1\) と選ぶと、\(d=-1\)、\(c=2\)、\(a=-5\) となり、無次元量は \(\dfrac{Et^2}{\rho r^5}\) の一つだけに決まる（何乗かしたものは、同じものとみなす）。パイ定理の「量の数−独立な次元の数」とは、この \(n-\operatorname{rank}A\) のことである（<a data-ch="cm-ex1#s3">力学 補章1</a>）。</p>
+
+<fieldset class="quiz"><legend>確認　5個の未知数に、3本の式がある。ところが、3本目は、1本目と2本目の和だった。右辺はすべて0である。自由に選べる未知数は、いくつか。</legend>
+  <div class="opts">
+    <button>2個<span class="fb">\(5-3\) と数えている。3本目は、新しい条件になっていない。</span></button>
+    <button data-ok>3個<span class="fb">独立な式は2本なので、階数は2。\(5-2=3\) である。</span></button>
+    <button>0個<span class="fb">式より未知数のほうが多いので、一つには決まらない。</span></button>
+  </div>
+</fieldset>
+
+
+<h2 id="s4" data-s="4 つぶれているかを測る数"><span class="n">4</span>つぶれているかを測る数</h2>
+<p>式と未知数が同じ数なら、行列は正方形になる。解がただ一つに決まるのは、行列がベクトルをつぶさず、もとに戻せるときである。つぶれているかどうかを、一つの数で言えないだろうか。</p>
+
+<p>2行2列の行列は、横の矢印を \((a,c)\) に、縦の矢印を \((b,d)\) に移す。一辺1の正方形は、二つの矢印が張る平行四辺形になる。その面積は、外積の成分の式から \(|ad-bc|\) である。</p>
+
+<div class="key"><b>2行2列の行列式</b>
+\[\det\begin{pmatrix}a&b\\c&d\end{pmatrix}=\begin{vmatrix}a&b\\c&d\end{vmatrix}=ad-bc\]
+<p>絶対値は、面積の倍率。負なら、図形が裏返っている。0なら、平面がつぶれている。</p></div>
+
+<figure class="sim" data-sim="linmap" data-view="det">
+  <figcaption><b>面積の倍率を読む</b>二つの矢印を動かして、色をつけた図形の面積と行列式を比べよう。</figcaption>
+  <ol class="try">
+    <li>行列式の符号が変わるのは、二つの矢印がどんな位置関係になったときか。</li>
+    <li>一方の矢印の先を、もう一方と平行にずらすと、行列式はどうなるか。</li>
+  </ol>
+</figure>
+
+<p>二つの矢印が一直線に並ぶ瞬間に0になり、それを越えると、図形が裏返って符号が変わる。平行にずらしても、底辺と高さが同じなので、行列式は変わらない。掃き出し法の「何倍かして足す」が、行列式を変えない理由も、これである。</p>
+
+<p>どんな形の図形も、小さな正方形の集まりとみなせるので、面積は、形によらず同じ倍率になる。</p>
+
+<div class="thm"><b>定理2（積の行列式）</b>
+\[\det(AB)=\det A\,\det B\]</div>
+
+<details class="proof"><summary>証明</summary>
+<p>\(B\) で面積が \(\det B\) 倍、続けて \(A\) で \(\det A\) 倍になる。裏返しも、二回続ければもとに戻るので、符号まで含めて、かけ算になる。2行2列なら、両辺を展開しても、\((ad-bc)(a'd'-b'c')\) で一致する。（証明終）</p></details>
+
+<p>\(A^{-1}A=I\) から、\(\det A^{-1}=1/\det A\) となる。3倍に広げたものを戻すには、3分の1に縮めればよい。</p>
+
+
+<h2 id="s5" data-s="5 立体の倍率と、行列式の計算"><span class="n">5</span>立体の倍率と、行列式の計算</h2>
+<p>3行3列では、面積が体積に変わる。三つの列 \(\boldsymbol a,\boldsymbol b,\boldsymbol c\) が張る箱の、符号つきの体積は、<a data-ch="la-01#s4">第1章</a>で見た \(\boldsymbol a\cdot(\boldsymbol b\times\boldsymbol c)\) である。成分で書くと、次のようになる。</p>
+
+<div class="key"><b>3行3列の行列式</b>
+\[\begin{vmatrix}a_1&b_1&c_1\\a_2&b_2&c_2\\a_3&b_3&c_3\end{vmatrix}=a_1\begin{vmatrix}b_2&c_2\\b_3&c_3\end{vmatrix}-a_2\begin{vmatrix}b_1&c_1\\b_3&c_3\end{vmatrix}+a_3\begin{vmatrix}b_1&c_1\\b_2&c_2\end{vmatrix}\]
+<p>一つの列の数に、その行と列を消した残りの行列式をかけ、符号を交互に変えて足す。</p></div>
+
+<p>4行4列以上も、同じように、一回り小さい行列式に分けて決める。どの次元でも、次の性質が成り立つ。</p>
+
+<ul>
+  <li>二つの列を入れかえると、符号が変わる。二つの列が同じなら、0になる。</li>
+  <li>ある列に、別の列の何倍かを足しても、変わらない。</li>
+  <li>対角線より下がすべて0なら、対角線の数をかけたものになる。</li>
+  <li>行と列を入れかえた行列（転置行列 \(A^{\mathsf T}\)）でも、値は同じである。</li>
+</ul>
+
+<p>大きな行列式は、2番目と3番目の性質を使い、掃き出してから計算するのが速い。4番目の性質から、列について言えることは、行についても言える。一般の次元での証明は、線形代数の教科書にゆずる。</p>
+
+
+<h2 id="s6" data-s="6 0でない解があるための条件"><span class="n">6</span>0でない解があるための条件</h2>
+<p>物理でいちばんよく使うのは、次の形である。</p>
+
+<div class="thm"><b>定理3（0でない解の条件）</b>
+<p>正方行列 \(A\) について、次の三つは同じことを言っている。</p>
+<ul>
+  <li>\(\det A=0\)</li>
+  <li>\(A\) に逆行列がない</li>
+  <li>\(A\boldsymbol x=0\) が、\(\boldsymbol x=0\) 以外の解をもつ</li>
+</ul>
+</div>
+
+<details class="proof"><summary>証明</summary>
+<p>掃き出しの操作は、行列式を、符号を変えるか、0でない数をかけるか、そのままにするだけなので、0かどうかを変えない。階段の形にしたとき、対角線がすべて0でなければ、行列式は0でなく、階数は \(n\) で、解は \(\boldsymbol x=0\) だけであり、どんな右辺でも解が一つに決まるので、逆行列がある。どこかが0なら、行列式は0で、階数は \(n\) より小さく、定理1から0でない解がある。0でない \(\boldsymbol x\) が \(0\) に移るので、もとには戻せない。（証明終）</p></details>
+
+<p>\(x=y=0\) という解は、「何も起こらない」という、つまらない解である。物理で知りたいのは、それ以外の解、たとえば「揺れている」解が、どんな条件のときに現れるかである。</p>
+
+<p>二つのおもりが、ばねでつながって揺れているとしよう。どちらも同じ角振動数 \(\omega\) で揺れると仮定して、運動方程式に入れると、振幅 \(a_1,a_2\) について、次の形の式になる（\(\Lambda=\omega^2\)、ばね定数と質量を1とした例）。</p>
+
+<div class="deriv" data-title="揺れることのできる振動数を探す">
+  <ol>
+    <li>\[0&=\begin{pmatrix}2-\Lambda&-1\\-1&2-\Lambda\end{pmatrix}\begin{pmatrix}a_1\\a_2\end{pmatrix}\]</li>
+    <li>\[(2-\Lambda)^2-1&=0\]<p>揺れている（\(a_1,a_2\) が両方0ではない）なら、行列式は0</p></li>
+    <li>\[\Lambda&=1,\ 3\]<p>揺れることのできる角振動数は、\(1\) と \(\sqrt3\) だけ</p></li>
+  </ol>
+</div>
+
+<p>振動数は、好きな値をとれない。0でない解があるという条件が、振動数を選び出している。この計算を、<a data-ch="la-04">次の章</a>で、固有値の問題として組み立て直す。</p>
+
+<fieldset class="quiz"><legend>確認　正方行列 \(A\) の行列式が0だった。\(A\boldsymbol x=\boldsymbol b\)（\(\boldsymbol b\ne0\)）について、必ず言えることはどれか。</legend>
+  <div class="opts">
+    <button>解は一つもない<span class="fb">\(\boldsymbol b\) によっては、解がある。第1節の乙がその例である。</span></button>
+    <button>解は無数にある<span class="fb">\(\boldsymbol b\) によっては、丙のように、一つもない。</span></button>
+    <button data-ok>解が、ただ一つに決まることはない<span class="fb">あるなら無数にあり、そうでなければ一つもない。行列式が0かどうかは、「ただ一つ」かどうかを分けている。</span></button>
+  </div>
+</fieldset>
+
+<h2 id="s7" data-s="7 この数学が使われる場所"><span class="n">7</span>この数学が使われる場所</h2>
+
+<p>次元解析で無次元量がいくつ作れるか、連成振動の振動数がいくつあるか、正準変換が面積を変えないか。まるで違う問いが、同じ「階数」と「行列式」で答えられる。</p>
+<p>この章を参照する物理編の章は、次のとおりである。</p>
+<ul class="uses" id="uses"></ul>
+
+<nav class="next" aria-label="次に進む">
+  <a href="../physics/cm-ex1.html"><b>物理へ戻る</b>力学 補章1「次元解析とスケーリング」</a>
+  <a href="la-04.html"><b>次の章</b>固有値と対角化</a>
+</nav>
+</main>
+</div>
+<script src="../assets/vendor/katex/katex.min.js"></script>
+<script src="../assets/js/tb.js"></script>
+<script src="../data/catalog.js"></script>
+<script src="../data/math-cards.js"></script>
+<script src="../data/terms.js"></script>
+<script src="../assets/js/sims.js"></script>
+<script>
+TB.page = () => {
+  const ul = document.getElementById('uses');
+  for (const p of TB.parts) for (const c of p.ch) if (c.m?.includes(document.body.dataset.ch)) {
+    const li = TB.el('<li><a></a><br><span></span></li>'); li.firstChild.dataset.ch = c.id;
+    li.lastChild.textContent = c.q; ul.append(li);
+  }
+};
+</script>
+</body>
+</html>

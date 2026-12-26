@@ -1990,6 +1990,57 @@
     }); L.draw();
   };
 
+  /* ===== 数学編 線形代数 ===== */
+  S.heroCross = (cv) => heroRun(cv, (p, t) => { const z = min(p.w / 8.4, p.h / 6.6), cx = p.w * .42, cy = p.h * .6, a = [3, .4], q = .75 * t, b = [2.2 * cos(q), 2.2 * sin(q)], g = p.g, s = a[0] * b[1] - a[1] * b[0], at = (v) => [cx + v[0] * z, cy - v[1] * z]; g.fillStyle = s > 0 ? '#ffb27a66' : '#ffffff33'; g.beginPath(); [[0, 0], a, [a[0] + b[0], a[1] + b[1]], b].forEach((v, i) => g[i ? 'lineTo' : 'moveTo'](...at(v))); g.fill(); p.arrow(cx, cy, ...at(a), '#ffffff', 4); p.arrow(cx, cy, ...at(b), '#ffb27a', 4); p.dot(cx, cy, 6, '#e8502f', '#fff'); }, .9);
+  const gridOf = (p, M, cx, cy, z, c1, c2, w = 1.2, n = 9) => { const at = (x, y) => [cx + z * (M[0] * x + M[1] * y), cy - z * (M[2] * x + M[3] * y)]; for (let i = -n; i <= n; i++) { p.seg(...at(i, -n), ...at(i, n), i ? c1 : c2, w); p.seg(...at(-n, i), ...at(n, i), i ? c1 : c2, w); } return at; };
+  S.heroLinear = (cv) => heroRun(cv, (p, t) => { const K = [[1, 0, 0, 1], [.87, -.5, .5, .87], [1.5, 0, 0, .7], [1, .8, 0, 1], [1.2, .5, .5, 1.2]], u = t / 2.2, i = Math.floor(u) % 5, s = min(1, (u % 1) * 1.8), e = s * s * (3 - 2 * s), M = K[i].map((v, j) => v + (K[(i + 1) % 5][j] - v) * e), z = min(p.w, p.h) / 6.4, cx = p.w / 2, cy = p.h / 2, at = gridOf(p, M, cx, cy, z, '#ffffff55', '#ffffffaa', 1.3, 12), g = p.g; g.fillStyle = '#ffb27a55'; g.beginPath(); [[0, 0], [1, 0], [1, 1], [0, 1]].forEach((v, k) => g[k ? 'lineTo' : 'moveTo'](...at(...v))); g.fill(); p.arrow(cx, cy, ...at(1, 0), '#ffffff', 4); p.arrow(cx, cy, ...at(0, 1), '#ffb27a', 4); p.dot(cx, cy, 6, '#e8502f', '#fff'); }, 5);
+  S.dotcross = (fig) => {
+    const { cvs, P, ctls, read } = build(fig, 1); cvs[0].style.height = '340px'; let a = [4, 0], b = [2, 2.5], grab = 0; buttons(ctls, [['垂直にする', () => { b = [-.625 * a[1], .625 * a[0]]; L.draw(); }], ['平行にする', () => { b = [.5 * a[0], .5 * a[1]]; L.draw(); }], ['はじめに戻す', () => { a = [4, 0]; b = [2, 2.5]; L.draw(); }]]);
+    const geo = (p) => ({ z: min(p.w / 12, p.h / 9), cx: p.w / 2, cy: p.h / 2 });
+    const L = loop(cvs[0], () => {
+      const p = P[0].begin(), { z, cx, cy } = geo(p), g = p.g, at = (v) => [cx + v[0] * z, cy - v[1] * z]; for (let i = -8; i <= 8; i++) { p.seg(cx + i * z, 0, cx + i * z, p.h, C.grid); p.seg(0, cy + i * z, p.w, cy + i * z, C.grid); }
+      const d = a[0] * b[0] + a[1] * b[1], c = a[0] * b[1] - a[1] * b[0], m = a[0] ** 2 + a[1] ** 2, f = [a[0] * d / m, a[1] * d / m]; g.fillStyle = C.a; g.globalAlpha = .18; g.beginPath(); [[0, 0], a, [a[0] + b[0], a[1] + b[1]], b].forEach((v, i) => g[i ? 'lineTo' : 'moveTo'](...at(v))); g.fill(); g.globalAlpha = .4; p.seg(cx, cy, ...at(f), C.volt, 10); g.globalAlpha = 1; g.setLineDash([4, 4]); p.seg(...at(b), ...at(f), C.ink2, 1.3); g.setLineDash([]);
+      p.arrow(cx, cy, ...at(a), C.x, 3.5); p.arrow(cx, cy, ...at(b), C.v, 3.5); p.dot(...at(a), 8, C.x); p.dot(...at(b), 8, C.v); p.text('a', at(a)[0] + 12, at(a)[1] - 8, C.x, 'left', 'middle', '700'); p.text('b', at(b)[0] + 12, at(b)[1] - 8, C.v, 'left', 'middle', '700');
+      read.innerHTML = `内積 a・b = <b>${fx(d)}</b>　外積の大きさ（面積） = <b>${fx(abs(c))}</b>${abs(c) < .005 ? '' : `（向きは${c > 0 ? '画面の手前' : '画面の奥'}）`}　間の角 ${fx(atan2(abs(c), d) * 180 / PI, 0)}°`;
+    });
+    drag(cvs[0], (x, y, ty) => { const { z, cx, cy } = geo(P[0]), v = [max(-5.6, min(5.6, (x - cx) / z)), max(-4.2, min(4.2, (cy - y) / z))].map((q) => Math.round(q * 4) / 4); if (ty === 'pointerdown') grab = Math.hypot(v[0] - a[0], v[1] - a[1]) < Math.hypot(v[0] - b[0], v[1] - b[1]) ? 1 : 2; if (Math.hypot(...v) < .5) return; if (grab === 1) a = v; else b = v; L.draw(); }); L.draw();
+  };
+  /* 行列のはたらき。data-view="det" … 面積の倍率を読む　"eig" … 矢印を回して、向きの変わらない所を探す */
+  S.linmap = (fig) => {
+    const { cvs, P, ctls, read } = build(fig, 1), view = fig.dataset.view; cvs[0].style.height = '360px'; let M = view === 'eig' ? [2, 1, 1, 2] : [1, 0, 0, 1], q = 20, grab = 0; const geo = (p) => ({ z: min(p.w, p.h) / (view === 'eig' ? 7.4 : 6.6), cx: p.w / 2, cy: p.h / 2 });
+    let sl; if (view === 'eig') { picks(ctls, [['対称', [2, 1, 1, 2]], ['ずらし', [1, 1, 0, 1]], ['回転', [.5, -.87, .87, .5]]], (m) => { M = m; L.draw(); }); sl = slider(ctls, 'x の向き', 0, 360, 1, q, (v) => fx(v, 0) + '°', () => { q = sl.v; L.draw(); }); }
+    else buttons(ctls, [['もとに戻す', () => { M = [1, 0, 0, 1]; L.draw(); }], ['横だけ2倍', () => { M = [2, 0, 0, 1]; L.draw(); }], ['ずらし', () => { M = [1, 1, 0, 1]; L.draw(); }]]);
+    const Fp = [[0, 0], [.3, 0], [.3, .45], [.7, .45], [.7, .7], [.3, .7], [.3, 1], [1, 1], [1, 1.3], [0, 1.3]];
+    const L = loop(cvs[0], () => {
+      const p = P[0].begin(), { z, cx, cy } = geo(p), g = p.g; if (view !== 'eig') gridOf(p, [1, 0, 0, 1], cx, cy, z, C.grid, C.rule); const at = view === 'eig' ? (x, y) => [cx + z * x, cy - z * y] : gridOf(p, M, cx, cy, z, C.rule, C.ink2, 1.2, 7), det = M[0] * M[3] - M[1] * M[2];
+      if (view === 'eig') {
+        p.seg(0, cy, p.w, cy, C.rule); p.seg(cx, 0, cx, p.h, C.rule); g.strokeStyle = C.rule; g.beginPath(); g.arc(cx, cy, z, 0, 7); g.stroke(); const r = q * PI / 180, x = [cos(r), sin(r)], y = [M[0] * x[0] + M[1] * x[1], M[2] * x[0] + M[3] * x[1]], s = x[0] * y[1] - x[1] * y[0], d = x[0] * y[0] + x[1] * y[1], ok = abs(s) < .02 * Math.hypot(...y);
+        p.arrow(cx, cy, ...at(...y), ok ? C.volt : C.v, 3); p.arrow(cx, cy, ...at(...x), C.x, 5); p.dot(...at(...x), 8, C.x); read.innerHTML = `A = (${M.slice(0, 2).map((v) => fx(v, 1)).join(', ')} ； ${M.slice(2).map((v) => fx(v, 1)).join(', ')})　x と Ax の間の角 <b>${fx(atan2(abs(s), d) * 180 / PI, 0)}°</b>${ok ? `　<b>一直線に並んだ。倍率は ${fx(d)}</b>` : ''}`;
+      } else {
+        g.fillStyle = C.a; g.globalAlpha = .3; g.beginPath(); (view === 'det' ? [[0, 0], [1, 0], [1, 1], [0, 1]] : Fp).forEach((v, i) => g[i ? 'lineTo' : 'moveTo'](...at(...v))); g.closePath(); g.fill(); g.globalAlpha = 1; p.arrow(cx, cy, ...at(1, 0), C.x, 4); p.arrow(cx, cy, ...at(0, 1), C.v, 4); p.dot(...at(1, 0), 8, C.x); p.dot(...at(0, 1), 8, C.v);
+        read.innerHTML = view === 'det' ? `行列式 ad − bc = <b>${fx(det)}</b>　図形の面積は、もとの <b>${fx(abs(det))}</b> 倍${abs(det) < .005 ? '（つぶれた）' : det < 0 ? '（裏返っている）' : ''}` : `青い矢印の行き先 <b>(${fx(M[0], 1)}, ${fx(M[2], 1)})</b>　橙の矢印の行き先 <b>(${fx(M[1], 1)}, ${fx(M[3], 1)})</b>${abs(det) < .005 ? '　平面が、線につぶれた' : ''}`;
+      }
+    });
+    drag(cvs[0], (x, y, ty) => { const { z, cx, cy } = geo(P[0]), v = [(x - cx) / z, (cy - y) / z]; if (view === 'eig') { q = Math.round((atan2(v[1], v[0]) * 180 / PI + 360) % 360); sl.v = q; } else { const w = v.map((u) => Math.round(max(-3, min(3, u)) * 10) / 10); if (ty === 'pointerdown') grab = Math.hypot(v[0] - M[0], v[1] - M[2]) < Math.hypot(v[0] - M[1], v[1] - M[3]) ? 0 : 1; M = [...M]; M[grab] = w[0]; M[2 + grab] = w[1]; } L.draw(); }); L.draw();
+  };
+  TB.rot = (ax, t) => { const c = cos(t), s = sin(t); return ax === 'x' ? [1, 0, 0, 0, c, -s, 0, s, c] : ax === 'y' ? [c, 0, s, 0, 1, 0, -s, 0, c] : [c, -s, 0, s, c, 0, 0, 0, 1]; };
+  TB.mul = (A, B) => A.map((_, k) => { const i = Math.floor(k / 3), j = k % 3; return A[3 * i] * B[j] + A[3 * i + 1] * B[3 + j] + A[3 * i + 2] * B[6 + j]; });
+  /* 斜めから見た本。x は右、y は奥、z は上 */
+  const drawBook = (p, cx, cy, z, R) => {
+    const V = [], a = .42, e = .42, pr = (v) => { const X = v[0] * cos(a) + v[1] * sin(a), Y = -v[0] * sin(a) + v[1] * cos(a); return [cx + z * X, cy - z * (v[2] * cos(e) + Y * sin(e)), Y * cos(e) - v[2] * sin(e)]; }, ap = (v) => [0, 3, 6].map((i) => R[i] * v[0] + R[i + 1] * v[1] + R[i + 2] * v[2]), g = p.g;
+    for (const [n, q] of [['右', [1.9, 0, 0]], ['奥', [0, 1.9, 0]], ['上', [0, 0, 1.9]]]) { const [x, y] = pr(q); p.seg(cx, cy, x, y, C.rule, 1.4); p.text(n, x, y - 4, C.ink2, 'center', 'bottom'); }
+    for (const sx of [-1, 1]) for (const sy of [-1, 1]) for (const sz of [-1, 1]) V.push([sx * .75, sy * 1.05, sz * .2]);
+    for (const [ix, col] of [[[0, 1, 3, 2], C.ink2], [[4, 5, 7, 6], C.rule], [[0, 1, 5, 4], C.rule], [[2, 3, 7, 6], C.rule], [[0, 2, 6, 4], C.soft], [[1, 3, 7, 5], C.x]].map(([ix, col]) => [ix.map((i) => pr(ap(V[i]))), col]).sort((A, B) => B[0].reduce((s, v) => s + v[2], 0) - A[0].reduce((s, v) => s + v[2], 0))) { g.beginPath(); ix.forEach((v, i) => g[i ? 'lineTo' : 'moveTo'](v[0], v[1])); g.closePath(); g.fillStyle = col; g.fill(); g.strokeStyle = C.ink; g.lineWidth = 1.4; g.stroke(); }
+    const n = pr(ap([0, 0, 1])), o = pr([0, 0, 0]); if (n[2] < o[2]) { const l = [[-.5, .65, .2], [.5, .65, .2], [-.5, .3, .2], [.2, .3, .2]].map((v) => pr(ap(v))); p.seg(l[0][0], l[0][1], l[1][0], l[1][1], C.raise, 4); p.seg(l[2][0], l[2][1], l[3][0], l[3][1], C.raise, 4); }
+  };
+  S.bookturn = (fig) => {
+    const { cvs, P, ctls, read } = build(fig, 2, false); fig.querySelector('.stage').style.gridTemplateColumns = 'repeat(2,minmax(0,1fr))'; for (const c of cvs) c.style.height = '240px'; const I = [1, 0, 0, 0, 1, 0, 0, 0, 1], N = { x: '左右の軸', z: '上下の軸' }; let R = [I, I], H = [[], []], an = null;
+    const go = (k, ax) => { if (an) end(); an = { k, ax, t: 0 }; if (calm) { end(); L.draw(); } else L.set(true); info(); }, end = () => { R[an.k] = TB.mul(TB.rot(an.ax, PI / 2), R[an.k]); H[an.k].push(N[an.ax]); an = null; info(); };
+    const info = () => { read.innerHTML = [0, 1].map((k) => `本${k + 1}：${H[k].length ? H[k].slice(-4).join(' → ') : 'まだ回していない'}`).join('　') + (H[0].length + H[1].length && !an ? `　二つの向きは、<b>${R[0].every((v, i) => abs(v - R[1][i]) < 1e-6) ? '同じ' : '違う'}</b>` : ''); };
+    buttons(ctls, [['本1：左右の軸で回す', () => go(0, 'x')], ['本1：上下の軸で回す', () => go(0, 'z')]]); buttons(ctls, [['本2：左右の軸で回す', () => go(1, 'x')], ['本2：上下の軸で回す', () => go(1, 'z')]]); buttons(ctls, [['はじめの向きに戻す', () => { an = null; R = [I, I]; H = [[], []]; info(); L.draw(); }]]);
+    const L = loop(cvs[0], (dt) => { if (an) { an.t += dt * 1.6; if (an.t >= 1) end(); } [0, 1].forEach((k) => { const p = P[k].begin(); if (!p.w) return; drawBook(p, p.w / 2, p.h * .56, min(p.w / 4.2, p.h / 4.2), an && an.k === k ? TB.mul(TB.rot(an.ax, an.t * PI / 2), R[k]) : R[k]); p.text('本' + (k + 1), 8, 6, C.ink, 'left', 'top', '700'); }); }, false); both(L, cvs); info(); L.draw();
+  };
+
   TB.sims = () => {
     colors();
     for (const e of $$('[data-sim]')) { const f = S[e.dataset.sim]; if (!f) { console.error('図の部品がありません:', e.dataset.sim); continue; } f(e); }

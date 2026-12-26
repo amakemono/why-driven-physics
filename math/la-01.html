@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ベクトルと内積・外積（線形代数 第1章）</title>
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<style>
+.uses{columns:2 280px;column-gap:40px;list-style:none;padding:0!important}
+.uses li{break-inside:avoid;border-top:1px solid var(--rule);padding:9px 0;margin:0!important;font-size:14.5px;line-height:1.7}
+.uses a{color:var(--t-physics);font-weight:700}
+</style>
+</head>
+<body data-vol="math" data-ch="la-01">
+<div class="hero"><div class="in">
+  <div>
+    <p class="where"><a href="../outline.html#la">数学編 ・ 線形代数</a> ・ 第1章</p>
+    <h1>ベクトルと内積・外積</h1>
+    <p class="ask">矢印どうしの「かけ算」が、なぜ二種類もいるのか</p>
+    <p class="lead">力、速度、位置。物理の主役には、大きさだけでなく向きがある。向きのある量を、足し、分け、かけ合わせる方法をそろえよう。仕事には内積が、回転には外積が現れる。その違いは、「何を知りたいか」の違いである。</p>
+  </div>
+  <canvas data-sim="heroCross" role="img" aria-label="回る矢印と止まった矢印が張る平行四辺形の面積が、変わっていく図"></canvas>
+</div></div>
+
+<div class="page">
+<nav class="toc"></nav>
+<main class="text">
+
+<section class="goals">
+  <div><h2>この章でできるようになること</h2>
+    <ul>
+      <li>ベクトルを成分に分け、足し算と引き算ができる</li>
+      <li>内積を使って、角度、長さ、ある向きの成分を求められる</li>
+      <li>外積の向きと大きさを、図と成分の両方で求められる</li>
+      <li>内積と外積の微分を計算できる</li>
+      <li>直線と平面を、ベクトルの式で表せる</li>
+    </ul></div>
+  <div><h2>先に知っておくこと</h2>
+    <ul>
+      <li><a data-ch="ca-01"></a>（sin と cos）</li>
+      <li><a data-ch="ca-02"></a>（第5節で、積の微分を使う）</li>
+      <li>この章を使う物理：<a data-ch="cm-02"></a>、<a data-ch="cm-05"></a></li>
+    </ul></div>
+</section>
+<p>矢印どうしの「かけ算」が、なぜ二種類もいるのか</p>
+<p>lead: 力、速度、位置。物理の主役には、大きさだけでなく向きがある。向きのある量を、足し、分け、かけ合わせる方法をそろえよう。仕事には内積が、回転には外積が現れる。その違いは、「何を知りたいか」の違いである。</p>
+<p>hero: heroCross</p>
+<p>alt: 回る矢印と止まった矢印が張る平行四辺形の面積が、変わっていく図</p>
+<p>goal: ベクトルを成分に分け、足し算と引き算ができる</p>
+<p>goal: 内積を使って、角度、長さ、ある向きの成分を求められる</p>
+<p>goal: 外積の向きと大きさを、図と成分の両方で求められる</p>
+<p>goal: 内積と外積の微分を計算できる</p>
+<p>goal: 直線と平面を、ベクトルの式で表せる</p>
+<p>pre: <a data-ch="ca-01"></a>（sin と cos）</p>
+<p>pre: <a data-ch="ca-02"></a>（第5節で、積の微分を使う）</p>
+<p>pre: この章を使う物理：<a data-ch="cm-02"></a>、<a data-ch="cm-05"></a></p>
+<p>next: ../physics/cm-05.html | 物理へ戻る | 力学 第5章「運動量と角運動量」</p>
+<p>use: 斜面の力の分解、仕事、トルク、角運動量、磁場から受ける力。向きのある量が出てくるところには、必ず、この章の計算がある。矢印を別の矢印に移す「変換」まで広げると、次の章の行列になる。</p>
+
+
+<h2 id="s1" data-s="1 向きのある量を、足す"><span class="n">1</span>向きのある量を、足す</h2>
+<p>川を渡る舟を考えよう。舟は、水に対して、対岸へまっすぐ秒速4 mで進もうとする。川は、横へ秒速3 mで流れている。岸から見た舟の速さは、\(4+3=7\) m/sだろうか。</p>
+
+<p>もちろん違う。向きの違うものを、数のように足すことはできない。1秒の間に、舟は前へ4 m、横へ3 m動くので、岸から見れば斜めに5 m進む。「前へ4」の矢印の先に「横へ3」の矢印をつなぎ、出発点と終点を結ぶ。それが、向きのある量の足し算である。</p>
+
+<p>このように、大きさと向きをもち、矢印をつなぐ規則で足せる量を<strong>ベクトル</strong>といい、\(\boldsymbol a\) のように太字で書く。大きさは \(|\boldsymbol a|\) と書く。矢印の置き場所は問わない。平行にずらしたものは、同じベクトルとみなす。質量や温度のように、大きさだけの量は<strong>スカラー</strong>という。</p>
+
+<ul class="asks">
+  <li><b>向きの違う二つの矢印から、「同じ向きの分」を取り出せるか</b><a href="#s3">第3節</a></li>
+  <li><b>回そうとする働きを、どう表せばよいのか</b><a href="#s4">第4節</a></li>
+  <li><b>向きが変わり続ける量は、どう微分するのか</b><a href="#s5">第5節</a></li>
+  <li><b>直線や平面を、短い式で書けるか</b><a href="#s6">第6節</a></li>
+</ul>
+
+
+<h2 id="s2" data-s="2 数の組に直して、計算する"><span class="n">2</span>数の組に直して、計算する</h2>
+<p>矢印を毎回描いて長さを測るのは大変である。互いに垂直な座標軸を決めておけば、矢印は、軸に沿った長さの組で表せる。</p>
+
+<p>\(x,y,z\) 軸の向きの、長さ1のベクトルを \(\boldsymbol e_x,\boldsymbol e_y,\boldsymbol e_z\) とする。どんなベクトルも、この三つを伸ばして足せば作れる。</p>
+
+<div class="key"><b>成分</b>
+\[\boldsymbol a=a_x\boldsymbol e_x+a_y\boldsymbol e_y+a_z\boldsymbol e_z=(a_x,a_y,a_z),\qquad|\boldsymbol a|=\sqrt{a_x^2+a_y^2+a_z^2}\]</div>
+
+<p>足し算も定数倍も、成分ごとに行えばよい。舟なら \((0,4)+(3,0)=(3,4)\) で、大きさは \(\sqrt{9+16}=5\) である。引き算 \(\boldsymbol b-\boldsymbol a\) は、根元をそろえたときに、\(\boldsymbol a\) の先端から \(\boldsymbol b\) の先端へ向かう矢印になる。速度の変化を求めるときに使う。</p>
+
+<p>このように、ほかのすべてのベクトルを作る材料になる組を<strong>基底</strong>という。基底の選び方は、一つではない。斜面の問題では、水平と鉛直より、斜面に沿う向きと垂直な向きを選ぶほうが楽になる。軸を変えると成分は変わるが、<strong>矢印そのものは変わらない</strong>。物理の法則をベクトルで書くのは、軸の選び方によらない形にしておくためである。</p>
+
+<h3>二つの向きに分ける</h3>
+<p>大きさ \(F\) のベクトルが、ある軸と角 \(\theta\) をなすとき、軸に沿う成分は \(F\cos\theta\)、軸に垂直な成分は \(F\sin\theta\) である。角がどちらの軸から測ったものかで、sin と cos は入れかわる。迷ったら \(\theta=0\) を入れてみるとよい。角が0なら、全部が軸に沿うはずである。</p>
+
+<fieldset class="quiz"><legend>確認　傾き30°の斜面に、重さ10 Nの物体がある。斜面に沿って下る向きの、重力の成分はいくらか。</legend>
+  <div class="opts">
+    <button>\(10\cos30^\circ\simeq8.7\) N<span class="fb">傾きが0°のときを考えよう。平らな床では、床に沿う成分は0になるはずだが、\(\cos0^\circ=1\) になってしまう。</span></button>
+    <button data-ok>\(10\sin30^\circ=5\) N<span class="fb">傾き0°で0、90°で10 Nとなり、両極端とも正しい。</span></button>
+    <button>\(10\) N<span class="fb">重力の全部ではない。残りは、斜面を押す向きに使われる。</span></button>
+  </div>
+</fieldset>
+
+
+<h2 id="s3" data-s="3 内積：同じ向きの分を取り出す"><span class="n">3</span>内積：同じ向きの分を取り出す</h2>
+<p>重い荷物を、斜めのひもで引く。床に沿って荷物を動かすのに役立つのは、力のうち、進む向きの成分だけである。力 \(\boldsymbol F\) と移動 \(\boldsymbol s\) から、「進む向きの分×距離」を取り出す計算が欲しい。</p>
+
+<div class="key"><b>内積</b>
+\[\boldsymbol a\cdot\boldsymbol b=|\boldsymbol a||\boldsymbol b|\cos\theta\]
+<p>\(\theta\) は、二つのベクトルの間の角。結果は、向きのない数になる。</p></div>
+
+<figure class="fig" data-fig="dotproj"><figcaption><b>内積は、影の長さで測る</b>aの真上から光を当てると、bの方向に影ができる。影の長さは|a|cosθで、これに|b|をかけたものが内積になる。角が90°を超えると、影は逆向きにのびて、内積は負になる。</figcaption>
+<!--fig-->
+<div class="stage">
+<svg viewBox="0 0 300 190" role="img" aria-label="間の角が90°より小さいときの、aの影の長さ" style="max-width:345px"><path class="g" d="M125.6 58.9L125.6 154" stroke-width="1.3" stroke-dasharray="5 4"/><path class="s" d="M40 154L125.6 154" stroke-width="7"/><path class="v" d="M40 154L249 154" stroke-width="2.6"/><path class="v f" stroke="none" d="M260 154L249 158.6L249 149.4Z"/><path class="x" d="M40 154L118.3 67.1" stroke-width="3"/><path class="x f" stroke="none" d="M125.6 58.9L121.7 70.1L114.9 64Z"/><path class="k" d="M68 154L68 153L67.9 152L67.8 151.1L67.7 150.1L67.6 149.1L67.4 148.2L67.2 147.2L66.9 146.3L66.6 145.3L66.3 144.4L66 143.5L65.6 142.6L65.2 141.7L64.7 140.9L64.2 140L63.7 139.2L63.2 138.3L62.7 137.5L62.1 136.8L61.4 136L60.8 135.3L60.1 134.5L59.5 133.9L58.7 133.2" stroke-width="1.4"/><text class="k h" x="8" y="20" text-anchor="start">間の角が90°より小さい</text><text class="k" x="82" y="140"><tspan class="i">θ</tspan></text><text class="x" x="119.6" y="54.9" text-anchor="end"><tspan class="b">a</tspan></text><text class="v" x="252" y="144"><tspan class="b">b</tspan></text><text class="s" x="82.8" y="178">影 <tspan class="r">|</tspan><tspan class="b">a</tspan><tspan class="r">|</tspan><tspan class="r">cos</tspan><tspan class="i">θ</tspan></text></svg>
+<svg viewBox="0 0 300 190" role="img" aria-label="間の角が90°より大きいときの、aの影の長さ" style="max-width:345px"><path class="g" d="M62.6 49.1L62.6 154" stroke-width="1.3" stroke-dasharray="5 4"/><path class="s" d="M136 154L62.6 154" stroke-width="7"/><path class="v" d="M136 154L265 154" stroke-width="2.6"/><path class="v f" stroke="none" d="M276 154L265 158.6L265 149.4Z"/><path class="x" d="M136 154L68.9 58.2" stroke-width="3"/><path class="x f" stroke="none" d="M62.6 49.1L72.7 55.5L65.1 60.8Z"/><path class="k" d="M164 154L163.9 151.5L163.5 148.9L163 146.5L162.2 144L161.2 141.7L159.9 139.5L158.5 137.4L156.9 135.4L155.1 133.6L153.2 131.9L151.1 130.4L148.9 129.2L146.6 128.1L144.2 127.2L141.8 126.6L139.3 126.2L136.7 126L134.2 126.1L131.6 126.3L129.1 126.9L126.7 127.6L124.4 128.5L122.1 129.7L119.9 131.1" stroke-width="1.4"/><text class="k h" x="8" y="20" text-anchor="start">間の角が90°より大きい</text><text class="k" x="160" y="126"><tspan class="i">θ</tspan></text><text class="x" x="48.6" y="45.1" text-anchor="end"><tspan class="b">a</tspan></text><text class="v" x="270" y="144"><tspan class="b">b</tspan></text><text class="s" x="99.3" y="178">影 <tspan class="r">|</tspan><tspan class="b">a</tspan><tspan class="r">|</tspan><tspan class="r">cos</tspan><tspan class="i">θ</tspan></text></svg>
+</div>
+<!--/fig--></figure>
+
+<p>垂直なら0、向きが逆なら負になる。同じベクトルどうしなら \(\boldsymbol a\cdot\boldsymbol a=|\boldsymbol a|^2\) である。</p>
+
+<p>角度がわからなくても、成分から計算できる。</p>
+
+<div class="thm"><b>定理1（内積の成分）</b>
+\[\boldsymbol a\cdot\boldsymbol b=a_xb_x+a_yb_y+a_zb_z\]</div>
+
+<details class="proof"><summary>証明</summary>
+<p>\(\boldsymbol a,\boldsymbol b\) と \(\boldsymbol b-\boldsymbol a\) が作る三角形に、余弦定理を使うと、\(|\boldsymbol b-\boldsymbol a|^2=|\boldsymbol a|^2+|\boldsymbol b|^2-2|\boldsymbol a||\boldsymbol b|\cos\theta\)。よって、</p>
+\[\boldsymbol a\cdot\boldsymbol b=\frac12\left(|\boldsymbol a|^2+|\boldsymbol b|^2-|\boldsymbol b-\boldsymbol a|^2\right)\]
+<p>右辺を成分で書くと、\(x\) 成分の分は \(\frac12\{a_x^2+b_x^2-(b_x-a_x)^2\}=a_xb_x\) となり、\(y,z\) も同じである。（証明終）</p></details>
+
+<p>成分の式から、内積でも、ふつうの分配法則 \(\boldsymbol a\cdot(\boldsymbol b+\boldsymbol c)=\boldsymbol a\cdot\boldsymbol b+\boldsymbol a\cdot\boldsymbol c\) が成り立つとわかる。</p>
+
+<p>二つの式を組み合わせると、図を描かずに角度が求められる。\((1,2,2)\) と \((2,-2,1)\) なら、内積は \(2-4+2=0\) なので、垂直である。</p>
+
+<p>また、長さ1のベクトル \(\boldsymbol n\) との内積 \(\boldsymbol a\cdot\boldsymbol n\) は、\(\boldsymbol a\) の \(\boldsymbol n\) 向きの成分になる。とくに \(a_x=\boldsymbol a\cdot\boldsymbol e_x\) である。</p>
+
+
+<h2 id="s4" data-s="4 外積：張り出しと、軸の向き"><span class="n">4</span>外積：張り出しと、軸の向き</h2>
+<p>今度は、レンチでボルトを回す。回す働きに効くのは、腕に<strong>垂直な</strong>力の成分である。しかも、どの軸のまわりに、どちら回りかも伝えたい。知りたいことが違うので、別のかけ算がいる。</p>
+
+<div class="key"><b>外積</b>
+<p>大きさは、\(\boldsymbol a\) と \(\boldsymbol b\) が張る平行四辺形の面積。</p>
+\[|\boldsymbol a\times\boldsymbol b|=|\boldsymbol a||\boldsymbol b|\sin\theta\qquad(0\le\theta\le\pi)\]
+<p>向きは、\(\boldsymbol a\) と \(\boldsymbol b\) の両方に垂直で、\(\boldsymbol a\) から \(\boldsymbol b\) へ回した右ねじが進む向き。</p></div>
+
+<p>平行なら面積がないので0になる。とくに \(\boldsymbol a\times\boldsymbol a=0\) である。順番を入れかえると、ねじの回る向きが逆になるので、\(\boldsymbol b\times\boldsymbol a=-\boldsymbol a\times\boldsymbol b\) となる。数のかけ算とは、ここが違う。</p>
+
+<figure class="sim" data-sim="dotcross">
+  <figcaption><b>二つのかけ算を見比べる</b>二つの矢印の先をつまんで動かす。色をつけた帯が影（内積）、平行四辺形が外積の大きさを表す。</figcaption>
+  <ol class="try">
+    <li>内積が0になる配置と、外積が0になる配置を、それぞれ見つけよう。</li>
+    <li>平行四辺形の面積を保ったまま、内積だけを変えるには、矢印の先をどう動かせばよいか。</li>
+  </ol>
+</figure>
+
+<p>内積が0なのは垂直なとき、外積が0なのは平行なときである。\(\boldsymbol b\) の先を、\(\boldsymbol a\) と平行にずらすと、底辺も高さも変わらないので、面積は変わらず、内積だけが変わる。</p>
+
+<p>外積でも分配法則 \(\boldsymbol a\times(\boldsymbol b+\boldsymbol c)=\boldsymbol a\times\boldsymbol b+\boldsymbol a\times\boldsymbol c\) が成り立つ。これを使うと、成分で計算できる。</p>
+
+<details class="proof"><summary>分配法則の理由</summary>
+<p>\(\boldsymbol a\times\boldsymbol b\) は、三つの操作で作れる。\(\boldsymbol b\) を、\(\boldsymbol a\) に垂直な平面に真上から落とす（長さは \(|\boldsymbol b|\sin\theta\)）。それを、\(\boldsymbol a\) を軸に90°回す。最後に \(|\boldsymbol a|\) 倍する。どの操作も、二つのベクトルを足してから行っても、別々に行ってから足しても、結果は同じである（三角形が、形を保ったまま、落ち、回り、伸びる）。だから、続けて行っても同じになる。（証明終）</p></details>
+
+<p>右手の向きにとった座標軸では、\(\boldsymbol e_x\times\boldsymbol e_y=\boldsymbol e_z\)、\(\boldsymbol e_y\times\boldsymbol e_z=\boldsymbol e_x\)、\(\boldsymbol e_z\times\boldsymbol e_x=\boldsymbol e_y\) である。成分を入れて開くと、次の式になる。</p>
+
+<div class="thm"><b>定理2（外積の成分）</b>
+\[\boldsymbol a\times\boldsymbol b=(a_yb_z-a_zb_y,\ \ a_zb_x-a_xb_z,\ \ a_xb_y-a_yb_x)\]</div>
+
+<p>\(x\) 成分に \(x\) が現れず、\(y\to z\) の順に並ぶ。\(x\to y\to z\to x\) と回していけば、残りも書ける。二つとも \(xy\) 平面にあるなら、残るのは \(z\) 成分の \(a_xb_y-a_yb_x\) だけである。</p>
+
+<p>三つのベクトルを組み合わせた \(\boldsymbol a\cdot(\boldsymbol b\times\boldsymbol c)\) は、三つが張る箱（平行六面体）の体積に、符号をつけたものになる。底面積が \(|\boldsymbol b\times\boldsymbol c|\) で、高さが \(\boldsymbol a\) の底面に垂直な成分だからである。どの面を底にしても体積は同じなので、\(\boldsymbol a\cdot(\boldsymbol b\times\boldsymbol c)=\boldsymbol b\cdot(\boldsymbol c\times\boldsymbol a)=\boldsymbol c\cdot(\boldsymbol a\times\boldsymbol b)\) と、順に回してよい。</p>
+
+<p>もう一つ、回転の計算でよく使う式を挙げておく。両辺の成分を書き出せば確かめられる。</p>
+
+\[\boldsymbol a\times(\boldsymbol b\times\boldsymbol c)=\boldsymbol b\,(\boldsymbol a\cdot\boldsymbol c)-\boldsymbol c\,(\boldsymbol a\cdot\boldsymbol b)\]
+
+<fieldset class="quiz"><legend>確認　\(\boldsymbol a\times\boldsymbol b\) と \(\boldsymbol a\) の内積は、いくらか。</legend>
+  <div class="opts">
+    <button>\(|\boldsymbol a|^2|\boldsymbol b|\)<span class="fb">外積の向きを思い出そう。\(\boldsymbol a\) と同じ向きではない。</span></button>
+    <button data-ok>いつも0<span class="fb">外積は \(\boldsymbol a\) に垂直なので、内積は必ず0になる。磁場から受ける力が仕事をしない理由も、これである。</span></button>
+    <button>角度による<span class="fb">\(\boldsymbol a\) と \(\boldsymbol b\) の間の角には関係なく、外積は \(\boldsymbol a\) に垂直である。</span></button>
+  </div>
+</fieldset>
+
+
+<h2 id="s5" data-s="5 動く矢印を、微分する"><span class="n">5</span>動く矢印を、微分する</h2>
+<p>速度は、位置ベクトルを時間で微分したものである。矢印の微分も、差をとって時間で割り、間隔を縮めればよい。軸が動かないなら、成分ごとに微分するのと同じになる。</p>
+
+<p>内積も外積も、成分のかけ算を足したり引いたりしたものなので、積の微分がそのまま使える。</p>
+
+<div class="key"><b>内積と外積の微分</b>
+\[\dv{}{t}(\boldsymbol a\cdot\boldsymbol b)=\dot{\boldsymbol a}\cdot\boldsymbol b+\boldsymbol a\cdot\dot{\boldsymbol b},\qquad\dv{}{t}(\boldsymbol a\times\boldsymbol b)=\dot{\boldsymbol a}\times\boldsymbol b+\boldsymbol a\times\dot{\boldsymbol b}\]
+<p>外積では、かける順番を守る。</p></div>
+
+<div class="deriv" data-title="長さが変わらない矢印の、微分の向き">
+  <ol>
+    <li>\[\dv{}{t}(\boldsymbol v\cdot\boldsymbol v)&=2\,\boldsymbol v\cdot\dot{\boldsymbol v}\]<p>二つの項は等しい</p></li>
+  </ol>
+  <p>\(|\boldsymbol v|\) が一定なら、左辺は0である。</p>
+  <ol>
+    <li>\[\boldsymbol v\cdot\dot{\boldsymbol v}&=0\]<p>速さが変わらないとき、加速度は速度に垂直になる</p></li>
+  </ol>
+</div>
+
+<p>逆に、\(\boldsymbol v\cdot\dot{\boldsymbol v}=0\) がつねに成り立てば、\(|\boldsymbol v|^2\) の微分が0なので、速さは一定である。等速円運動の加速度が中心を向くのも、磁場の中の粒子の速さが変わらないのも、この式が表している。</p>
+
+<p>角運動量 \(\boldsymbol r\times m\boldsymbol v\) の微分は、\(\boldsymbol v\times m\boldsymbol v+\boldsymbol r\times m\dot{\boldsymbol v}\) となる。初めの項は、平行なベクトルの外積なので0で、残りは \(\boldsymbol r\times\boldsymbol F\)、つまり<a data-w="torque">トルク</a>になる。</p>
+
+
+<h2 id="s6" data-s="6 直線と平面"><span class="n">6</span>直線と平面</h2>
+<p>点 \(\boldsymbol r_0\) を通り、\(\boldsymbol u\) の向きに進む直線の上の点は、\(\boldsymbol r=\boldsymbol r_0+s\,\boldsymbol u\) と書ける。\(s\) を時間、\(\boldsymbol u\) を速度と見れば、等速直線運動そのものである。</p>
+
+<p>平面は、その上の向きを二つ挙げるより、<strong>垂直な向き</strong>を一つ挙げるほうが簡単になる。点 \(\boldsymbol r_0\) を通り、\(\boldsymbol n\) に垂直な平面の上の点は、\(\boldsymbol r-\boldsymbol r_0\) が \(\boldsymbol n\) と直交するので、</p>
+
+\[\boldsymbol n\cdot(\boldsymbol r-\boldsymbol r_0)=0\]
+
+<p>となる。\(\boldsymbol n=(a,b,c)\) なら \(ax+by+cz=d\) の形であり、係数がそのまま、垂直な向きを表している。角運動量 \(\boldsymbol L\) が一定の運動では、\(\boldsymbol L\cdot\boldsymbol r=0\) がつねに成り立つ。惑星が一つの平面の上を動くことが、この一行から言える。</p>
+
+<p>平面の上の二つの向き \(\boldsymbol a,\boldsymbol b\) がわかっているなら、垂直な向きは \(\boldsymbol a\times\boldsymbol b\) で求められる。</p>
+
+<h2 id="s7" data-s="7 この数学が使われる場所"><span class="n">7</span>この数学が使われる場所</h2>
+
+<p>斜面の力の分解、仕事、トルク、角運動量、磁場から受ける力。向きのある量が出てくるところには、必ず、この章の計算がある。矢印を別の矢印に移す「変換」まで広げると、次の章の行列になる。</p>
+<p>この章を参照する物理編の章は、次のとおりである。</p>
+<ul class="uses" id="uses"></ul>
+
+<nav class="next" aria-label="次に進む">
+  <a href="../physics/cm-05.html"><b>物理へ戻る</b>力学 第5章「運動量と角運動量」</a>
+  <a href="la-02.html"><b>次の章</b>行列と線形写像</a>
+</nav>
+</main>
+</div>
+<script src="../assets/vendor/katex/katex.min.js"></script>
+<script src="../assets/js/tb.js"></script>
+<script src="../data/catalog.js"></script>
+<script src="../data/math-cards.js"></script>
+<script src="../data/terms.js"></script>
+<script src="../assets/js/sims.js"></script>
+<script>
+TB.page = () => {
+  const ul = document.getElementById('uses');
+  for (const p of TB.parts) for (const c of p.ch) if (c.m?.includes(document.body.dataset.ch)) {
+    const li = TB.el('<li><a></a><br><span></span></li>'); li.firstChild.dataset.ch = c.id;
+    li.lastChild.textContent = c.q; ul.append(li);
+  }
+};
+</script>
+</body>
+</html>

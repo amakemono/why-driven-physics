@@ -24,7 +24,7 @@ Object.assign(TB.cards, {
     <p>\(F'(t)=f(t)\) となる \(F\) が見つかれば、</p>
     \[\int_a^bf(t)\,\dd t=F(b)-F(a)\]
     <p>積分は、微分の逆の計算になる。</p>` },
-  vector: { t: 'ベクトルの成分と引き算', ch: 'la-01', k: '矢印 成分 足し算', g: String.raw`
+  vector: { t: 'ベクトルの成分と引き算', ch: 'la-01', at: '#s2', k: '矢印 成分 足し算', g: String.raw`
     <p>向きと長さをもつ矢印。平面では、横と縦の成分の組 \((a_x,a_y)\) で表せる。長さは \(\sqrt{a_x^2+a_y^2}\)。</p>
     <p>足し算も引き算も、成分ごとにする。\(\boldsymbol b-\boldsymbol a\) は、根元をそろえたときに、\(\boldsymbol a\) の先端から \(\boldsymbol b\) の先端へ引いた矢印になる。</p>` },
   taylor: { t: 'テイラー展開', ch: 'ca-03', at: '#s2', k: '近似 べき級数', g: String.raw`
@@ -91,14 +91,14 @@ Object.assign(TB.cards, {
     \[\tanh u=\frac{\ee^{u}-\ee^{-u}}{\ee^{u}+\ee^{-u}}\]
     <p>「ハイパボリック・タンジェント」と読む。\(u\) が小さいときは \(\tanh u\simeq u\)、大きいときは1に近づく。</p>
     <p>\(\tanh1=0.76\)、\(\tanh2=0.96\)、\(\tanh3=0.995\)。</p>` },
-  resolve: { t: 'ベクトルを二つの向きに分ける', ch: 'la-01', k: '成分 分解 斜面', g: String.raw`
+  resolve: { t: 'ベクトルを二つの向きに分ける', ch: 'la-01', at: '#s2', k: '成分 分解 斜面', g: String.raw`
     <p>大きさ \(F\) のベクトルが、ある軸と角度 \(\theta\) をなすとき、その軸に沿う成分は \(F\cos\theta\)、軸に垂直な成分は \(F\sin\theta\) である。</p>
     <p>迷ったら \(\theta=0\) を入れて確かめる。角度が0なら、軸に沿う成分が全部になるはずである。</p>` },
-  dot: { t: '内積と、2乗の微分', ch: 'la-01', k: 'スカラー積 直交', g: String.raw`
+  dot: { t: '内積と、2乗の微分', ch: 'la-01', at: '#s3', k: 'スカラー積 直交', g: String.raw`
     \[\boldsymbol a\cdot\boldsymbol b=|\boldsymbol a||\boldsymbol b|\cos\theta\]
     <p>垂直なら0になる。同じベクトルどうしなら、長さの2乗になる。積の微分と同じように計算できて</p>
     \[\dv{}{t}(\boldsymbol v\cdot\boldsymbol v)=2\,\boldsymbol v\cdot\dv{\boldsymbol v}{t}\]` },
-  cross: { t: '外積', ch: 'la-01', k: 'ベクトル積 右ねじ', g: String.raw`
+  cross: { t: '外積', ch: 'la-01', at: '#s4', k: 'ベクトル積 右ねじ', g: String.raw`
     <p>\(\boldsymbol a\times\boldsymbol b\) は、\(\boldsymbol a\) と \(\boldsymbol b\) の両方に垂直なベクトル。大きさは \(|\boldsymbol a||\boldsymbol b|\sin\theta\) で、二つが平行なら0になる。</p>
     <p>向きは、\(\boldsymbol a\) から \(\boldsymbol b\) へ回した右ねじが進む向き。順番を入れかえると、逆向きになる。</p>` },
   /* 力学 第4章で足したカード */
@@ -121,7 +121,7 @@ Object.assign(TB.cards, {
     <p>楕円では、最も近い所が \(\dfrac{\ell}{1+e}\)、最も遠い所が \(\dfrac{\ell}{1-e}\)。足すと \(2a\)、かけると \(b^2\) なので、\(a=\dfrac{\ell}{1-e^2}\)、\(b=a\sqrt{1-e^2}\)。</p>` },
 
   /* 力学 第10章で足したカード */
-  symdiag: { t: '対称行列の対角化', ch: 'la-04', k: '固有値 固有ベクトル 直交', g: String.raw`
+  symdiag: { t: '対称行列の対角化', ch: 'la-04', at: '#s5', k: '固有値 固有ベクトル 直交', g: String.raw`
     <p>実数の対称行列 \(A\)（\(A_{ij}=A_{ji}\)）には、互いに垂直な固有ベクトルが、次元の数だけある。</p>
     \[A\,\boldsymbol e_i=\lambda_i\,\boldsymbol e_i\]
     <p>それらを座標の軸に選ぶと、行列は対角形になり、対角線には固有値 \(\lambda_i\) が並ぶ。たとえば \(\begin{pmatrix}2&1\\1&2\end{pmatrix}\) は、斜め45°の軸を選ぶと \(\begin{pmatrix}3&0\\0&1\end{pmatrix}\) になる。</p>` },
@@ -158,7 +158,7 @@ Object.assign(TB.cards, {
     <p>どちらの順番も、小さな長方形の四つの角の値を使った \(f(\text{右上})-f(\text{左上})-f(\text{右下})+f(\text{左下})\) を、面積で割ったものだからである。</p>` },
 
   /* 解析力学 第8章で足したカード */
-  det2: { t: '2行2列の行列式', ch: 'la-03', k: '行列', g: String.raw`
+  det2: { t: '2行2列の行列式', ch: 'la-03', at: '#s4', k: '行列', g: String.raw`
     \[\begin{vmatrix}a&b\\c&d\end{vmatrix}=ad-bc\]
     <p>二つのベクトル \((a,c)\) と \((b,d)\) が張る、平行四辺形の面積を表す。一つ目から二つ目へ左回りなら正、右回りなら負になる。</p>
     <p>行列で図形を変換すると、面積は \(ad-bc\) 倍になる。負なら、図形が裏返る。0なら、平面がつぶれて線になり、もとに戻せない。</p>` },

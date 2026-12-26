@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>行列と線形写像（線形代数 第2章）</title>
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<style>
+.uses{columns:2 280px;column-gap:40px;list-style:none;padding:0!important}
+.uses li{break-inside:avoid;border-top:1px solid var(--rule);padding:9px 0;margin:0!important;font-size:14.5px;line-height:1.7}
+.uses a{color:var(--t-physics);font-weight:700}
+</style>
+</head>
+<body data-vol="math" data-ch="la-02">
+<div class="hero"><div class="in">
+  <div>
+    <p class="where"><a href="../outline.html#la">数学編 ・ 線形代数</a> ・ 第2章</p>
+    <h1>行列と線形写像</h1>
+    <p class="ask">平面をどんなに動かしても、二つの矢印の行き先だけで、全部がわかるのはなぜか</p>
+    <p class="lead">図形を回す、伸ばす、傾ける。座標の軸を取りかえる。どれも、「ベクトルを入れるとベクトルが出てくる」はたらきである。まっすぐなものをまっすぐに移すはたらきなら、数を並べた一枚の表で表せる。その表が、行列である。</p>
+  </div>
+  <canvas data-sim="heroLinear" role="img" aria-label="格子が、回転や伸縮やずれによって、まっすぐな線のまま形を変えていく図"></canvas>
+</div></div>
+
+<div class="page">
+<nav class="toc"></nav>
+<main class="text">
+
+<section class="goals">
+  <div><h2>この章でできるようになること</h2>
+    <ul>
+      <li>線形写像を、足し算と定数倍との関係で説明できる</li>
+      <li>基底の行き先から、行列を書ける</li>
+      <li>行列の積を「続けて行うはたらき」として計算できる</li>
+      <li>2行2列の逆行列を求め、いつ存在しないかを言える</li>
+      <li>図形を動かすことと、軸を取りかえることを区別できる</li>
+    </ul></div>
+  <div><h2>先に知っておくこと</h2>
+    <ul>
+      <li><a data-ch="la-01"></a>（成分、内積）</li>
+      <li>この章を使う章：<a data-ch="la-03"></a>、<a data-ch="la-04"></a>、<a data-ch="la-05"></a></li>
+    </ul></div>
+</section>
+<p>平面をどんなに動かしても、二つの矢印の行き先だけで、全部がわかるのはなぜか</p>
+<p>lead: 図形を回す、伸ばす、傾ける。座標の軸を取りかえる。どれも、「ベクトルを入れるとベクトルが出てくる」はたらきである。まっすぐなものをまっすぐに移すはたらきなら、数を並べた一枚の表で表せる。その表が、行列である。</p>
+<p>hero: heroLinear</p>
+<p>alt: 格子が、回転や伸縮やずれによって、まっすぐな線のまま形を変えていく図</p>
+<p>goal: 線形写像を、足し算と定数倍との関係で説明できる</p>
+<p>goal: 基底の行き先から、行列を書ける</p>
+<p>goal: 行列の積を「続けて行うはたらき」として計算できる</p>
+<p>goal: 2行2列の逆行列を求め、いつ存在しないかを言える</p>
+<p>goal: 図形を動かすことと、軸を取りかえることを区別できる</p>
+<p>pre: <a data-ch="la-01"></a>（成分、内積）</p>
+<p>pre: この章を使う章：<a data-ch="la-03"></a>、<a data-ch="la-04"></a>、<a data-ch="la-05"></a></p>
+<p>next: ../physics/am-08.html | 物理へ戻る | 解析力学 第8章「正準変換とポアソン括弧」</p>
+<p>use: 行列は、力学では慣性テンソルとして、連成振動では、ばねのつながり方を表す表として現れる。量子力学では、測定できる物理量そのものが、行列や演算子で表される。物理編のこれまでの章では、次の三つの章（連立方程式、固有値、直交行列）を通して使っている。</p>
+
+
+<h2 id="s1" data-s="1 はたらきを、表に書く"><span class="n">1</span>はたらきを、表に書く</h2>
+<p>ゲームの画面の中で、キャラクターが30°回る。輪郭は1,000個の点でできている。1,000個の点の行き先を、一つずつ図の上で測るわけにはいかない。計算機は、どうやって行き先を決めているのだろうか。</p>
+
+<p>実は、調べるのは2個の点だけでよい。横向きの矢印と、縦向きの矢印の行き先がわかれば、残りの998個は、足し算とかけ算で決まる。なぜ、そんなことができるのか。それができるのは、どんな動かし方のときだろうか。</p>
+
+<ul class="asks">
+  <li><b>二つの行き先だけで全部が決まるのは、どんなはたらきか</b><a href="#s2">第2節</a></li>
+  <li><b>続けて動かしたら、表はどうなるか</b><a href="#s3">第3節</a></li>
+  <li><b>もとに戻せないはたらきは、あるか</b><a href="#s4">第4節</a></li>
+  <li><b>図形を回すのと、自分が回るのは、どう違うのか</b><a href="#s5">第5節</a></li>
+</ul>
+
+
+<h2 id="s2" data-s="2 まっすぐを保つはたらき"><span class="n">2</span>まっすぐを保つはたらき</h2>
+<p>原点を中心に平面を回すはたらきを \(R\) としよう。二つのベクトルを足してから回しても、回してから足しても、平行四辺形ごと回るだけなので、同じになる。伸ばしてから回しても、回してから伸ばしても同じである。この性質を取り出す。</p>
+
+<div class="key"><b>線形写像</b>
+\[A(\boldsymbol a+\boldsymbol b)=A\boldsymbol a+A\boldsymbol b,\qquad A(c\,\boldsymbol a)=c\,A\boldsymbol a\]
+<p>足し算と定数倍を、はたらきの前に行っても、後に行っても、結果が変わらない。</p></div>
+
+<p>微分方程式で学んだ<a data-w="linear">線形</a>と、同じ性質である。回転、拡大、裏返し、斜めへのずらし、ある直線への影は、どれも線形になる。原点は必ず原点に移る。全体を平行に動かすはたらきは、原点が動くので、線形ではない。</p>
+
+<p>線形なら、\(\boldsymbol x=x_1\boldsymbol e_1+x_2\boldsymbol e_2\) の行き先は \(x_1A\boldsymbol e_1+x_2A\boldsymbol e_2\) となる。つまり、<strong>基底の行き先だけで、すべてが決まる</strong>。二つの行き先を \(A\boldsymbol e_1=(a,c)\)、\(A\boldsymbol e_2=(b,d)\) として、縦に並べて書いたものが行列である。</p>
+
+<div class="key"><b>行列とベクトルの積</b>
+\[\begin{pmatrix}a&b\\c&d\end{pmatrix}\begin{pmatrix}x_1\\x_2\end{pmatrix}=x_1\begin{pmatrix}a\\c\end{pmatrix}+x_2\begin{pmatrix}b\\d\end{pmatrix}=\begin{pmatrix}ax_1+bx_2\\cx_1+dx_2\end{pmatrix}\]
+<p>1列目は \(\boldsymbol e_1\) の、2列目は \(\boldsymbol e_2\) の行き先。</p></div>
+
+<figure class="sim" data-sim="linmap">
+  <figcaption><b>二つの行き先を動かす</b>青と橙の矢印の先をつまんで動かす。格子と図形が、どう変わるかを見よう。</figcaption>
+  <ol class="try">
+    <li>90°の回転、2倍の拡大、裏返しを、自分で作ってみよう。</li>
+    <li>二つの矢印を、一直線に並べるとどうなるか。</li>
+  </ol>
+</figure>
+
+<p>どんなに動かしても、平行な線は平行なまま、間隔の等しい線は等しいままである。二つの矢印を一直線に並べると、平面全体が線につぶれる。つぶれた図形は、もう、もとに戻せない。この場合を、第4節で調べる。</p>
+
+<p>角度 \(\theta\) の回転では、\(\boldsymbol e_1\) は \((\cos\theta,\sin\theta)\)、\(\boldsymbol e_2\) は \((-\sin\theta,\cos\theta)\) に移る。これを縦に並べればよい。</p>
+
+\[R(\theta)=\begin{pmatrix}\cos\theta&-\sin\theta\\\sin\theta&\cos\theta\end{pmatrix}\]
+
+<p>3次元でも、基底が三つになるだけである。\(n\) 個のベクトルの行き先を並べれば \(n\) 列の行列になり、\(i\) 行 \(j\) 列の数を \(A_{ij}\) と書くと、\((A\boldsymbol x)_i=\sum_jA_{ij}x_j\) となる。</p>
+
+<fieldset class="quiz"><legend>確認　点 \((x,y)\) を、直線 \(y=x\) について裏返して \((y,x)\) に移す行列はどれか。</legend>
+  <div class="opts">
+    <button>\(\begin{pmatrix}1&0\\0&-1\end{pmatrix}\)<span class="fb">1列目が \((1,0)\) なので、横の矢印が動かない。これは \(x\) 軸についての裏返しである。</span></button>
+    <button data-ok>\(\begin{pmatrix}0&1\\1&0\end{pmatrix}\)<span class="fb">\(\boldsymbol e_1\) は \((0,1)\) に、\(\boldsymbol e_2\) は \((1,0)\) に移る。それを縦に並べればよい。</span></button>
+    <button>\(\begin{pmatrix}0&-1\\1&0\end{pmatrix}\)<span class="fb">90°の回転である。\(\boldsymbol e_2\) の行き先が \((-1,0)\) になっている。</span></button>
+  </div>
+</fieldset>
+
+
+<h2 id="s3" data-s="3 続けて行うと、行列のかけ算になる"><span class="n">3</span>続けて行うと、行列のかけ算になる</h2>
+<p>先に \(B\)、続けて \(A\) を行う。二つをまとめた一つのはたらきも、やはり線形なので、行列で書けるはずである。それを \(AB\) と書く。右側にあるものを、先に行うことに注意しよう。\(AB\boldsymbol x=A(B\boldsymbol x)\) と、ベクトルに近いほうから順にはたらくからである。</p>
+
+<p>\(AB\) の1列目は、\(\boldsymbol e_1\) の行き先、つまり \(B\) の1列目に \(A\) をかけたものになる。2列目も同じである。</p>
+
+<div class="key"><b>行列の積</b>
+\[(AB)_{ij}=\sum_kA_{ik}B_{kj}\]
+<p>\(A\) の \(i\) 行目と、\(B\) の \(j\) 列目を、内積のようにかけて足す。</p></div>
+
+<p>この決まりは、天下りに覚えるものではなく、「続けて行う」ことから出てくる。加法定理も、ここから読みとれる。</p>
+
+<div class="deriv" data-title="回転を二回続ける">
+  <ol>
+    <li>\[R(\alpha)R(\beta)&=\begin{pmatrix}\cos\alpha&-\sin\alpha\\\sin\alpha&\cos\alpha\end{pmatrix}\begin{pmatrix}\cos\beta&-\sin\beta\\\sin\beta&\cos\beta\end{pmatrix}\]</li>
+    <li>\[&=\begin{pmatrix}\cos\alpha\cos\beta-\sin\alpha\sin\beta&\cdots\\\sin\alpha\cos\beta+\cos\alpha\sin\beta&\cdots\end{pmatrix}\]<p>1列目を計算する</p></li>
+    <li>\[&=R(\alpha+\beta)\]<p>合わせて \(\alpha+\beta\) 回すことだから、1列目は \(\cos(\alpha+\beta),\ \sin(\alpha+\beta)\) になる</p></li>
+  </ol>
+</div>
+
+<h3>順番を変えると、結果が変わる</h3>
+<p>平面の回転どうしなら、どちらが先でも同じである。しかし、一般には \(AB\ne BA\) となる。横に2倍に伸ばすはたらき \(A\) と、90°の回転 \(B\) で試そう。</p>
+
+\[AB=\begin{pmatrix}2&0\\0&1\end{pmatrix}\begin{pmatrix}0&-1\\1&0\end{pmatrix}=\begin{pmatrix}0&-2\\1&0\end{pmatrix},\qquad BA=\begin{pmatrix}0&-1\\2&0\end{pmatrix}\]
+
+<p>伸ばしてから回せば、縦長になる。回してから伸ばせば、横長になる。靴下をはいてから靴をはくのと、靴をはいてから靴下をはくのが違うように、はたらきには順番がある。\(AB-BA\) が0でないことは、後に、量子力学の不確定性関係の源になる。</p>
+
+
+<h2 id="s4" data-s="4 もとに戻すはたらき"><span class="n">4</span>もとに戻すはたらき</h2>
+<p>何も変えないはたらきを、<strong>単位行列</strong> \(I\) という。対角線に1、ほかに0を並べたものである。\(A\) をほどこした後で、もとに戻すはたらきがあれば、それを<strong>逆行列</strong>といい、\(A^{-1}\) と書く。\(A^{-1}A=AA^{-1}=I\) である。</p>
+
+<p>2行2列なら、連立方程式 \(ax+by=p\)、\(cx+dy=q\) を解けばよい。\(y\) を消すと \((ad-bc)x=dp-bq\)、\(x\) を消すと \((ad-bc)y=-cp+aq\) となる。</p>
+
+<div class="key"><b>2行2列の逆行列</b>
+\[\begin{pmatrix}a&b\\c&d\end{pmatrix}^{-1}=\frac1{ad-bc}\begin{pmatrix}d&-b\\-c&a\end{pmatrix}\qquad(ad-bc\ne0)\]</div>
+
+<p>\(ad-bc=0\) のときは、二つの矢印 \((a,c)\) と \((b,d)\) が一直線に並び、平面が線（または点）につぶれている。同じ所に重なった多くの点が、もとはどこにあったのかを、知ることはできない。だから、逆行列がない。\(ad-bc\) が面積の倍率を表すことは、<a data-ch="la-03#s5">次の章</a>で確かめる。</p>
+
+<p>続けて行ったものを戻すには、逆の順に戻す。</p>
+
+\[(AB)^{-1}=B^{-1}A^{-1}\]
+
+<p>靴下をはき、靴をはいたなら、脱ぐのは靴が先である。</p>
+
+
+<h2 id="s5" data-s="5 軸を取りかえる"><span class="n">5</span>軸を取りかえる</h2>
+<p>点が動くのと、見る人の座標軸が動くのは、別のことである。しかし、式は似ているので、混同しやすい。</p>
+
+<p>軸を、反時計回りに \(\theta\) だけ回したとしよう。矢印は動いていない。それでも、新しい軸で測った成分は変わる。新しい軸の向きは \(\boldsymbol e_1'=(\cos\theta,\sin\theta)\)、\(\boldsymbol e_2'=(-\sin\theta,\cos\theta)\) なので、成分は、矢印との内積で求められる。</p>
+
+\[\begin{pmatrix}x_1'\\x_2'\end{pmatrix}=\begin{pmatrix}\cos\theta&\sin\theta\\-\sin\theta&\cos\theta\end{pmatrix}\begin{pmatrix}x_1\\x_2\end{pmatrix}=R(-\theta)\,\boldsymbol x\]
+
+<p>点を \(\theta\) 回す行列とは、sin の符号が逆である。自分が左を向けば、景色は右へ動いて見えるのと同じである。式を読むときは、動いたのが点なのか、軸なのかを、まず確かめる。</p>
+
+<p>はたらき \(A\) を、新しい軸で書いた行列も求めておこう。新しい基底を縦に並べた行列を \(P\) とすると、\(\boldsymbol x=P\boldsymbol x'\) である。\(\boldsymbol y=A\boldsymbol x\) は、\(P\boldsymbol y'=AP\boldsymbol x'\) となるので、</p>
+
+<div class="key"><b>基底を取りかえたときの行列</b>
+\[A'=P^{-1}AP\]</div>
+
+<p>である。右から読むと、「もとの軸に翻訳し、はたらかせ、新しい軸に翻訳し直す」となっている。同じはたらきでも、軸の選び方で、行列の見た目は変わる。うまい軸を選んで、いちばん簡単な見た目にすることが、<a data-ch="la-04"></a>の目標になる。</p>
+
+
+<h2 id="s6" data-s="6 関数も、ベクトルの仲間である"><span class="n">6</span>関数も、ベクトルの仲間である</h2>
+<p>線形写像の材料は、矢印に限らない。足し算と定数倍ができるものなら、何でもよい。関数も、足したり、定数倍したりできる。</p>
+
+<p>微分は、関数を入れると関数を返し、和の微分は微分の和になる。だから、微分は線形写像である。関数を入れると関数を返すものを、とくに<a data-w="operator">演算子</a>という。<a data-ch="de-03#s2">微分方程式の章</a>で使った \(L[x]=\ddot x+b\dot x+cx\) も、その一つである。</p>
+
+<p>2次以下の多項式だけを考えれば、微分も、本当に行列で書ける。基底を \(1,\ t,\ t^2\) とすると、微分した結果は \(0,\ 1,\ 2t\) なので、これを縦に並べて、</p>
+
+<div class="deriv" data-title="微分を、行列で書く">
+  <ol>
+    <li>\[\dv{}{t}\ &\to\ \begin{pmatrix}0&1&0\\0&0&2\\0&0&0\end{pmatrix}\]<p>\(t^2\) の微分 \(2t\) が、3列目の \((0,2,0)\) になる</p></li>
+    <li>\[5+3t+4t^2\ &\to\ \begin{pmatrix}0&1&0\\0&0&2\\0&0&0\end{pmatrix}\begin{pmatrix}5\\3\\4\end{pmatrix}=\begin{pmatrix}3\\8\\0\end{pmatrix}\]<p>\(5+3t+4t^2\) の微分は、\(3+8t\)</p></li>
+  </ol>
+</div>
+
+<p>となる。1列目がすべて0なので、この行列には逆行列がない。定数が何だったかは、微分すると失われ、もとに戻せない。積分定数が現れるのは、このためである。</p>
+
+<fieldset class="quiz"><legend>確認　次のうち、線形写像でないものはどれか。</legend>
+  <div class="opts">
+    <button>ベクトルを、床に落とした影に移す<span class="fb">影の和は、和の影になる。線形である。ただし、つぶれるので、逆行列はない。</span></button>
+    <button data-ok>関数 \(f\) を、\(f^2\) に移す<span class="fb">\((f+g)^2\ne f^2+g^2\) なので、線形ではない。</span></button>
+    <button>関数 \(f(t)\) を、\(t\,f(t)\) に移す<span class="fb">\(t(f+g)=tf+tg\) なので、線形である。量子力学では、位置を表す演算子が、この形をしている。</span></button>
+  </div>
+</fieldset>
+
+<h2 id="s7" data-s="7 この数学が使われる場所"><span class="n">7</span>この数学が使われる場所</h2>
+
+<p>行列は、力学では慣性テンソルとして、連成振動では、ばねのつながり方を表す表として現れる。量子力学では、測定できる物理量そのものが、行列や演算子で表される。物理編のこれまでの章では、次の三つの章（連立方程式、固有値、直交行列）を通して使っている。</p>
+<p>この章を参照する物理編の章は、次のとおりである。</p>
+<ul class="uses" id="uses"></ul>
+
+<nav class="next" aria-label="次に進む">
+  <a href="../physics/am-08.html"><b>物理へ戻る</b>解析力学 第8章「正準変換とポアソン括弧」</a>
+  <a href="la-03.html"><b>次の章</b>連立方程式と行列式</a>
+</nav>
+</main>
+</div>
+<script src="../assets/vendor/katex/katex.min.js"></script>
+<script src="../assets/js/tb.js"></script>
+<script src="../data/catalog.js"></script>
+<script src="../data/math-cards.js"></script>
+<script src="../data/terms.js"></script>
+<script src="../assets/js/sims.js"></script>
+<script>
+TB.page = () => {
+  const ul = document.getElementById('uses');
+  for (const p of TB.parts) for (const c of p.ch) if (c.m?.includes(document.body.dataset.ch)) {
+    const li = TB.el('<li><a></a><br><span></span></li>'); li.firstChild.dataset.ch = c.id;
+    li.lastChild.textContent = c.q; ul.append(li);
+  }
+};
+</script>
+</body>
+</html>

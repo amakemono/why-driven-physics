@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>固有値と対角化（線形代数 第4章）</title>
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<style>
+.uses{columns:2 280px;column-gap:40px;list-style:none;padding:0!important}
+.uses li{break-inside:avoid;border-top:1px solid var(--rule);padding:9px 0;margin:0!important;font-size:14.5px;line-height:1.7}
+.uses a{color:var(--t-physics);font-weight:700}
+</style>
+</head>
+<body data-vol="math" data-ch="la-04">
+<div class="hero"><div class="in">
+  <div>
+    <p class="where"><a href="../outline.html#la">数学編 ・ 線形代数</a> ・ 第4章</p>
+    <h1>固有値と対角化</h1>
+    <p class="ask">もつれ合った式を、独立な式にほどく「うまい軸」は、いつでも見つかるのか</p>
+    <p class="lead">行列をかけると、ふつうのベクトルは向きを変える。ところが、向きが変わらず、伸び縮みするだけの特別なベクトルがある。それを座標軸に選ぶと、もつれた計算が、一つずつの数のかけ算にほどける。</p>
+  </div>
+  <canvas data-sim="heroLinear" role="img" aria-label="格子が、回転や伸縮やずれによって形を変えていく図"></canvas>
+</div></div>
+
+<div class="page">
+<nav class="toc"></nav>
+<main class="text">
+
+<section class="goals">
+  <div><h2>この章でできるようになること</h2>
+    <ul>
+      <li>固有値と固有ベクトルの意味を、図で説明できる</li>
+      <li>特性方程式から、2行2列の固有値と固有ベクトルを求められる</li>
+      <li>対角化を使って、連立した方程式をほどける</li>
+      <li>対称行列の固有ベクトルが、互いに垂直になる理由を示せる</li>
+      <li>行列の指数関数を使って、連立微分方程式の解を書ける</li>
+    </ul></div>
+  <div><h2>先に知っておくこと</h2>
+    <ul>
+      <li><a data-ch="la-02"></a>（基底の取りかえ）</li>
+      <li><a data-ch="la-03"></a>（行列式が0になる条件）</li>
+      <li>この章を使う物理：<a data-ch="cm-10"></a>、<a data-ch="am-05"></a></li>
+    </ul></div>
+</section>
+<p>もつれ合った式を、独立な式にほどく「うまい軸」は、いつでも見つかるのか</p>
+<p>lead: 行列をかけると、ふつうのベクトルは向きを変える。ところが、向きが変わらず、伸び縮みするだけの特別なベクトルがある。それを座標軸に選ぶと、もつれた計算が、一つずつの数のかけ算にほどける。</p>
+<p>hero: heroLinear</p>
+<p>alt: 格子が、回転や伸縮やずれによって形を変えていく図</p>
+<p>goal: 固有値と固有ベクトルの意味を、図で説明できる</p>
+<p>goal: 特性方程式から、2行2列の固有値と固有ベクトルを求められる</p>
+<p>goal: 対角化を使って、連立した方程式をほどける</p>
+<p>goal: 対称行列の固有ベクトルが、互いに垂直になる理由を示せる</p>
+<p>goal: 行列の指数関数を使って、連立微分方程式の解を書ける</p>
+<p>pre: <a data-ch="la-02"></a>（基底の取りかえ）</p>
+<p>pre: <a data-ch="la-03"></a>（行列式が0になる条件）</p>
+<p>pre: この章を使う物理：<a data-ch="cm-10"></a>、<a data-ch="am-05"></a></p>
+<p>next: ../physics/am-05.html | 物理へ戻る | 解析力学 第5章「微小振動と基準振動」</p>
+<p>use: 剛体の回転軸、連なったおもりの揺れ、量子力学のエネルギー。物理が「うまい軸」を探すとき、していることは、いつも固有値の計算である。</p>
+
+
+<h2 id="s1" data-s="1 二つの振り子が、ほどける瞬間"><span class="n">1</span>二つの振り子が、ほどける瞬間</h2>
+<p>同じ振り子を二つ、弱いばねでつなぐ。一方だけを揺らすと、揺れはもう一方へ移り、また戻ってくる。動きは入り組んでいて、一方の式を解こうとすると、もう一方の動きが要る。</p>
+
+<p>ところが、二つを同じ向きに同じだけ引いて放すと、二つはそろったまま、いつまでも同じ形で揺れる。逆向きに引いて放しても、やはり形は変わらない。形が保たれる揺れ方では、二つの振り子が、一つの振り子のようにふるまう。どんなもつれた系にも、このような「形の変わらない動き」があるのだろうか。あるなら、どうやって見つければよいのだろうか。</p>
+
+<ul class="asks">
+  <li><b>「形が変わらない」とは、行列で言うとどういうことか</b><a href="#s2">第2節</a></li>
+  <li><b>特別な向きは、どう計算するのか</b><a href="#s3">第3節</a></li>
+  <li><b>特別な向きを軸に選ぶと、何が簡単になるのか</b><a href="#s4">第4節</a></li>
+  <li><b>特別な向きは、いつも足りるのか</b><a href="#s5">第5節</a></li>
+</ul>
+
+
+<h2 id="s2" data-s="2 向きの変わらないベクトル"><span class="n">2</span>向きの変わらないベクトル</h2>
+<p>行列 \(A=\begin{pmatrix}2&1\\1&2\end{pmatrix}\) をいろいろなベクトルにかけてみる。\((1,0)\) は \((2,1)\) に移り、向きが変わる。\((1,1)\) は \((3,3)\) に移り、向きは同じまま、3倍に伸びる。</p>
+
+<figure class="sim" data-sim="linmap" data-view="eig">
+  <figcaption><b>向きの変わらない矢印を探す</b>青い矢印 \(\boldsymbol x\) の向きを回す。橙の矢印が、行列をかけた \(A\boldsymbol x\) である。二つが一直線に並ぶ向きを探そう。</figcaption>
+  <ol class="try">
+    <li>「対称」の行列では、そのような向きはいくつあるか。それらの間の角は、いくつか。</li>
+    <li>「ずらし」と「回転」の行列では、どうか。</li>
+  </ol>
+</figure>
+
+<p>対称な行列では、二つの向きが見つかり、互いに垂直になっている。ずらしの行列では一つしかなく、回転の行列では一つもない。いつでも足りるとは、限らないのである。</p>
+
+<div class="key"><b>固有値と固有ベクトル</b>
+\[A\boldsymbol v=\lambda\boldsymbol v\qquad(\boldsymbol v\ne0)\]
+<p>\(A\) をかけても向きの変わらない \(\boldsymbol v\) を<strong>固有ベクトル</strong>、その倍率 \(\lambda\) を<a data-w="eigen">固有値</a>という。</p></div>
+
+<p>\(\boldsymbol v\) を定数倍しても、同じ式を満たす。大切なのは向きで、長さは好きに選んでよい。\(\lambda\) が負なら、逆向きになる。</p>
+
+
+<h2 id="s3" data-s="3 固有値の求め方"><span class="n">3</span>固有値の求め方</h2>
+<p>\(A\boldsymbol v=\lambda\boldsymbol v\) には、わからないものが二つ、\(\lambda\) と \(\boldsymbol v\) がある。先に \(\lambda\) だけを決められないだろうか。</p>
+
+<p>右辺を左辺に移すと、\((A-\lambda I)\boldsymbol v=0\) となる。\(\boldsymbol v\ne0\) という解があるのは、<a data-ch="la-03#s6">前の章</a>で見たとおり、行列式が0のときに限る。</p>
+
+<div class="key"><b>固有値を決める方程式（特性方程式）</b>
+\[\det(A-\lambda I)=0\]
+<p>2行2列なら、\(\lambda^2-(a+d)\lambda+(ad-bc)=0\)。</p></div>
+
+<div class="deriv" data-title="例を解く">
+  <p>\(A=\begin{pmatrix}2&1\\1&2\end{pmatrix}\) とする。</p>
+  <ol>
+    <li>\[(2-\lambda)^2-1&=0\]</li>
+    <li>\[\lambda&=3,\ 1\]<p>\(2-\lambda=\pm1\)</p></li>
+  </ol>
+  <p>\(\lambda=3\) のとき、\((A-3I)\boldsymbol v=0\) から \(-v_1+v_2=0\)。\(\lambda=1\) のとき、\(v_1+v_2=0\)。</p>
+  <ol>
+    <li>\[\boldsymbol v_1&=\begin{pmatrix}1\\1\end{pmatrix},\quad\boldsymbol v_2=\begin{pmatrix}1\\-1\end{pmatrix}\]<p>長さは自由なので、簡単なものを選ぶ</p></li>
+  </ol>
+</div>
+
+<p>二つの固有値を足すと \(a+d\)（対角線の和。<strong>トレース</strong>という）、かけると \(ad-bc\)（行列式）になる。2次方程式の、解と係数の関係である。検算に使える。</p>
+
+<p>\(n\) 行 \(n\) 列なら \(\lambda\) の \(n\) 次方程式になるので、重なりも含めて、複素数の範囲に \(n\) 個の固有値がある。90°の回転なら \(\lambda^2+1=0\) から \(\lambda=\pm\ii\) となり、実数の固有ベクトルはない。どの矢印も向きが変わるのだから、当然である。</p>
+
+<fieldset class="quiz"><legend>確認　\(\begin{pmatrix}4&1\\0&2\end{pmatrix}\) の固有値はどれか。</legend>
+  <div class="opts">
+    <button data-ok>4と2<span class="fb">\((4-\lambda)(2-\lambda)=0\)。対角線の下が0なら、対角線の数が、そのまま固有値になる。</span></button>
+    <button>4と1<span class="fb">1行目の数ではない。特性方程式を立ててみよう。</span></button>
+    <button>6と8<span class="fb">トレースと行列式の値である。足して6、かけて8になる二つの数が、固有値になる。</span></button>
+  </div>
+</fieldset>
+
+
+<h2 id="s4" data-s="4 うまい軸で見ると、かけ算だけになる"><span class="n">4</span>うまい軸で見ると、かけ算だけになる</h2>
+<p>\(n\) 個の固有ベクトルが、基底として使えるだけそろったとしよう。それらを縦に並べた行列を \(P=(\boldsymbol v_1\ \boldsymbol v_2\cdots)\) とする。\(AP\) の各列は \(\lambda_i\boldsymbol v_i\) なので、\(AP=P\Lambda\) である。\(\Lambda\) は、固有値を対角線に並べた行列を表す。</p>
+
+<div class="key"><b>対角化</b>
+\[P^{-1}AP=\Lambda=\begin{pmatrix}\lambda_1&&\\&\lambda_2&\\&&\ddots\end{pmatrix}\]
+<p>固有ベクトルを新しい軸に選ぶと、行列は、それぞれの軸の向きに何倍するかだけを表す。</p></div>
+
+<p>もつれた連立方程式が、これでほどける。二つの量が \(\ddot{\boldsymbol x}=-A\boldsymbol x\) に従っているとする。\(\boldsymbol x=P\boldsymbol y\) とおいて、左から \(P^{-1}\) をかける。</p>
+
+<div class="deriv" data-title="連成振動をほどく">
+  <ol>
+    <li>\[P\ddot{\boldsymbol y}&=-AP\boldsymbol y\]</li>
+    <li>\[\ddot{\boldsymbol y}&=-\Lambda\boldsymbol y\]<p>左から \(P^{-1}\) をかける</p></li>
+    <li>\[\ddot y_1&=-\lambda_1y_1,\quad\ddot y_2=-\lambda_2y_2\]<p>一つずつの、ばねの式になる</p></li>
+  </ol>
+</div>
+
+<p>\(A=\begin{pmatrix}2&-1\\-1&2\end{pmatrix}\) なら、固有値は1と3で、固有ベクトルは \((1,1)\) と \((1,-1)\) である。同じ向きにそろった揺れは角振動数1で、逆向きの揺れは \(\sqrt3\) で、互いに影響せずに進む。第1節で見た「形の変わらない動き」が、固有ベクトルだった。物理では、これを<a data-w="normalmode">基準振動</a>という。</p>
+
+<h3>何度もかける</h3>
+<p>\(A\) を \(n\) 回かける計算も、\(A^n=P\Lambda^nP^{-1}\) とすれば、固有値の \(n\) 乗だけで済む。何度もかけると、絶対値のいちばん大きい固有値の向きが、ほかを引き離して目立ってくる。カオスで、二つの軌道の差がどれだけ速く広がるかを見積もるときも、この考えを使う。</p>
+
+<h3>対角化できない行列</h3>
+<p>ずらしの行列 \(\begin{pmatrix}1&1\\0&1\end{pmatrix}\) では、固有値は1が重なり、固有ベクトルは \((1,0)\) の向きしかない。軸の数が足りないので、対角化できない。固有値がすべて異なれば、固有ベクトルは必ずそろう。</p>
+
+<details class="proof"><summary>固有値が異なれば、固有ベクトルは独立である</summary>
+<p>2個の場合を示す。\(c_1\boldsymbol v_1+c_2\boldsymbol v_2=0\) とする。\(A\) をかけると \(c_1\lambda_1\boldsymbol v_1+c_2\lambda_2\boldsymbol v_2=0\)。もとの式の \(\lambda_2\) 倍を引くと、\(c_1(\lambda_1-\lambda_2)\boldsymbol v_1=0\) となり、\(c_1=0\)。すると \(c_2=0\) でもある。つまり、一方が他方の定数倍になることはない。個数が増えても、同じ操作で一つずつ減らしていける。（証明終）</p></details>
+
+
+<h2 id="s5" data-s="5 対称行列なら、必ずうまくいく"><span class="n">5</span>対称行列なら、必ずうまくいく</h2>
+<p>\(A_{ij}=A_{ji}\) となる行列を<strong>対称行列</strong>という。物理に出てくる行列の多くは、対称である。おもり1がおもり2から受ける力と、おもり2がおもり1から受ける力は、同じばねによるからである。このときは、足りない心配がない。</p>
+
+<div class="thm"><b>定理1（対称行列の対角化）</b>
+<p>実数の対称行列では、</p>
+<ul>
+  <li>固有値は、すべて実数である。</li>
+  <li>異なる固有値に属する固有ベクトルは、互いに垂直である。</li>
+  <li>互いに垂直な固有ベクトルが、次元の数だけそろう。</li>
+</ul>
+</div>
+
+<details class="proof"><summary>垂直になることの証明</summary>
+<p>対称行列では、\(\boldsymbol u\cdot A\boldsymbol v=\sum_{ij}u_iA_{ij}v_j=\sum_{ij}(A_{ji}u_i)v_j=A\boldsymbol u\cdot\boldsymbol v\) と、\(A\) を相手に移せる。</p>
+<p>\(A\boldsymbol u=\lambda\boldsymbol u\)、\(A\boldsymbol v=\mu\boldsymbol v\) とすると、左辺は \(\mu\,\boldsymbol u\cdot\boldsymbol v\)、右辺は \(\lambda\,\boldsymbol u\cdot\boldsymbol v\)。よって \((\lambda-\mu)\,\boldsymbol u\cdot\boldsymbol v=0\) で、\(\lambda\ne\mu\) なら \(\boldsymbol u\cdot\boldsymbol v=0\) となる。（証明終）</p>
+<p>2行2列なら、残りも直接わかる。特性方程式の判別式は \((a-d)^2+4b^2\ge0\) なので、固有値は実数である。判別式が0になるのは \(a=d,\ b=0\) のとき、つまり単位行列の定数倍のときで、どの向きも固有ベクトルなので、垂直な二つを選べばよい。</p>
+<p>一般の次元での証明は、<a data-ch="la-05#s5">次の章</a>で、複素数の行列まで広げて行う。</p></details>
+
+<p>長さを1にそろえて並べた \(P\) は、軸の回転（または裏返し）を表す。つまり、対称行列は、<strong>軸を回すだけで</strong>対角形になる。どんな形の剛体にも、互いに垂直な三つの<a data-w="principalaxis">慣性主軸</a>があるのは、<a data-w="inertiatensor">慣性テンソル</a>が対称行列だからである。</p>
+
+
+<h2 id="s6" data-s="6 2次式の形を見分ける"><span class="n">6</span>2次式の形を見分ける</h2>
+<p>\(2x^2+2xy+2y^2=3\) は、どんな図形だろうか。\(xy\) の項があると、すぐにはわからない。行列を使うと、左辺は \(\boldsymbol x\cdot A\boldsymbol x\)、\(A=\begin{pmatrix}2&1\\1&2\end{pmatrix}\) と書ける。このような、2次の項だけの式を<strong>二次形式</strong>という。\(xy\) の係数は、二つに分けて \(A_{12}\) と \(A_{21}\) に入れる。</p>
+
+<p>固有ベクトルの向きに軸を回すと、\(xy\) の項は消える。</p>
+
+\[\boldsymbol x\cdot A\boldsymbol x=\lambda_1y_1^2+\lambda_2y_2^2\]
+
+<p>この例では \(3y_1^2+y_2^2=3\) となり、45°傾いた楕円だとわかる。半径は、短いほうが1、長いほうが \(\sqrt3\) である。</p>
+
+<p>固有値がすべて正なら、\(\boldsymbol x\ne0\) でつねに正になる。位置エネルギーを、つり合いの点のまわりで2次まで展開した式なら、すべて正のときが谷、正と負が混ざれば<a data-w="saddle">峠</a>、すべて負なら山である。<a data-ch="ca-05#s6">多変数の微分</a>で見た \(AC-B^2\) の判定は、二つの固有値の積の符号を見ていたのだった。どの向きを調べれば十分か、という問いの答えは、「固有ベクトルの向き」である。</p>
+
+
+<h2 id="s7" data-s="7 行列を、指数に乗せる"><span class="n">7</span>行列を、指数に乗せる</h2>
+<p>\(\dot x=ax\) の解は \(x=\ee^{at}x(0)\) である。では、連立した \(\dot{\boldsymbol x}=A\boldsymbol x\) の解も、\(\ee^{At}\boldsymbol x(0)\) と書けないだろうか。「\(\ee\) を行列回かける」では意味をなさないが、テイラー展開なら、足し算とかけ算しか使わない。</p>
+
+<div class="key"><b>行列の指数関数</b>
+\[\ee^{At}=I+At+\frac{(At)^2}2+\frac{(At)^3}{3!}+\cdots,\qquad\dv{}{t}\ee^{At}=A\,\ee^{At}\]
+<p>\(\dot{\boldsymbol x}=A\boldsymbol x\) の解は、\(\boldsymbol x(t)=\ee^{At}\boldsymbol x(0)\)。</p></div>
+
+<p>項ごとに微分すると、次数が一つずつずれて、\(A\) が前に出る。分母の階乗が速く大きくなるので、どんな行列でも、この和は必ず落ち着く。対角化できるときは、\(\ee^{At}=P\ee^{\Lambda t}P^{-1}\) で、\(\ee^{\Lambda t}\) は対角線に \(\ee^{\lambda_it}\) を並べたものになる。固有値の符号だけで、動きが育つか消えるかがわかる。</p>
+
+<p>回転も、この形で書ける。\(J=\begin{pmatrix}0&-1\\1&0\end{pmatrix}\) とすると、\(J^2=-I\) である。展開した式を、偶数次と奇数次に分けると、</p>
+
+<div class="deriv" data-title="回転を、指数で書く">
+  <ol>
+    <li>\[\ee^{J\theta}&=\left(1-\frac{\theta^2}2+\cdots\right)I+\left(\theta-\frac{\theta^3}{3!}+\cdots\right)J\]<p>\(J^2=-I\)、\(J^3=-J\) を使う</p></li>
+    <li>\[&=\cos\theta\,I+\sin\theta\,J\]<p>cos と sin の展開が現れる</p></li>
+    <li>\[&=\begin{pmatrix}\cos\theta&-\sin\theta\\\sin\theta&\cos\theta\end{pmatrix}\]</li>
+  </ol>
+</div>
+
+<p>となる。小さな回転 \(J\) を積み重ねると、大きな回転になる。この見方は、<a data-ch="gp-03"></a>で、対称性と保存量を結ぶ鍵になる。</p>
+
+<div class="box warn"><span class="kind">つまずきやすい点</span>
+<h4>指数の足し算は、いつもはできない</h4>
+<p>数なら \(\ee^a\ee^b=\ee^{a+b}\) だが、行列では、\(AB=BA\) のときにしか、\(\ee^A\ee^B=\ee^{A+B}\) とは言えない。左辺を2次まで展開すると \(AB\) が、右辺を展開すると \(\frac12(AB+BA)\) が現れるからである。</p></div>
+
+<fieldset class="quiz"><legend>確認　\(\dot{\boldsymbol x}=A\boldsymbol x\) で、\(A\) の固有値が \(-1\) と \(2\) だった。長い時間がたつと、どうなるか。</legend>
+  <div class="opts">
+    <button>必ず原点に近づく<span class="fb">固有値2の向きの成分は \(\ee^{2t}\) で育つ。少しでも含まれていれば、やがて目立ってくる。</span></button>
+    <button data-ok>ほとんどの場合、固有値2の固有ベクトルに沿って、遠ざかっていく<span class="fb">\(\ee^{-t}\) の成分は消え、\(\ee^{2t}\) の成分が残る。はじめに、ちょうど \(-1\) の向きにあるときだけ、原点に近づく。</span></button>
+    <button>一定の大きさで揺れる<span class="fb">揺れるのは、固有値に虚数の部分があるときである。</span></button>
+  </div>
+</fieldset>
+
+<h2 id="s8" data-s="8 この数学が使われる場所"><span class="n">8</span>この数学が使われる場所</h2>
+
+<p>剛体の回転軸、連なったおもりの揺れ、量子力学のエネルギー。物理が「うまい軸」を探すとき、していることは、いつも固有値の計算である。</p>
+<p>この章を参照する物理編の章は、次のとおりである。</p>
+<ul class="uses" id="uses"></ul>
+
+<nav class="next" aria-label="次に進む">
+  <a href="../physics/am-05.html"><b>物理へ戻る</b>解析力学 第5章「微小振動と基準振動」</a>
+  <a href="la-05.html"><b>次の章</b>直交・ユニタリ・エルミート行列</a>
+</nav>
+</main>
+</div>
+<script src="../assets/vendor/katex/katex.min.js"></script>
+<script src="../assets/js/tb.js"></script>
+<script src="../data/catalog.js"></script>
+<script src="../data/math-cards.js"></script>
+<script src="../data/terms.js"></script>
+<script src="../assets/js/sims.js"></script>
+<script>
+TB.page = () => {
+  const ul = document.getElementById('uses');
+  for (const p of TB.parts) for (const c of p.ch) if (c.m?.includes(document.body.dataset.ch)) {
+    const li = TB.el('<li><a></a><br><span></span></li>'); li.firstChild.dataset.ch = c.id;
+    li.lastChild.textContent = c.q; ul.append(li);
+  }
+};
+</script>
+</body>
+</html>
