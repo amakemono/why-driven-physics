@@ -42,4 +42,7 @@ for t,x,v in run(dp,[1e-3,2e-3],4.):
     p=x[0]
 chk('問6 周期',z[1]-z[0],1.7,.03); chk('問6 等しいとき',2*pi/sqrt((2-sqrt(2))*19.6),1.85)
 chk('問3',.5/.1,5.0); chk('問4',sqrt(3),1.7); chk('問7',sqrt((70/37)/(35/36)),1.4); chk('問7 測定',2886/2091,1.38); chk('問9',sin(.45*pi)/sin(.05*pi),6.3); chk('問10',3e5*(.4*pi)**2,4.7e5)
+# 対称なだけでは、固有値は実数にならない（M が正定値でない例）
+import numpy as _np
+assert abs(_np.linalg.eigvals(_np.linalg.solve(_np.array([[1,0],[0,-1.]]),_np.array([[0,1],[1,0.]]))).imag).max()>.9
 print('OK',ok,'組')

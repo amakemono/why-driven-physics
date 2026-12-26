@@ -64,7 +64,7 @@
   </ol>
 </figure>
 
-<p><strong>低いときほど、1回転で上がる高さが大きく、その分、要る力も大きい</strong>。そして、どの高さでも、「ねじの力×ねじが縮んだ長さ」と「重さ×上がった高さ」が等しくなっている。</p>
+<p><strong>低いときほど、1回転で上がる高さが大きく、その分、要る力も大きい</strong>。高さ6 cmまでつぶすと、1回転で約9 mm上がる。28 cmまでのばすと、1 mm足らずしか上がらない。そして、記録した値で計算してみると、どの高さでも、「ねじの力×ねじが縮んだ長さ」と「重さ×上がった高さ」が等しくなっている。</p>
 
 <p>ねじが縮む長さはいつも2 mmなので、ねじの力は、上がる高さに比例する。</p>
 
@@ -90,7 +90,7 @@
 
 <div class="key" data-eq="degrees-freedom"><b>自由度</b>
 \[(\text{自由度})=(\text{座標の数})-(\text{独立な条件の数})\]
-座標の数は、質点が \(N\) 個なら、空間では \(3N\)、平面では \(2N\)。条件は、座標の間の等式で書けるものとする。</div>
+座標の数は、質点が \(N\) 個なら、空間では \(3N\)、平面では \(2N\)。条件は、座標の間の等式（時刻が入ってもよい）で書けるものとする。</div>
 
 <p>自由に選べる数の個数を<a data-w="dof">自由度</a>という。振り子なら \(2-1=1\) である。\(\X{x}\) と \(\X{y}\) の二つを使い、条件の式をいつも気にするより、真下から測った角度 \(\X{\theta}\) を一つだけ使うほうがよい。\(\X{x}=l\sin\X{\theta}\)、\(\X{y}=-l\cos\X{\theta}\) とすれば、<strong>条件は、何もしなくても守られている</strong>。</p>
 
@@ -154,11 +154,11 @@
   </ol>
 </div>
 
-<p>逆も言える。止まっていたものが動き出すとき、質点は、受けた力の合計の向きに動く。だから、動き出す向きでは、力の仕事の合計が正になる。束縛力の分は0なので、それは \(\A{\boldsymbol F}_i\) の仕事である。どの向きに動かすと考えても0なら、動き出せる向きはない。</p>
+<p>逆も言える。止まっていたものが動き出すとき、質点は、受けた力の合計の向きに動く。だから、動き出す向きでは、力の仕事の合計が正になる。束縛力の分は0なので、それは \(\A{\boldsymbol F}_i\) の仕事である。どの向きに動かすと考えても0なら、動き出せる向きはない。（束縛そのものが動かないときの話である。上へ加速するエレベーターの床に置いた箱では、床に沿うどんな仮想変位でも仕事は0だが、箱は床と一緒に動き出す。）</p>
 
 <div class="key" data-eq="virtual-work"><b>仮想仕事の原理</b>
 \[\sum_i\A{\boldsymbol F}_i\cdot\delta\X{\boldsymbol r}_i=0\]
-条件を破らない、どんな仮想変位についても成り立つなら、つり合っている。\(\A{\boldsymbol F}_i\) に、束縛力は含めない。束縛力の仮想仕事の合計が0であること（滑る面に摩擦がないことなど）が条件。</div>
+条件を破らない、どんな仮想変位についても成り立つなら、つり合っている（止まっているものは、止まり続ける）。束縛は、時間とともに動かないとする。\(\A{\boldsymbol F}_i\) に、束縛力は含めない。束縛力の仮想仕事の合計が0であること（滑る面に摩擦がないことなど）が条件。</div>
 
 <aside class="mnote"><b>片側だけの条件</b><p>机の上の本は、持ち上げる向きには動ける。その向きでは、重力の仕事は負になるが、本はつり合っている。床のように、離れることのできる束縛では、「どの向きでも、仕事が0以下」がつり合いの条件になる。この章では、条件が等式で書ける束縛だけを考える。</p></aside>
 
@@ -182,14 +182,14 @@
     <li>\[\delta\X{y}&=2a\cos\X{\theta}\,\delta\X{\theta}\]<p><a data-m="derivative">微分</a>と同じ計算をする</p></li>
     <li>\[\delta\X{x}&=-2a\sin\X{\theta}\,\delta\X{\theta}\]<p>負なので、縮む</p></li>
   </ol>
-  <p> 重力は \(-W\delta\X{y}\)、ねじの力は、縮む向きに引くので \(-\A{F}\delta\X{x}\) の仕事をする。</p>
+  <p> 重力は \(-W\delta\X{y}\)、ねじの力は、左右の角を、それぞれ \(\A{F}\) で内側へ引く。角は \(\delta\X{x}/2\) ずつ外側へ動くので、仕事は、合わせて \(-\A{F}\delta\X{x}\) になる。</p>
   <ol>
     <li>\[-W\cdot2a\cos\X{\theta}\,\delta\X{\theta}+\A{F}\cdot2a\sin\X{\theta}\,\delta\X{\theta}&=0\]<p>仮想仕事の合計が0</p></li>
     <li>\[\A{F}&=\frac{W}{\tan\X{\theta}}\]<p>\(\delta\X{\theta}\) は0でないので、割ってよい</p></li>
   </ol>
 </div>
 
-<p>低いとき（\(\X{\theta}\) が小さいとき）ほど、力は大きい。\(45^\circ\) なら \(\A{F}=W\) で、約3900 Nになる。それでも片手で回せるのは、ねじのおかげである。長さ20 cmのハンドルを1回まわすと、手は \(2\pi\times20\simeq126\) cm動き、ねじは2 mmだけ縮む。仕事が等しいので、手の力は \(3900\times2/1260\simeq6.2\) Nである。摩擦がなければ、水を640 g持つほどの力で足りる。</p>
+<p>低いとき（\(\X{\theta}\) が小さいとき）ほど、力は大きい。\(45^\circ\) なら \(\A{F}=W\) で、約3900 Nになる。それでも片手で回せるのは、ねじのおかげである。長さ20 cmのハンドルを1回まわすと、手は \(2\pi\times20\simeq126\) cm動き、ねじは2 mmだけ縮む。仕事が等しいので、手の力は \(3900\times2/1260\simeq6.2\) Nである。摩擦がなければ、約0.6 kgの物を持つほどの力で足りる。</p>
 
 <div class="box"><span class="kind">よくある疑問</span>
 <h3>動いていないものを、動かして考えてよいのか</h3>
@@ -202,14 +202,14 @@
 <div class="deriv" data-title="運動方程式を、つり合いの形に書く">
   <ol>
     <li>\[\A{\boldsymbol F}_i+\A{\boldsymbol R}_i&=m_i\A{\boldsymbol a}_i\]</li>
-    <li>\[\A{\boldsymbol F}_i+\A{\boldsymbol R}_i-m_i\A{\boldsymbol a}_i&=\boldsymbol0\]<p>\(-m_i\boldsymbol a_i\) を、力の一つのように扱う</p></li>
+    <li>\[\A{\boldsymbol F}_i+\A{\boldsymbol R}_i-m_i\A{\boldsymbol a}_i&=\boldsymbol0\]<p>\(-m_i\A{\boldsymbol a_i}\) を、力の一つのように扱う</p></li>
     <li>\[\sum_i(\A{\boldsymbol F}_i-m_i\A{\boldsymbol a}_i)\cdot\delta\X{\boldsymbol r}_i&=0\]<p>内積をとって足すと、束縛力は前と同じ理由で消える</p></li>
   </ol>
 </div>
 
 <div class="key" data-eq="dalembert-principle"><b>ダランベールの原理</b>
 \[\sum_i(\A{\boldsymbol F}_i-m_i\A{\boldsymbol a}_i)\cdot\delta\X{\boldsymbol r}_i=0\]
-\(\A{\boldsymbol F}_i\) に、束縛力は含めない。加速度は、慣性系で測る。</div>
+束縛力の仮想仕事の合計が0であるとき。\(\A{\boldsymbol F}_i\) に、束縛力は含めない。加速度は、慣性系で測る。</div>
 
 <p><a data-w="dalembert">ダランベールの原理</a>は、運動方程式を移項しただけに見える。しかし、束縛力が消えているところが違う。\(-m\A{\boldsymbol a}\) は、物と一緒に動く人が感じる<a data-w="inertialforce">慣性力</a>にあたる。</p>
 
@@ -310,7 +310,7 @@
   </ul>
 </div>
 
-<p>\(L\) を<a data-w="lagrangian">ラグランジアン</a>、この式を<a data-w="lagrangeeq">ラグランジュ方程式</a>という。使える条件は、束縛力の仮想仕事が0であること、残りの力が \(U\) から決まること、座標を互いに独立に動かせることの三つである。</p>
+<p>\(L\) を<a data-w="lagrangian">ラグランジアン</a>、この式を<a data-w="lagrangeeq">ラグランジュ方程式</a>という。使える条件は、束縛力の仮想仕事が0であること、残りの力が、速度によらない \(U\) から決まること、座標を互いに独立に動かせることの三つである。</p>
 
 <h3>使ってみる</h3>
 
@@ -361,7 +361,7 @@
 
 <div class="key" data-eq="generalized-force"><b>ポテンシャルで表せない力があるとき</b>
 \[\dv{}{t}\frac{\partial L}{\partial\V{\dot q_j}}-\frac{\partial L}{\partial\X{q_j}}=\A{Q_j},\qquad\A{Q_j}=\sum_i\A{\boldsymbol F}_i\cdot\frac{\partial\X{\boldsymbol r}_i}{\partial\X{q_j}}\]
-\(\A{Q_j}\) には、\(U\) に含めなかった力だけを入れる。</div>
+\(\A{Q_j}\) には、束縛力以外の力のうち、\(U\) に含めなかった力だけを入れる。束縛力の仮想仕事の合計が0で、座標を互いに独立に動かせるとき。</div>
 
 <p>たとえば、振り子のおもりに、速度に比例する抵抗 \(-cl\V{\dot \theta}\) がはたらくなら、\(\A{Q}=-cl\V{\dot \theta}\times l=-cl^2\V{\dot \theta}\) で、</p>
 
@@ -423,9 +423,11 @@
     <tr><td>\(\X{q_j}\)、\(\V{\dot q_j}\)</td><td>一般化座標と、その時間微分</td><td>\(\partial L/\partial\V{\dot q}\) では、\(\V{\dot q}\) を \(\X{q}\) と独立な変数として扱う</td></tr>
     <tr><td>\(\delta\X{\boldsymbol r}\)</td><td>時刻を止めて考える仮想変位</td><td>実際の変位 \(\dd\X{\boldsymbol r}\) と区別しない本もある</td></tr>
     <tr><td>\(\A{Q_j}\)</td><td>一般化力。単位は、座標によって変わる</td><td>熱量の \(Q\)、振動のQ値とは別</td></tr>
-    <tr><td>\(\A{\boldsymbol R}_i\)、\(\A{\boldsymbol N}\)</td><td>束縛力（\(\boldsymbol N\) は、面や針金が押す力）</td><td>力学の部では、\(\boldsymbol R\) は重心の位置、\(\boldsymbol N\) はトルクも表した。質点の数 \(N\) とも別</td></tr>
-    <tr><td>\(\A{\boldsymbol F}_i\)、\(\A{F}\)</td><td>太字は、束縛力以外の力。細字は、ジャッキのねじの力</td><td></td></tr>
+    <tr><td>\(\A{\boldsymbol R}_i\)、\(\A{\boldsymbol N}\)</td><td>束縛力（\(\A{\boldsymbol N}\) は、面や針金が押す力）</td><td>力学の部では、\(\boldsymbol R\) は重心の位置、\(\boldsymbol N\) はトルクも表した。質点の数 \(N\) とも別</td></tr>
+    <tr><td>\(\A{\boldsymbol F}_i\)、\(\A{F}\)</td><td>太字は、束縛力以外の力（第6節では、そのうち \(U\) に含めなかった力）。細字は、ジャッキのねじの力</td><td></td></tr>
     <tr><td>\(\A{\boldsymbol a}\)、\(a\)</td><td>太字は加速度、細字はジャッキの腕の長さ</td><td></td></tr>
+    <tr><td>\(W\)</td><td>ジャッキに載せた荷物の重さ（力）</td><td>力学の部では、仕事を表した</td></tr>
+    <tr><td>\(c\)</td><td>抵抗の強さ。抵抗力は、速さの \(c\) 倍</td><td>光の速さとは別</td></tr>
     <tr><td>\(\X{x}\)</td><td>横の座標、ジャッキの左右の間隔、おもり \(m\) が下がった長さ（図と本文で、そのつど決める）</td><td></td></tr>
     <tr><td>\(\X{\theta}\)</td><td>ジャッキでは水平から、振り子では真下から測った角度</td><td></td></tr>
   </tbody></table></div>

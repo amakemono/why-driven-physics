@@ -43,4 +43,9 @@ chk('問6',degrees(asin(.25)),14.478,1e-4);chk('問6確かめ',degrees(atan(sqrt
 HJ=lambda S:(D(lambda x:S(x,2.),3.)**2/2/m+D(lambda t:S(3.,t),2.));a=.9
 chk('問7',HJ(lambda x,t:m*(x-a)**2/2/t),0);assert all(abs(HJ(f))>.1 for f in(lambda x,t:a*x-a*a*t/m,lambda x,t:a*x+a*a*t/2/m,lambda x,t:m*x*x/t))
 chk('問10',hb/sqrt(2*me*eV)*1e9,.1945,1e-3);chk('問12',hb**2/me/2.31e-28*1e9,.0524,1e-3);chk('加速 1万V の波長(nm)',h/sqrt(2*me*1e4*eV)*1e9,.0123,.01)
+# 逆2乗の引力の作用変数（θで置きかえて、端の平方根をなめらかにする）
+kp,mu,E0,l0=1.3,.7,-.4,.5;a,b=2*mu*E0,2*mu*kp;d=sqrt(b*b+4*a*l0*l0);r1,r2=(-b+d)/2/a,(-b-d)/2/a;N=4000;Ir=0
+for i in range(N):
+    t=pi*(i+.5)/N;r=(r1+r2)/2-(r2-r1)/2*cos(t);Ir+=sqrt(max(0,a+b/r-l0*l0/r/r))*(r2-r1)/2*sin(t)/N
+chk('I_r',Ir,kp*sqrt(mu/(-2*E0))-l0);chk('E(I)',-mu*kp**2/2/(Ir+l0)**2,E0)
 print('OK',n,'組')

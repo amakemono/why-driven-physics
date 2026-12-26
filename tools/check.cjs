@@ -46,6 +46,7 @@ const oldNames = ['hooke', 'linearity'];   // 「もの-何」の決まりより
 const usedTerms = new Set();
 function scan(name, s, dir) {
   if (/\[object |="(undefined|NaN)|[" ,L]NaN/.test(s)) err(name, '図の部品に、文字にならない値が入っている');
+  for (const m of s.matchAll(/\\\[\s*\[\].{0,30}/g)) err(name, '式の頭に、空のかっこ [] が見えている', m[0]);
   for (const t of s.matchAll(/<table[\s\S]*?<\/table>/g)) { if (/colspan|rowspan/.test(t[0])) continue; const n = [...t[0].matchAll(/<tr[\s\S]*?<\/tr>/g)].map((r) => (r[0].match(/<t[dh][\s>]/g) || []).length); if (new Set(n).size > 1) err(name, '表の列の数が、行によって違う', n.join(',')); }
   for (const m of s.replace(/\\\([\s\S]*?\\\)|\\\[[\s\S]*?\\\]/g, '').matchAll(/\[[wm]:\w+|\{\{[\w-]+|\[\[|\*\*|\$/g)) err(name, '下書きの略記が残っている', m[0]);   // 章を組み立てる途中の印
   for (const m of s.matchAll(/data-m="([^"]+)"/g)) if (!TB.cards[m[1]]) err(name, '数学カードがない', m[1]);

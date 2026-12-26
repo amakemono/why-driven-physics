@@ -96,7 +96,7 @@
   <ol>
     <li>\[\delta S&=\left[\frac{\partial L}{\partial\V{\dot q}}\delta\X{q}\right]_{\text{出発}}^{\text{到着}}+\int\left(\frac{\partial L}{\partial\X{q}}-\dv{}t\frac{\partial L}{\partial\V{\dot q}}\right)\delta\X{q}\,\dd t\]<p>第3章と同じ部分積分</p></li>
     <li>\[&=\V{p}\,\delta\X{q}\]<p>本当の道なので、積分は0。出発点は動かさない</p></li>
-    <li>\[[] \frac{\partial S}{\partial\X{q}}&=\V{p}\]<p>到着したときの運動量</p></li>
+    <li>\[\frac{\partial S}{\partial\X{q}}&=\V{p}\]<p>到着したときの運動量</p></li>
   </ol>
 </div>
 
@@ -140,7 +140,7 @@
 
 <p>\(S\) がわかったとして、そこから軌道を求められるだろうか。</p>
 
-<p>エネルギーが保存するときは、\(S\) を、場所の部分と時刻の部分に分けて探せる。</p>
+<p>\(H\) に時刻がじかに現れなければ、エネルギーにあたる \(H\) の値 \(E\) は一定である。このときは、\(S\) を、場所の部分と時刻の部分に分けて探せる。</p>
 
 \[S(\X{q},t)=W(\X{q})-Et\]
 
@@ -150,7 +150,7 @@
 
 <p>これを方程式に入れると、\(\partial S/\partial t=-E\) なので、時刻が消える。</p>
 
-\[H\left(\X{q},\frac{\dd W}{\dd\X{q}}\right)=E\]
+\[H\left(\X{q},\frac{\partial W}{\partial\X{q}}\right)=E\]
 
 <p>自由度が1なら、これは \(W\) の傾きを決める式で、積分すれば \(W\) が求まる。真上に投げたボールなら、</p>
 
@@ -160,7 +160,7 @@
 
 <div class="key" data-eq="jacobi-theorem"><b>ヤコビの定理</b>
 \[\frac{\partial S(\X{q},\alpha,t)}{\partial\alpha}=\beta\quad\text{（一定）}\]
-\(S\) が、定数 \(\alpha\) を含む、ハミルトン–ヤコビ方程式の解で、\(\dfrac{\partial^2S}{\partial\alpha\,\partial\X{q}}\ne0\) のとき（足しただけの定数は、数えない）。逆に、この式を満たす \(\X{q}(t)\) と \(\V{p}=\dfrac{\partial S}{\partial\X{q}}\) が、運動を与える。自由度が \(n\) なら、独立な \(n\) 個の定数のそれぞれについて成り立つ。</div>
+\(S\) が、定数 \(\alpha\) を含む、ハミルトン–ヤコビ方程式の解で、\(\dfrac{\partial^2S}{\partial\alpha\,\partial\X{q}}\ne0\) のとき（足しただけの定数は、数えない）。逆に、この式を満たす \(\X{q}(t)\) と \(\V{p}=\dfrac{\partial S}{\partial\X{q}}\) が、運動を与える。自由度が2以上なら、自由度と同じ数の、独立な定数のそれぞれについて成り立つ。</div>
 
 <p>理由を確かめよう。\(\partial S/\partial\alpha=\beta\) で決まる \(\X{q}(t)\) が、本当に正準方程式を満たすことを示せばよい。ハミルトン–ヤコビ方程式は、\(\alpha\) がどんな値でも成り立つ。だから、両辺を \(\alpha\) で微分しても成り立つ。</p>
 
@@ -168,7 +168,7 @@
   <ol>
     <li>\[\frac{\partial H}{\partial\V{p}}\frac{\partial^2S}{\partial\alpha\,\partial\X{q}}+\frac{\partial^2S}{\partial\alpha\,\partial t}&=0\]<p>方程式を \(\alpha\) で微分。\(\V{p}=\partial S/\partial\X{q}\) を通して変わる</p></li>
     <li>\[\V{\dot q}\frac{\partial^2S}{\partial\X{q}\,\partial\alpha}+\frac{\partial^2S}{\partial t\,\partial\alpha}&=0\]<p>\(\partial S/\partial\alpha=\beta\) を、動きに沿って時刻で微分</p></li>
-    <li>\[[] \V{\dot q}&=\frac{\partial H}{\partial\V{p}}\]<p>二つを比べる。\(\partial^2S/\partial\alpha\,\partial\X{q}\) は0でない</p></li>
+    <li>\[\V{\dot q}&=\frac{\partial H}{\partial\V{p}}\]<p>二つを比べる。\(\partial^2S/\partial\alpha\,\partial\X{q}\) は0でない</p></li>
   </ol>
 </div>
 
@@ -181,7 +181,7 @@
     <li>\[\frac{\partial S}{\partial E}&=\int\frac{m\,\dd\X{z}}{\sqrt{2m(E-mg\X{z})}}-t=\beta\]</li>
     <li>\[-\frac1g\sqrt{\frac{2(E-mg\X{z})}m}-t&=\beta\]<p>積分する</p></li>
     <li>\[E-mg\X{z}&=\frac{mg^2}2(t+\beta)^2\]<p>移項して、2乗する</p></li>
-    <li>\[[] \X{z}&=\frac E{mg}-\frac g2(t+\beta)^2\]<p>最高点は \(\dfrac E{mg}\)、そこに着く時刻は \(-\beta\)</p></li>
+    <li>\[\X{z}&=\frac E{mg}-\frac g2(t+\beta)^2\]<p>最高点は \(\dfrac E{mg}\)、そこに着く時刻は \(-\beta\)</p></li>
   </ol>
 </div>
 
@@ -189,7 +189,7 @@
 
 <h3>運動を、止めてしまう変換</h3>
 
-<p>これは、<a data-ch="am-08#s3">前の前の章</a>で探していた「都合のよい母関数」の、最終的な答えでもある。\(S(\X{q},\alpha,t)\) を、<a data-ch="am-08#s5">第8章の問題8</a>で見た、\(\X{q}\) と新しい運動量で書く形の母関数とみて、\(\alpha\) を新しい運動量、\(\beta=\partial S/\partial\alpha\) を新しい位置とする。母関数が時刻によるときは、新しいハミルトニアンに \(\partial S/\partial t\) が加わり、\(H+\partial S/\partial t=0\) になる。ハミルトニアンが0なら、新しい変数は、どちらも変わらない。<strong>動きそのものが消えてしまう</strong>座標である。</p>
+<p>これは、<a data-ch="am-08#s3">前の前の章</a>で探していた「都合のよい母関数」の、最終的な答えでもある。\(S(\X{q},\alpha,t)\) を、第8章で見た、<a data-ch="am-08#s3">新しい運動量で書く母関数</a>とみて、\(\alpha\) を新しい運動量、\(\beta=\partial S/\partial\alpha\) を新しい位置とする。母関数が時刻によるときは、新しいハミルトニアンに \(\partial S/\partial t\) が加わり、\(H+\partial S/\partial t=0\) になる。ハミルトニアンが0なら、新しい変数は、どちらも変わらない。<strong>動きそのものが消えてしまう</strong>座標である。</p>
 
 <p>運動とは、動かない \((\alpha,\beta)\) を、ふだんの座標 \((\X{q},\V{p})\) で見た姿だ、ともいえる。</p>
 
@@ -215,7 +215,7 @@
   <ol>
     <li>\[\left(\frac{\dd W_\phi}{\dd\X{\phi}}\right)^2&=\X{r^2}\left\{2m(E-U(\X{r}))-\left(\frac{\dd W_r}{\dd\X{r}}\right)^2\right\}\]<p>\(\X{\phi}\) だけの式と、\(\X{r}\) だけの式に分ける</p></li>
     <li>\[\frac{\dd W_\phi}{\dd\X{\phi}}&=\ell\]<p>左辺は \(\X{r}\) によらず、右辺は \(\X{\phi}\) によらない。だから、どちらも一定</p></li>
-    <li>\[[] W&=\ell\X{\phi}+\int\sqrt{2m(E-U(\X{r}))-\frac{\ell^2}{\X{r^2}}}\,\dd\X{r}\]</li>
+    <li>\[W&=\ell\X{\phi}+\int\sqrt{2m(E-U(\X{r}))-\frac{\ell^2}{\X{r^2}}}\,\dd\X{r}\]</li>
   </ol>
 </div>
 
@@ -227,7 +227,13 @@
 
 <p>\(U=-GMm/\X{r}\) を入れて積分すると、<a data-ch="cm-07"></a>の章で見た楕円が出てくる。</p>
 
-<p><a data-ch="am-09#s6">前の章</a>の作用変数も、\(W\) から読みとれる。それぞれの座標が一周する間の、\(W\) の増え方を \(2\pi\) で割ったものが、\(I_r\) と \(I_\phi\) である。変数を分けられる問題で、運動がある範囲から出ないなら、状態はトーラスの上を動く。</p>
+<p><a data-ch="am-09#s6">前の章</a>の作用変数も、\(W\) から読みとれる。それぞれの座標が一周する間の、\(W\) の増え方を \(2\pi\) で割ったものが、\(I_r\) と \(I_\phi\) である。角度の一周なら \(W_\phi=\ell\X{\phi}\) が \(2\pi\ell\) 増えるので、\(I_\phi=\ell\)。距離の一周は、近い所から遠い所へ行って、戻るまでである。戻る間は、\(\dd\X{r}\) も平方根の符号も負なので、行きと同じだけ増える。逆2乗の引力で積分を計算すると、</p>
+
+\[I_r=\frac1\pi\int_{r_1}^{r_2}\sqrt{2m\left(E+\frac{GMm}{\X{r}}\right)-\frac{\ell^2}{\X{r^2}}}\,\dd\X{r}=GMm\sqrt{\frac m{-2E}}-\ell\]
+
+<p>となる（\(r_1\)、\(r_2\) は、いちばん近い距離と遠い距離）。\(\ell=I_\phi\) を左辺へ移して \(E\) について解くと、前の章で結果だけを書いた、\(I_r+I_\phi\) だけで決まるエネルギーの式になる。</p>
+
+<p>変数を分けられる問題で、運動がある範囲から出ないなら、状態はトーラスの上を動く。</p>
 
 <div class="box warn"><span class="kind">気をつけること</span>
 <h3>いつでも分けられるわけではない</h3>
@@ -291,7 +297,9 @@
 
 <p>光を粒子だと考えたニュートンは、屈折を、この式で説明した。すると、水に入った光が、境目に直角な線へ近づくのは、水の中のほうが<strong>速い</strong>からだということになる。波だと考えたホイヘンスは、逆に、水の中のほうが<strong>遅い</strong>とした。1850年、フーコーたちが測ると、光は水の中のほうが遅かった。</p>
 
-<p>図の波面を見ると、この食い違いのわけがわかる。\(S=W-Et\) の等しい線は、時間とともに進む。1秒で \(W\) の目盛り \(E\) つ分なので、その速さは \(E/|\nabla W|=E/p\) である。（\(E\) の値は、\(U\) の基準の選び方で変わる。図では、左の床で \(U=0\) とした。左右の速さの比は、基準によらない。）第1節の図の赤い線も、この速さで進めていた。粒が速くなる所で、波面は遅くなる。同じ曲がり方を、粒子で考えれば「速くなる」、波面で考えれば「遅くなる」と読んでいたのである。（光では、光の固まりそのものも、水の中で遅くなる。粒の速さと波面の速さが逆に動くのは、物質の粒子の話である。）</p>
+<p>図の波面を見ると、この食い違いのわけがわかる。\(S=W-Et\) の等しい線は、時間とともに進む。1秒で \(W\) の目盛り \(E\) つ分なので、その速さは \(E/|\nabla W|=E/p\) である。（\(E\) の値は、\(U\) の基準の選び方で変わる。図では、左の床で \(U=0\) とした。左右の速さの比は、基準によらない。）第1節の図の赤い線も、この速さで進めていた。</p>
+
+<p>力がなく、\(U=0\) とした所では、\(E=\V{p^2}/(2m)\) なので、波面の速さは \(\V{p}/(2m)\)、つまり粒の速さの半分しかない。第1節で、赤い波面が粒に追い越されたのは、このためである。この図の左側でも、粒のほうが2倍速い。右へ入ると、粒は速くなり、波面は遅くなる。同じ曲がり方を、粒子で考えれば「速くなる」、波面で考えれば「遅くなる」と読んでいたのである。（光では、光の固まりそのものも、水の中で遅くなる。粒の速さと波面の速さが逆に動くのは、物質の粒子の話である。）</p>
 
 <fieldset class="quiz"><legend>確認　粒子の速さが2倍になる所では、波面（\(S\) の等しい線）の進む速さは、何倍になるか。</legend>
   <div class="opts">
@@ -339,7 +347,7 @@
   </ol>
 </div>
 
-<p>右辺がなければ、エネルギーを \(E\) に決めたときの、ハミルトン–ヤコビ方程式そのものである。右辺には \(\hbar\) がかかっている。波長が短く、その変わり方がゆるやかなら、右辺は無視できる。<strong>古典力学は、波長の短い極限での、波の光線だった</strong>のである。</p>
+<p>右辺がなければ、エネルギーを \(E\) に決めたときの、ハミルトン–ヤコビ方程式そのものである。右辺には \(\hbar\) がかかっている。波長が短く、その変わり方がゆるやかなら、右辺は無視できる。（右辺を残すと、実数の \(W\) だけでは等式を満たせない。\(W\) に虚数の部分が加わり、それが、波の振幅が場所によって変わることを表す。）<strong>古典力学は、波長の短い極限での、波の光線だった</strong>のである。</p>
 
 <div class="box warn"><span class="kind">よくある誤解</span>
 <h3>古典力学から、量子力学が導けた</h3>
@@ -380,9 +388,12 @@
   <thead><tr><th>記号</th><th>この章での意味</th><th>ほかの本では</th></tr></thead>
   <tbody>
     <tr><td>\(S(\X{q},t)\)</td><td>到着点の関数とみた作用</td><td>第3章の \(S\) は、道ごとに決まる数だった</td></tr>
-    <tr><td>\(W\)</td><td>\(S=W-Et\) の、場所の部分。\(\int\V{p}\,\dd s\)</td><td>力学の章の \(W\)（仕事）とは別</td></tr>
+    <tr><td>\(W\)</td><td>\(S=W-Et\) の、場所の部分。磁場がなければ \(\int\V{p}\,\dd s\)</td><td>力学の章の \(W\)（仕事）とは別</td></tr>
     <tr><td>\(\alpha\)、\(\beta\)</td><td>運動の間、変わらない定数</td><td>\(\alpha\) は \(E\) や \(\ell\)、\(\beta\) は時刻や角度のずれ</td></tr>
-    <tr><td>\(\ell\)</td><td>角運動量の大きさ</td><td>\(L\) はラグランジアンに使う</td></tr>
+    <tr><td>\(\ell\)</td><td>角運動量。回る向きを正にとる</td><td>\(L\) はラグランジアンに使う</td></tr>
+    <tr><td>\(s\)</td><td>道に沿った長さ</td><td></td></tr>
+    <tr><td>\(n\)</td><td>屈折率</td><td></td></tr>
+    <tr><td>\(\psi\)</td><td>波を表す関数</td><td>第2章の、こまの角度 \(\X{\psi}\) とは別</td></tr>
     <tr><td>\(\nabla\)</td><td>勾配。各方向の偏微分を並べたベクトル</td><td></td></tr>
     <tr><td>\(\lambda\)</td><td>波長</td><td>第2章の未定乗数とは別</td></tr>
     <tr><td>\(\varPhi\)</td><td>光の波の位相</td><td>方位の角度 \(\X{\phi}\) とは別</td></tr>
@@ -406,7 +417,7 @@
 
 <nav class="next" aria-label="次に進む">
   <a href="../problems/am-10.html"><b>問題を解く</b>「ハミルトン–ヤコビ理論」12題。数学の準備運動つき</a>
-  <a href="../outline.html#pd-01"><b>数学を固める</b>1階の偏微分方程式（準備中）</a>
+  <a href="../outline.html#pd-01"><b>数学を固める</b>波動・拡散・ラプラス方程式（準備中）</a>
   <a href="am-11.html"><b>次の章</b>カオス</a>
 </nav>
 

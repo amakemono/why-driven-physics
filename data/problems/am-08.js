@@ -110,7 +110,7 @@ TB.sets['am-08'] = { ch: 'am-08', lead: R`数値は特に断らないかぎり�
     mean: R`<p>\(G\) が生み出す変化は \(\delta x=-\varepsilon t\)、\(\delta p=-m\varepsilon\) である。これは、速さ \(\varepsilon\) で動く人から見ることにあたる（ガリレイ変換）。動きながら見ても法則が変わらないことが、この保存則を生む（第4章）。</p>` } },
 
 { id: 8, lv: 2, t: 'わずかな変換の母関数', at: ['am-08', 's5', '物理編 第5節'],
-  q: R`<p>母関数には、\(q\) と \(P\) を使う形もある。\(W=F+QP\) とおくと、\(\dd W=p\,\dd q+Q\,\dd P\) となるので、\(p=\dfrac{\partial W}{\partial q}\)、\(Q=\dfrac{\partial W}{\partial P}\) となる。\(W=qP+\varepsilon G(q,P)\)（\(\varepsilon\) はごく小さい）は、どんな変換を表すか。\(\varepsilon\) の1次まで考えよ。</p>`,
+  q: R`<p>新しい運動量で書く母関数 \(W(q,P)\) では、\(p=\dfrac{\partial W}{\partial q}\)、\(Q=\dfrac{\partial W}{\partial P}\) となる（第3節）。\(W=qP+\varepsilon G(q,P)\)（\(\varepsilon\) はごく小さい）は、どんな変換を表すか。\(\varepsilon\) の1次まで考えよ。</p>`,
   hints: [R`\(p=P+\varepsilon\dfrac{\partial G}{\partial q}\)、\(Q=q+\varepsilon\dfrac{\partial G}{\partial P}\)`, R`\(\varepsilon\) の1次までなら、\(G\) の中の \(P\) は \(p\) としてよい。`],
   ans: { type: 'choice', opts: [
     [R`\(G\) が生み出す、わずかな変化`, 1, R`\(Q-q=\varepsilon\dfrac{\partial G}{\partial p}\)、\(P-p=-\varepsilon\dfrac{\partial G}{\partial q}\) となる。`],

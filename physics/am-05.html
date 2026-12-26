@@ -82,9 +82,9 @@
 
 <div class="deriv" data-title="二つの振り子の運動方程式">
   <ol>
-    <li>\[L&=\frac m2\left(\V{\dot x}_1^2+\V{\dot x}_2^2\right)-\frac{mg}{2l}\left(\X{x_1^2}+\X{x_2^2}\right)-\frac k2(\X{x_2}-\X{x_1})^2\]<p>小さな揺れとして、2乗の項まで書く</p></li>
-    <li>\[m\A{\ddot x}_1&=-\frac{mg}l\X{x_1}+k(\X{x_2}-\X{x_1})\]<p>\(\X{x_1}\) のラグランジュ方程式</p></li>
-    <li>\[m\A{\ddot x}_2&=-\frac{mg}l\X{x_2}-k(\X{x_2}-\X{x_1})\]<p>\(\X{x_2}\) のラグランジュ方程式</p></li>
+    <li>\[L&=\frac m2\left(\V{\dot x_1^2}+\V{\dot x_2^2}\right)-\frac{mg}{2l}\left(\X{x_1^2}+\X{x_2^2}\right)-\frac k2(\X{x_2}-\X{x_1})^2\]<p>小さな揺れとして、2乗の項まで書く</p></li>
+    <li>\[m\A{\ddot x_1}&=-\frac{mg}l\X{x_1}+k(\X{x_2}-\X{x_1})\]<p>\(\X{x_1}\) のラグランジュ方程式</p></li>
+    <li>\[m\A{\ddot x_2}&=-\frac{mg}l\X{x_2}-k(\X{x_2}-\X{x_1})\]<p>\(\X{x_2}\) のラグランジュ方程式</p></li>
   </ol>
 </div>
 
@@ -93,7 +93,7 @@
 <p>ここで、二つの式を足してみる。ばねの項が消える。次に引いてみる。今度は、ばねの項が2倍になる。</p>
 
 <div class="key" data-eq="sum-difference"><b>和と差の運動方程式</b>
-\[\begin{aligned}\A{\ddot x}_1+\A{\ddot x}_2&=-\frac gl\,(\X{x_1}+\X{x_2})\\\A{\ddot x}_1-\A{\ddot x}_2&=-\left(\frac gl+\frac{2k}m\right)(\X{x_1}-\X{x_2})\end{aligned}\]
+\[\begin{aligned}\A{\ddot x_1}+\A{\ddot x_2}&=-\frac gl\,(\X{x_1}+\X{x_2})\\\A{\ddot x_1}-\A{\ddot x_2}&=-\left(\frac gl+\frac{2k}m\right)(\X{x_1}-\X{x_2})\end{aligned}\]
 揺れが小さく、二つの振り子が同じ長さ・同じ質量のとき。</div>
 
 <p>和の式には和だけ、差の式には差だけが現れた。どちらも、一つの<a data-w="harmonic">調和振動子</a>の式である。角振動数は、</p>
@@ -140,9 +140,9 @@
 
 <p>二つの振り子では、和と差がうまくいった。形がそろっていたからである。では、おもりの重さが違ったり、つなぎ方が非対称だったりするときは、何を足し引きすればよいのだろうか。</p>
 
-<p>勘に頼らない方法を作ろう。まず、小さな揺れなら、どんなものでも同じ形になることを確かめる。つり合いの位置からのずれを \(\X{q_1},\X{q_2},\dots\) とする。つり合いでは力が0なので、\(U\) を<a data-m="taylor">展開</a>すると1次の項がなく、最初に現れるのは2次の項である。運動エネルギーも、束縛が時間とともに動かなければ、係数をつり合いの位置での値で止めて、速度の2次式になる。</p>
+<p>勘に頼らない方法を作ろう。まず、小さな揺れなら、どんなものでも同じ形になることを確かめる。つり合いの位置からのずれを \(\X{q_1},\X{q_2},\dots\) とする。つり合いでは力が0なので、\(U\) を<a data-m="taylor">展開</a>すると1次の項がなく、最初に現れるのは2次の項である（定数の \(U(0)\) は、動きを変えないので省く）。運動エネルギーも、束縛が時間とともに動かなければ、係数をつり合いの位置での値で止めて、速度の2次式になる。係数の変化が効くのは、3次の小さな項からだからである。</p>
 
-\[L\simeq\frac12\sum_{i,j}M_{ij}\V{\dot q}_i\V{\dot q}_j-\frac12\sum_{i,j}K_{ij}\X{q_i}\X{q_j},\qquad K_{ij}=\left.\frac{\partial^2U}{\partial\X{q_i}\partial\X{q_j}}\right|_{\text{つり合い}}\]
+\[L\simeq\frac12\sum_{i,j}M_{ij}\V{\dot q_i}\V{\dot q_j}-\frac12\sum_{i,j}K_{ij}\X{q_i}\X{q_j},\qquad K_{ij}=\left.\frac{\partial^2U}{\partial\X{q_i}\partial\X{q_j}}\right|_{\text{つり合い}}\]
 
 <p>\(M_{ij}\) は、運動エネルギーの2次の係数を並べたもので、\(\V{\dot q_i}\V{\dot q_j}\) の項は、\((i,j)\) と \((j,i)\) に半分ずつ分ける。偏微分は順番を入れかえても同じなので、\(K_{ij}\) も対称である。つまり、どちらも対称な行列になる。運動方程式は、数を縦に並べた \(\X{\boldsymbol q}\) を使って、\(M\A{\ddot{\boldsymbol q}}=-K\X{\boldsymbol q}\) とまとまる。ばね1個のときの \(m\A{\ddot x}=-k\X{x}\) と、そっくりである。</p>
 
@@ -160,7 +160,7 @@
 
 <div class="deriv" data-title="二重振り子の固有振動数">
   <ol>
-    <li>\[L&=\frac{ml^2}2\left\{\V{\dot \theta}_1^2+(\V{\dot \theta}_1+\V{\dot \theta}_2)^2\right\}-\frac{mgl}2\left(2\X{\theta_1^2}+\X{\theta_2^2}\right)\]<p>上の糸は、おもり2個分を支えるので2倍</p></li>
+    <li>\[L&=\frac{ml^2}2\left\{\V{\dot \theta_1^2}+(\V{\dot \theta_1}+\V{\dot \theta_2})^2\right\}-\frac{mgl}2\left(2\X{\theta_1^2}+\X{\theta_2^2}\right)\]<p>上の糸は、おもり2個分を支えるので2倍</p></li>
     <li>\[M&=ml^2\begin{pmatrix}2&1\\1&1\end{pmatrix},\qquad K=mgl\begin{pmatrix}2&0\\0&1\end{pmatrix}\]<p>係数を読みとる。\(2\V{\dot \theta_1}\V{\dot \theta_2}\) は、(1,2)と(2,1)に1ずつ分ける</p></li>
     <li>\[0&=\begin{vmatrix}2-2s&-s\\-s&1-s\end{vmatrix}=s^2-4s+2\]<p>\(s=\omega^2l/g\) とおき、各成分を \(mgl\) で割る</p></li>
     <li data-eq="double-pendulum-frequencies">\[\omega^2&=\left(2\mp\sqrt2\right)\frac gl\]<p>遅いほうと、速いほう</p></li>
@@ -208,12 +208,12 @@
 <p>だから、どんなずれも、垂直な座標軸に沿って分けるように、基準振動の形に分けられる。それぞれの形がどれだけ含まれるかを \(\X{Q_1},\X{Q_2},\dots\) とすると、これを<a data-w="normalcoord">基準座標</a>という。大きさを \(\boldsymbol A^{\mathsf T}M\boldsymbol A=1\) にそろえておけば、混ざった項は全部消えて、</p>
 
 <div class="key" data-eq="normal-coordinates"><b>基準座標で書いたラグランジアン</b>
-\[L=\sum_a\left(\frac12\V{\dot Q}_a^2-\frac12\omega_a^2\X{Q_a^2}\right)\]
+\[L=\sum_a\left(\frac12\V{\dot Q_a^2}-\frac12\omega_a^2\X{Q_a^2}\right)\]
 自由度の数だけの、互いに無関係な調和振動子の集まり。安定なつり合い（\(\omega_a^2\) がすべて正）のまわりの小さな揺れで、摩擦がないとき。</div>
 
 <p>二つの振り子の「和と差」は、一定の数 \(\sqrt{m/2}\) をかけると、この基準座標になる。もつれて見えた揺れは、安定なつり合いのまわりなら、いつでも、独立な調和振動子にほどける。あるおもりから別のおもりへエネルギーが移っても、<strong>基準振動ごとのエネルギーは、一つも変わらない</strong>。</p>
 
-<p>二つの行列が対称なので、\(\omega_a^2\) は実数になる（<a data-m="symdiag">対称行列の固有値</a>と同じ）。その値は \(\boldsymbol A^{\mathsf T}K\boldsymbol A/\boldsymbol A^{\mathsf T}M\boldsymbol A\) で、分母は運動エネルギーと同じ形だから、必ず正である。だから、\(\omega_a^2\) の符号は、分子、つまりつり合いの点での \(U\) の曲がり方で決まる。すべて正なら、つり合いは安定で、小さなずれは揺れになる。負のものが一つでもあれば、その形のずれは、揺れずに広がっていく。<a data-ch="am-02#s2">回る輪の玉</a>で、谷底が山に変わったときに起きたことである。（輪の玉では、運動エネルギーのうち速度を含まない項を、\(U\) に含めて考える。）0なら、2次の近似の範囲では、戻す力も押し出す力もない。</p>
+<p>二つの行列が対称で、しかも、\(M\) から作る \(\boldsymbol A^{\mathsf T}M\boldsymbol A\) は、運動エネルギーと同じ形だから必ず正になる。この二つがそろうと、\(\omega_a^2\) は実数になる（<a data-m="symdiag">対称行列の固有値</a>と同じ）。対称なだけでは足りない。その値は \((\boldsymbol A^{\mathsf T}K\boldsymbol A)/(\boldsymbol A^{\mathsf T}M\boldsymbol A)\) で、分母は正である。だから、\(\omega_a^2\) の符号は、分子、つまりつり合いの点での \(U\) の曲がり方で決まる。すべて正なら、つり合いは安定で、小さなずれは揺れになる。負のものが一つでもあれば、その形のずれは、揺れずに広がっていく。<a data-ch="am-02#s2">回る輪の玉</a>で、谷底が山に変わったときに起きたことである。（輪の玉では、運動エネルギーのうち速度を含まない項を、\(U\) に含めて考える。）0なら、2次の近似の範囲では、戻す力も押し出す力もない。</p>
 
 <div class="box warn"><span class="kind">よくある誤解</span>
 <h3>基準振動に分ければ、どんな揺れも解ける</h3>
@@ -283,9 +283,9 @@
 
 <p>形は、番号が上がるごとに、山か谷が一つずつ増えていく。弦の振動とそっくりである。式で確かめよう。\(j\) 番目のおもりのずれを \(\X{q_j}\) とすると、</p>
 
-\[m\A{\ddot q}_j=k(\X{q_{j+1}}-\X{q_j})-k(\X{q_j}-\X{q_{j-1}})\]
+\[m\A{\ddot q_j}=k(\X{q_{j+1}}-\X{q_j})-k(\X{q_j}-\X{q_{j-1}})\]
 
-<p>図から、形は \(\sin\) の曲線を等間隔に拾ったものと予想できる。\(\X{q_j}=A\sin(j\varphi)\cos\omega t\) を入れてみる。</p>
+<p>両端の壁は動かないので、\(\X{q_0}=\X{q_{N+1}}=0\) とおく。図から、形は \(\sin\) の曲線を等間隔に拾ったものと予想できる。\(\X{q_j}=A\sin(j\varphi)\cos\omega t\) を入れてみる。</p>
 
 <div class="deriv" data-title="並んだおもりの固有振動数">
   <ol>
@@ -321,12 +321,12 @@
 <div class="scroll"><table style="min-width:600px">
   <thead><tr><th>何を表すか</th><th>式</th><th>本文</th><th>覚え方</th></tr></thead>
   <tbody>
-    <tr><td>和と差</td><td>\(\A{\ddot x}_1+\A{\ddot x}_2=-\dfrac gl(\X{x_1}+\X{x_2})\) など</td><td><a data-eq="sum-difference"></a></td><td>足すとばねが消え、引くと2倍になる</td></tr>
+    <tr><td>和と差</td><td>\(\A{\ddot x_1}+\A{\ddot x_2}=-\dfrac gl(\X{x_1}+\X{x_2})\) など</td><td><a data-eq="sum-difference"></a></td><td>足すとばねが消え、引くと2倍になる</td></tr>
     <tr><td>移るまでの時間</td><td>\(t=\dfrac\pi{\omega_2-\omega_1}\)</td><td><a data-eq="beat-time"></a></td><td>近い振動数ほど、ゆっくり行き来する</td></tr>
     <tr><td>基準振動の式</td><td>\((K-\omega^2M)\boldsymbol A=0\)</td><td><a data-eq="normal-mode-equation"></a></td><td>ばね1個の \(k=m\omega^2\) の、行列版</td></tr>
     <tr><td>二重振り子</td><td>\(\omega^2=(2\mp\sqrt2)\dfrac gl\)</td><td><a data-eq="double-pendulum-frequencies"></a></td><td>同じ側に傾くと遅く、逆の側なら速い</td></tr>
     <tr><td>形の直交</td><td>\(\boldsymbol B^{\mathsf T}M\boldsymbol A=0\)</td><td><a data-eq="mode-orthogonality"></a></td><td>だから、どんな揺れも分けられる</td></tr>
-    <tr><td>基準座標</td><td>\(L=\sum_a\left(\frac12\V{\dot Q}_a^2-\frac12\omega_a^2\X{Q_a^2}\right)\)</td><td><a data-eq="normal-coordinates"></a></td><td>独立な調和振動子の集まり</td></tr>
+    <tr><td>基準座標</td><td>\(L=\sum_a\left(\frac12\V{\dot Q_a^2}-\frac12\omega_a^2\X{Q_a^2}\right)\)</td><td><a data-eq="normal-coordinates"></a></td><td>独立な調和振動子の集まり</td></tr>
     <tr><td>二酸化炭素</td><td>\(\sqrt{1+2m/M}\)</td><td><a data-eq="co2-ratio"></a></td><td>炭素が動くか、止まっているかの違い</td></tr>
     <tr><td>並んだおもり</td><td>\(\omega_n=2\sqrt{\dfrac km}\sin\dfrac{n\pi}{2(N+1)}\)</td><td><a data-eq="chain-frequency"></a></td><td>上限があり、低い所では番号に比例する</td></tr>
   </tbody></table></div>
