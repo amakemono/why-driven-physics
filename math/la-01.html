@@ -84,7 +84,7 @@
 
 <p>足し算も定数倍も、成分ごとに行えばよい。舟なら \((0,4)+(3,0)=(3,4)\) で、大きさは \(\sqrt{9+16}=5\) である。引き算 \(\boldsymbol b-\boldsymbol a\) は、根元をそろえたときに、\(\boldsymbol a\) の先端から \(\boldsymbol b\) の先端へ向かう矢印になる。速度の変化を求めるときに使う。</p>
 
-<p>このように、ほかのすべてのベクトルを作る材料になる組を<strong>基底</strong>という。基底の選び方は、一つではない。斜面の問題では、水平と鉛直より、斜面に沿う向きと垂直な向きを選ぶほうが楽になる。軸を変えると成分は変わるが、<strong>矢印そのものは変わらない</strong>。物理の法則をベクトルで書くのは、軸の選び方によらない形にしておくためである。</p>
+<p>このように、ほかのすべてのベクトルを、ただ一通りに作れる材料の組を<strong>基底</strong>という。基底の選び方は、一つではない。斜面の問題では、水平と鉛直より、斜面に沿う向きと垂直な向きを選ぶほうが楽になる。軸を変えると成分は変わるが、<strong>矢印そのものは変わらない</strong>。物理の法則をベクトルで書くのは、軸の選び方によらない形にしておくためである。</p>
 
 <h3>二つの向きに分ける</h3>
 <p>大きさ \(F\) のベクトルが、ある軸と角 \(\theta\) をなすとき、軸に沿う成分は \(F\cos\theta\)、軸に垂直な成分は \(F\sin\theta\) である。角がどちらの軸から測ったものかで、sin と cos は入れかわる。迷ったら \(\theta=0\) を入れてみるとよい。角が0なら、全部が軸に沿うはずである。</p>
@@ -93,7 +93,7 @@
   <div class="opts">
     <button>\(10\cos30^\circ\simeq8.7\) N<span class="fb">傾きが0°のときを考えよう。平らな床では、床に沿う成分は0になるはずだが、\(\cos0^\circ=1\) になってしまう。</span></button>
     <button data-ok>\(10\sin30^\circ=5\) N<span class="fb">傾き0°で0、90°で10 Nとなり、両極端とも正しい。</span></button>
-    <button>\(10\) N<span class="fb">重力の全部ではない。残りは、斜面を押す向きに使われる。</span></button>
+    <button>\(10\) N<span class="fb">重力の全部ではない。重力の全部ではない。斜面を垂直に押す成分 \(10\cos30^\circ\simeq8.7\) Nもある。</span></button>
   </div>
 </fieldset>
 
@@ -105,7 +105,7 @@
 \[\boldsymbol a\cdot\boldsymbol b=|\boldsymbol a||\boldsymbol b|\cos\theta\]
 <p>\(\theta\) は、二つのベクトルの間の角。結果は、向きのない数になる。</p></div>
 
-<figure class="fig" data-fig="dotproj"><figcaption><b>内積は、影の長さで測る</b>aの真上から光を当てると、bの方向に影ができる。影の長さは|a|cosθで、これに|b|をかけたものが内積になる。角が90°を超えると、影は逆向きにのびて、内積は負になる。</figcaption>
+<figure class="fig" data-fig="dotproj"><figcaption><b>内積は、影の長さで測る</b>bの直線に垂直に光を当てると、その直線の上に、aの影ができる。影の長さは|a|cosθで、これに|b|をかけたものが内積になる。角が90°を超えると、影は逆向きにのびて、内積は負になる。</figcaption>
 <!--fig-->
 <div class="stage">
 <svg viewBox="0 0 300 190" role="img" aria-label="間の角が90°より小さいときの、aの影の長さ" style="max-width:345px"><path class="g" d="M125.6 58.9L125.6 154" stroke-width="1.3" stroke-dasharray="5 4"/><path class="s" d="M40 154L125.6 154" stroke-width="7"/><path class="v" d="M40 154L249 154" stroke-width="2.6"/><path class="v f" stroke="none" d="M260 154L249 158.6L249 149.4Z"/><path class="x" d="M40 154L118.3 67.1" stroke-width="3"/><path class="x f" stroke="none" d="M125.6 58.9L121.7 70.1L114.9 64Z"/><path class="k" d="M68 154L68 153L67.9 152L67.8 151.1L67.7 150.1L67.6 149.1L67.4 148.2L67.2 147.2L66.9 146.3L66.6 145.3L66.3 144.4L66 143.5L65.6 142.6L65.2 141.7L64.7 140.9L64.2 140L63.7 139.2L63.2 138.3L62.7 137.5L62.1 136.8L61.4 136L60.8 135.3L60.1 134.5L59.5 133.9L58.7 133.2" stroke-width="1.4"/><text class="k h" x="8" y="20" text-anchor="start">間の角が90°より小さい</text><text class="k" x="82" y="140"><tspan class="i">θ</tspan></text><text class="x" x="119.6" y="54.9" text-anchor="end"><tspan class="b">a</tspan></text><text class="v" x="252" y="144"><tspan class="b">b</tspan></text><text class="s" x="82.8" y="178">影 <tspan class="r">|</tspan><tspan class="b">a</tspan><tspan class="r">|</tspan><tspan class="r">cos</tspan><tspan class="i">θ</tspan></text></svg>
@@ -127,20 +127,20 @@
 
 <p>成分の式から、内積でも、ふつうの分配法則 \(\boldsymbol a\cdot(\boldsymbol b+\boldsymbol c)=\boldsymbol a\cdot\boldsymbol b+\boldsymbol a\cdot\boldsymbol c\) が成り立つとわかる。</p>
 
-<p>二つの式を組み合わせると、図を描かずに角度が求められる。\((1,2,2)\) と \((2,-2,1)\) なら、内積は \(2-4+2=0\) なので、垂直である。</p>
+<p>二つの式を組み合わせると、\(\cos\theta=\dfrac{\boldsymbol a\cdot\boldsymbol b}{|\boldsymbol a||\boldsymbol b|}\) となり、図を描かずに角度が求められる。\((1,2,2)\) と \((2,-2,1)\) なら、内積は \(2-4+2=0\) なので、垂直である。</p>
 
 <p>また、長さ1のベクトル \(\boldsymbol n\) との内積 \(\boldsymbol a\cdot\boldsymbol n\) は、\(\boldsymbol a\) の \(\boldsymbol n\) 向きの成分になる。とくに \(a_x=\boldsymbol a\cdot\boldsymbol e_x\) である。</p>
 
 
 <h2 id="s4" data-s="4 外積：張り出しと、軸の向き"><span class="n">4</span>外積：張り出しと、軸の向き</h2>
-<p>今度は、レンチでボルトを回す。回す働きに効くのは、腕に<strong>垂直な</strong>力の成分である。しかも、どの軸のまわりに、どちら回りかも伝えたい。知りたいことが違うので、別のかけ算がいる。</p>
+<p>今度は、レンチでボルトを回す。回す働きに効くのは、腕に<strong>垂直な</strong>力の成分である。しかも、どの軸のまわりに、どちら回りかも伝えたい。ボルトから力の作用点への矢印を \(\boldsymbol r\)、力を \(\boldsymbol F\) とすると、この働きは、これから作る \(\boldsymbol r\times\boldsymbol F\) で表せる。知りたいことが違うので、別のかけ算がいる。</p>
 
 <div class="key"><b>外積</b>
 <p>大きさは、\(\boldsymbol a\) と \(\boldsymbol b\) が張る平行四辺形の面積。</p>
 \[|\boldsymbol a\times\boldsymbol b|=|\boldsymbol a||\boldsymbol b|\sin\theta\qquad(0\le\theta\le\pi)\]
 <p>向きは、\(\boldsymbol a\) と \(\boldsymbol b\) の両方に垂直で、\(\boldsymbol a\) から \(\boldsymbol b\) へ回した右ねじが進む向き。</p></div>
 
-<p>平行なら面積がないので0になる。とくに \(\boldsymbol a\times\boldsymbol a=0\) である。順番を入れかえると、ねじの回る向きが逆になるので、\(\boldsymbol b\times\boldsymbol a=-\boldsymbol a\times\boldsymbol b\) となる。数のかけ算とは、ここが違う。</p>
+<p>平行なら面積がないので0になる。とくに \(\boldsymbol a\times\boldsymbol a=\boldsymbol0\) である。順番を入れかえると、ねじの回る向きが逆になるので、\(\boldsymbol b\times\boldsymbol a=-\boldsymbol a\times\boldsymbol b\) となる。数のかけ算とは、ここが違う。</p>
 
 <figure class="sim" data-sim="dotcross">
   <figcaption><b>二つのかけ算を見比べる</b>二つの矢印の先をつまんで動かす。色をつけた帯が影（内積）、平行四辺形が外積の大きさを表す。</figcaption>
@@ -155,16 +155,16 @@
 <p>外積でも分配法則 \(\boldsymbol a\times(\boldsymbol b+\boldsymbol c)=\boldsymbol a\times\boldsymbol b+\boldsymbol a\times\boldsymbol c\) が成り立つ。これを使うと、成分で計算できる。</p>
 
 <details class="proof"><summary>分配法則の理由</summary>
-<p>\(\boldsymbol a\times\boldsymbol b\) は、三つの操作で作れる。\(\boldsymbol b\) を、\(\boldsymbol a\) に垂直な平面に真上から落とす（長さは \(|\boldsymbol b|\sin\theta\)）。それを、\(\boldsymbol a\) を軸に90°回す。最後に \(|\boldsymbol a|\) 倍する。どの操作も、二つのベクトルを足してから行っても、別々に行ってから足しても、結果は同じである（三角形が、形を保ったまま、落ち、回り、伸びる）。だから、続けて行っても同じになる。（証明終）</p></details>
+<p>\(\boldsymbol a\times\boldsymbol b\) は、三つの操作で作れる。\(\boldsymbol b\) を、\(\boldsymbol a\) に垂直な平面に真上から落とす（長さは \(|\boldsymbol b|\sin\theta\)）。それを、\(\boldsymbol a\) を軸に、右ねじが \(\boldsymbol a\) の向きへ進む回り方で90°回す。最後に \(|\boldsymbol a|\) 倍する。どの操作も、二つのベクトルを足してから行っても、別々に行ってから足しても、結果は同じである（三角形の三つの辺が、つながったまま、落ち、回り、伸びる）。だから、続けて行っても同じになる。（証明終）</p></details>
 
-<p>右手の向きにとった座標軸では、\(\boldsymbol e_x\times\boldsymbol e_y=\boldsymbol e_z\)、\(\boldsymbol e_y\times\boldsymbol e_z=\boldsymbol e_x\)、\(\boldsymbol e_z\times\boldsymbol e_x=\boldsymbol e_y\) である。成分を入れて開くと、次の式になる。</p>
+<p>\(x\) 軸から \(y\) 軸へ回した右ねじが、\(z\) 軸の向きに進むようにとった座標軸では、\(\boldsymbol e_x\times\boldsymbol e_y=\boldsymbol e_z\)、\(\boldsymbol e_y\times\boldsymbol e_z=\boldsymbol e_x\)、\(\boldsymbol e_z\times\boldsymbol e_x=\boldsymbol e_y\) である。成分を入れて開くと、次の式になる。</p>
 
 <div class="thm"><b>定理2（外積の成分）</b>
 \[\boldsymbol a\times\boldsymbol b=(a_yb_z-a_zb_y,\ \ a_zb_x-a_xb_z,\ \ a_xb_y-a_yb_x)\]</div>
 
 <p>\(x\) 成分に \(x\) が現れず、\(y\to z\) の順に並ぶ。\(x\to y\to z\to x\) と回していけば、残りも書ける。二つとも \(xy\) 平面にあるなら、残るのは \(z\) 成分の \(a_xb_y-a_yb_x\) だけである。</p>
 
-<p>三つのベクトルを組み合わせた \(\boldsymbol a\cdot(\boldsymbol b\times\boldsymbol c)\) は、三つが張る箱（平行六面体）の体積に、符号をつけたものになる。底面積が \(|\boldsymbol b\times\boldsymbol c|\) で、高さが \(\boldsymbol a\) の底面に垂直な成分だからである。どの面を底にしても体積は同じなので、\(\boldsymbol a\cdot(\boldsymbol b\times\boldsymbol c)=\boldsymbol b\cdot(\boldsymbol c\times\boldsymbol a)=\boldsymbol c\cdot(\boldsymbol a\times\boldsymbol b)\) と、順に回してよい。</p>
+<p>三つのベクトルを組み合わせた \(\boldsymbol a\cdot(\boldsymbol b\times\boldsymbol c)\) は、三つが張る箱（平行六面体）の体積に、符号をつけたものになる。底面積が \(|\boldsymbol b\times\boldsymbol c|\) で、高さが \(\boldsymbol a\) の底面に垂直な成分だからである。符号は、三つの矢印がこの順に右手の親指、人さし指、中指のように並ぶとき、正になる。どの面を底にしても体積は同じで、順に回しても並び方は変わらないので、\(\boldsymbol a\cdot(\boldsymbol b\times\boldsymbol c)=\boldsymbol b\cdot(\boldsymbol c\times\boldsymbol a)=\boldsymbol c\cdot(\boldsymbol a\times\boldsymbol b)\) と、順に回してよい。</p>
 
 <p>もう一つ、回転の計算でよく使う式を挙げておく。両辺の成分を書き出せば確かめられる。</p>
 
@@ -198,7 +198,7 @@
   </ol>
 </div>
 
-<p>逆に、\(\boldsymbol v\cdot\dot{\boldsymbol v}=0\) がつねに成り立てば、\(|\boldsymbol v|^2\) の微分が0なので、速さは一定である。等速円運動の加速度が中心を向くのも、磁場の中の粒子の速さが変わらないのも、この式が表している。</p>
+<p>逆に、\(\boldsymbol v\cdot\dot{\boldsymbol v}=0\) がつねに成り立てば、\(|\boldsymbol v|^2\) の微分が0なので、速さは一定である。等速円運動の加速度が速度に垂直なのも、磁場の中の粒子の速さが変わらないのも、この式が表している。</p>
 
 <p>角運動量 \(\boldsymbol r\times m\boldsymbol v\) の微分は、\(\boldsymbol v\times m\boldsymbol v+\boldsymbol r\times m\dot{\boldsymbol v}\) となる。初めの項は、平行なベクトルの外積なので0で、残りは \(\boldsymbol r\times\boldsymbol F\)、つまり<a data-w="torque">トルク</a>になる。</p>
 
@@ -210,9 +210,9 @@
 
 \[\boldsymbol n\cdot(\boldsymbol r-\boldsymbol r_0)=0\]
 
-<p>となる。\(\boldsymbol n=(a,b,c)\) なら \(ax+by+cz=d\) の形であり、係数がそのまま、垂直な向きを表している。角運動量 \(\boldsymbol L\) が一定の運動では、\(\boldsymbol L\cdot\boldsymbol r=0\) がつねに成り立つ。惑星が一つの平面の上を動くことが、この一行から言える。</p>
+<p>となる。\(\boldsymbol n=(a,b,c)\) なら \(ax+by+cz=d\)（\(d=\boldsymbol n\cdot\boldsymbol r_0\)）の形であり、係数がそのまま、垂直な向きを表している。角運動量 \(\boldsymbol L=\boldsymbol r\times m\boldsymbol v\) は \(\boldsymbol r\) に垂直なので、\(\boldsymbol L\cdot\boldsymbol r=0\) がつねに成り立つ。力がいつも太陽を向く惑星では、トルクが0で、\(\boldsymbol L\) は一定になる。だから、（\(\boldsymbol L\ne\boldsymbol0\) なら）惑星は、\(\boldsymbol L\) に垂直な一つの平面の上を動く。</p>
 
-<p>平面の上の二つの向き \(\boldsymbol a,\boldsymbol b\) がわかっているなら、垂直な向きは \(\boldsymbol a\times\boldsymbol b\) で求められる。</p>
+<p>平面の上の、平行でない二つの向き \(\boldsymbol a,\boldsymbol b\) がわかっているなら、垂直な向きは \(\boldsymbol a\times\boldsymbol b\) で求められる。</p>
 
 <h2 id="s7" data-s="7 この数学が使われる場所"><span class="n">7</span>この数学が使われる場所</h2>
 

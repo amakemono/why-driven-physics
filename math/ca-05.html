@@ -39,7 +39,7 @@
   <div><h2>先に知っておくこと</h2>
     <ul>
       <li><a data-ch="ca-02"></a>（合成関数の微分）</li>
-      <li><a data-ch="ca-03"></a>（第7節で、2次までの展開を使う）</li>
+      <li><a data-ch="ca-03"></a>（第6節で、2次までの展開を使う）</li>
       <li>この章を使う物理：<a data-ch="am-01"></a>、<a data-ch="am-07"></a></li>
     </ul></div>
 </section>
@@ -53,7 +53,7 @@
 <p>goal: 偏微分の順番を入れかえてよい理由を説明できる</p>
 <p>goal: 2変数の関数の、谷、山、峠を見分けられる</p>
 <p>pre: <a data-ch="ca-02"></a>（合成関数の微分）</p>
-<p>pre: <a data-ch="ca-03"></a>（第7節で、2次までの展開を使う）</p>
+<p>pre: <a data-ch="ca-03"></a>（第6節で、2次までの展開を使う）</p>
 <p>pre: この章を使う物理：<a data-ch="am-01"></a>、<a data-ch="am-07"></a></p>
 <p>next: ../physics/am-01.html | 物理へ戻る | 解析力学 第1章「束縛と一般化座標」</p>
 <p>use: 解析力学では、座標と速度と時刻を、別々の変数として偏微分する。熱力学では、圧力や温度のうち、何を止めたかまで書き添える。「何を動かし、何を止めたか」を言葉にする習慣が、どちらでも身を助ける。偏微分を並べたベクトルの意味は、<a data-ch="va-01"></a>で調べる。</p>
@@ -93,14 +93,14 @@
 
 <div class="key"><b>全微分</b>
 \[\dd f=\frac{\partial f}{\partial x}\,\dd x+\frac{\partial f}{\partial y}\,\dd y\]
-<p>偏微分が連続なら、わずかな変化 \(\Delta x,\Delta y\) に対して、\(\Delta f\) とこの式とのずれは、動いた距離よりもずっと小さい。</p></div>
+<p>\(\dd x,\dd y\) は、わずかな変化 \(\Delta x,\Delta y\) を表し、\(\dd f\) は、斜面を平らな板とみなしたときの変化を表す。偏微分が連続なら、\(\Delta f\) とこの式とのずれは、動いた距離よりもずっと小さい。</p></div>
 
 <details class="proof"><summary>ずれが小さいことの証明</summary>
 <p>東へ動いてから北へ動く。それぞれの区間で平均値の定理を使うと、</p>
 \[\Delta f=\frac{\partial f}{\partial x}(c,\,y)\,\Delta x+\frac{\partial f}{\partial y}(x+\Delta x,\,d)\,\Delta y\]
 <p>となる \(c\)（\(x\) と \(x+\Delta x\) の間）と、\(d\)（\(y\) と \(y+\Delta y\) の間）がある。偏微分は連続なので、動く距離が0に近づくと、それぞれは \((x,y)\) での値に近づく。その差に距離をかけたものがずれなので、距離で割っても0に近づく。（証明終）</p></details>
 
-<p>二つの偏微分がわかれば、どの向きへ動いたときの変化もわかる。向き \((\cos\alpha,\sin\alpha)\) へ1だけ進むときの傾きは、</p>
+<p>偏微分が連続なら、二つの偏微分から、どの向きへ動いたときの変化もわかる。向き \((\cos\alpha,\sin\alpha)\) へ1だけ進むときの傾きは、</p>
 
 <div data-eq="slope-direction">\[\frac{\partial f}{\partial x}\cos\alpha+\frac{\partial f}{\partial y}\sin\alpha\]</div>
 
@@ -147,7 +147,7 @@
   </ol>
 </div>
 
-<p>となる。一般化座標から速度を求めるときの式 \(\dot x_i=\sum_j\frac{\partial x_i}{\partial q_j}\dot q_j+\frac{\partial x_i}{\partial t}\) も、同じ定理である。</p>
+<p>となる。位置 \(x_i\) を、別の変数 \(q_1,q_2,\cdots\) と時刻の関数で表したとき、速度を求める式 \(\dot x_i=\sum_j\frac{\partial x_i}{\partial q_j}\dot q_j+\frac{\partial x_i}{\partial t}\) も、同じ定理である。</p>
 
 <fieldset class="quiz"><legend>確認　\(f=x^2y\) で、\(x=t\)、\(y=t^2\) とする。\(t=1\) での \(\dv ft\) はいくらか。</legend>
   <div class="opts">
@@ -159,7 +159,7 @@
 
 
 <h2 id="s5" data-s="5 順番を入れかえてもよい"><span class="n">5</span>順番を入れかえてもよい</h2>
-<p>偏微分したものを、もう一度、別の変数で偏微分することがある。先に \(x\) か、先に \(y\) かで、結果は変わるだろうか。\(f=x^2y^3\) なら、どちらの順でも \(6xy^2\) になる。偶然だろうか。</p>
+<p>偏微分したものを、もう一度、別の変数で偏微分することがある。\(\frac{\partial f}{\partial x}\) を \(y\) で偏微分したものを \(\frac{\partial^2f}{\partial y\,\partial x}\)、もう一度 \(x\) で偏微分したものを \(\frac{\partial^2f}{\partial x^2}\) と書く（右にある変数から先に微分する）。先に \(x\) か、先に \(y\) かで、結果は変わるだろうか。\(f=x^2y^3\) なら、どちらの順でも \(6xy^2\) になる。偶然だろうか。</p>
 
 <p>\(\frac{\partial f}{\partial x}\) は東への傾きである。それを \(y\) で微分したものは「北へ進むと、東への傾きがどれだけ変わるか」、逆の順は「東へ進むと、北への傾きがどれだけ変わるか」を表す。言葉では、同じになるとは思えない。ところが、小さな長方形の四つの角で考えると、どちらも同じ計算になっている。</p>
 
@@ -176,24 +176,24 @@
 \[W=h\,g'(c)=h\left\{\frac{\partial f}{\partial x}(c,y+k)-\frac{\partial f}{\partial x}(c,y)\right\}=hk\,\frac{\partial^2f}{\partial y\,\partial x}(c,d)\]
 <p>となる \(c,d\) が長方形の中にある。\(x\) と \(y\) の役を入れかえると、\(W=hk\,\frac{\partial^2f}{\partial x\,\partial y}(c',d')\) となる \(c',d'\) もある。\(hk\) で割って \(h,k\to0\) とすると、どちらの点も \((x,y)\) に近づき、連続性から、二つの偏微分は等しい。（証明終）</p></details>
 
-<p>この定理は、逆向きにも役に立つ。二つの関数 \(P,Q\) が、同じ一つの関数の偏微分 \(P=\frac{\partial f}{\partial x}\)、\(Q=\frac{\partial f}{\partial y}\) になっているなら、必ず \(\frac{\partial P}{\partial y}=\frac{\partial Q}{\partial x}\) となる。力が位置エネルギーから導けるかどうかを、この条件で調べられる。</p>
+<p>この定理からは、次のこともわかる。二つの関数 \(P,Q\) が、同じ一つの関数の偏微分 \(P=\frac{\partial f}{\partial x}\)、\(Q=\frac{\partial f}{\partial y}\) になっていて、\(P,Q\) の偏微分が連続なら、\(\frac{\partial P}{\partial y}=\frac{\partial Q}{\partial x}\) となる。この等式が成り立たない力は、位置エネルギーからは導けない（成り立つときに、いつ導けるかは<a data-ch="va-01#s5"></a>で調べる）。</p>
 
 
 <h2 id="s6" data-s="6 谷、山、そして峠"><span class="n">6</span>谷、山、そして峠</h2>
 <p>2変数の関数でも、谷底では、どの向きへ進んでも、初めは高さが変わらない。だから \(\frac{\partial f}{\partial x}=\frac{\partial f}{\partial y}=0\) である。ただし、逆は言えない。平らな所には、谷と山のほかに、一方へは登り、もう一方へは下る、<a data-w="saddle">峠</a>がある。</p>
 
-<p>見分けるには、2次まで展開する。平らな点を原点にとり、点 \((x,y)\) へ向かう直線の上の値 \(g(s)=f(sx,sy)\) に、1変数のテイラー展開を使うと、</p>
+<p>見分けるには、2次まで展開する。平らな点を原点にとり、点 \((x,y)\) へ向かう直線の上の値 \(g(s)=f(sx,sy)\) に、1変数のテイラー展開 \(g(1)\simeq g(0)+g'(0)+\frac12g''(0)\) を使う。連鎖律から、\(g'(0)=\frac{\partial f}{\partial x}x+\frac{\partial f}{\partial y}y=0\) である。もう一度微分すると、\(xy\) の項は二つの順番の分が出るが、定理2から等しいので、まとめて \(2B\,xy\) になる。</p>
 
 \[f(x,y)\simeq f(0,0)+\frac12\left(A\,x^2+2B\,xy+C\,y^2\right),\qquad A=\frac{\partial^2f}{\partial x^2},\ B=\frac{\partial^2f}{\partial x\,\partial y},\ C=\frac{\partial^2f}{\partial y^2}\]
 
-<p>となる。\(A\ne0\) なら、かっこの中を平方完成できる。</p>
+<p>となる。\(A=0\) なら、かっこの中は \(y(2Bx+Cy)\) で、\(B\ne0\)（つまり \(D<0\)）なら正にも負にもなる。\(A\ne0\) なら、かっこの中を平方完成できる。</p>
 
 \[A\left(x+\frac BAy\right)^2+\frac{AC-B^2}A\,y^2\]
 
 <p>二つの2乗の係数が、どちらも正なら谷、どちらも負なら山、符号が違えば峠である。</p>
 
 <div class="thm"><b>定理3（2変数の極値の判定）</b>
-<p>\(\frac{\partial f}{\partial x}=\frac{\partial f}{\partial y}=0\) の点で、\(D=AC-B^2\) とする。</p>
+<p>2回の偏微分が連続な \(f\) について、\(\frac{\partial f}{\partial x}=\frac{\partial f}{\partial y}=0\) の点で、\(D=AC-B^2\) とする。</p>
 <ul>
   <li>\(D>0\) で \(A>0\) なら、極小（谷）。</li>
   <li>\(D>0\) で \(A<0\) なら、極大（山）。</li>

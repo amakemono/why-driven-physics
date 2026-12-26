@@ -33,7 +33,7 @@
       <li>直交行列の条件を書き、長さと角度を保つ理由を説明できる</li>
       <li>立体の回転は、順番を入れかえると結果が変わることを示せる</li>
       <li>3次元の回転行列から、回転軸と角度を求められる</li>
-      <li>エルミート行列の固有値が実数で、固有ベクトルが直交することを示せる</li>
+      <li>エルミート行列の固有値が実数で、直交する固有ベクトルがそろうことを示せる</li>
       <li>質量のついた固有値問題を、対称行列の問題に直せる</li>
     </ul></div>
   <div><h2>先に知っておくこと</h2>
@@ -51,7 +51,7 @@
 <p>goal: 直交行列の条件を書き、長さと角度を保つ理由を説明できる</p>
 <p>goal: 立体の回転は、順番を入れかえると結果が変わることを示せる</p>
 <p>goal: 3次元の回転行列から、回転軸と角度を求められる</p>
-<p>goal: エルミート行列の固有値が実数で、固有ベクトルが直交することを示せる</p>
+<p>goal: エルミート行列の固有値が実数で、直交する固有ベクトルがそろうことを示せる</p>
 <p>goal: 質量のついた固有値問題を、対称行列の問題に直せる</p>
 <p>pre: <a data-ch="la-02"></a>、<a data-ch="la-04"></a></p>
 <p>pre: 複素数の四則演算（第4節から。<a data-ch="cx-01"></a>）</p>
@@ -105,7 +105,7 @@
 \[R^{\mathsf T}R=I\qquad\text{つまり}\qquad R^{-1}=R^{\mathsf T}\]
 <p>列どうしが互いに垂直で、どの列も長さが1。</p></div>
 
-<p>逆行列を求める面倒な計算が、行と列を入れかえるだけで済む。両辺の行列式をとると \((\det R)^2=1\) なので、\(\det R\) は \(1\) か \(-1\) である。\(1\) なら回転、\(-1\) なら、鏡に映したような裏返しを含む。</p>
+<p>逆行列を求める面倒な計算が、行と列を入れかえるだけで済む。<a data-ch="la-03#s5">転置しても行列式は変わらない</a>ので、両辺の行列式をとると \((\det R)^2=1\) となり、\(\det R\) は \(1\) か \(-1\) である。\(1\) なら回転、\(-1\) なら、鏡に映したような裏返しを含む。</p>
 
 <fieldset class="quiz"><legend>確認　\(\frac15\begin{pmatrix}3&4\\4&-3\end{pmatrix}\) は、どんな変換か。</legend>
   <div class="opts">
@@ -131,9 +131,9 @@
 <details class="proof"><summary>証明</summary>
 <p>軸とは、動かないベクトル、つまり固有値1の固有ベクトルである。\(\det(R-I)=0\) を示せばよい。\(R^{\mathsf T}R=I\) から \(R-I=R-R^{\mathsf T}R=(I-R^{\mathsf T})R\)。行列式をとると、</p>
 \[\det(R-I)=\det(I-R^{\mathsf T})\det R=\det(I-R)\]
-<p>となる（転置しても行列式は変わらない）。3行3列では、すべての符号を変えると行列式の符号が変わるので、\(\det(I-R)=-\det(R-I)\)。よって \(\det(R-I)=0\) で、動かないベクトルがある。それに垂直な平面は、内積が保たれるので、自分自身に移り、その中では、行列式1の平面の直交変換、つまり回転になる。（証明終）</p></details>
+<p>となる（転置しても行列式は変わらない）。3行3列では、すべての符号を変えると行列式の符号が変わるので、\(\det(I-R)=-\det(R-I)\)。よって \(\det(R-I)=0\) で、動かないベクトルがある。それに垂直な平面は、内積が保たれるので、自分自身に移り、軸の向きは1倍のままなので、その平面の中でも行列式は1で、直交変換、つまり平面の回転になる。（証明終）</p></details>
 
-<p>回転の角 \(\alpha\) は、軸を \(z\) 軸に選べば \(R_z(\alpha)\) になることと、トレースが基底の選び方によらないことから、\(\operatorname{tr}R=1+2\cos\alpha\) で求められる。本の例の \(R_zR_x\) では、トレースが0なので \(\cos\alpha=-\frac12\)、120°の回転になる。90°の回転を二つ続けると、斜めの軸のまわりの120°の回転になるのである。</p>
+<p>回転の角 \(\alpha\) は、軸を \(z\) 軸に選べば \(R_z(\alpha)\) になることと、トレースが基底の選び方によらないことから、\(\operatorname{tr}R=1+2\cos\alpha\) で求められる。本の例の \(R_zR_x\) では、トレースが0なので \(\cos\alpha=-\frac12\)、120°の回転になる。垂直な二つの軸で90°ずつ回すと、斜めの軸のまわりの120°の回転になるのである。</p>
 
 <p>トレースが基底によらないのは、\(\operatorname{tr}(AB)=\sum_{ij}A_{ij}B_{ji}=\operatorname{tr}(BA)\) から、\(\operatorname{tr}(P^{-1}RP)=\operatorname{tr}(RPP^{-1})=\operatorname{tr}R\) となるからである。</p>
 
@@ -143,13 +143,13 @@
 <div class="key"><b>回転の速さは、一本の矢印になる</b>
 \[\Omega=\begin{pmatrix}0&-\omega_z&\omega_y\\\omega_z&0&-\omega_x\\-\omega_y&\omega_x&0\end{pmatrix},\qquad\Omega\,\boldsymbol r=\boldsymbol\omega\times\boldsymbol r\]</div>
 
-<p>物体に固定された点 \(\boldsymbol r=R\boldsymbol r_0\) の速度は、\(\dot{\boldsymbol r}=\dot R\boldsymbol r_0=\dot RR^{\mathsf T}\boldsymbol r=\boldsymbol\omega\times\boldsymbol r\) である。<a data-w="angvel">角速度</a>がベクトルになるのは、3次元では、反対称行列の成分の数3が、たまたま空間の次元と同じだからだった。</p>
+<p>物体に固定された点 \(\boldsymbol r=R\boldsymbol r_0\) の速度は、\(\dot{\boldsymbol r}=\dot R\boldsymbol r_0=\dot RR^{\mathsf T}\boldsymbol r=\boldsymbol\omega\times\boldsymbol r\) である。<a data-w="angvel">角速度</a>がベクトルになるのは、3次元では、反対称行列の独立な成分の数3が、たまたま空間の次元と同じだからだった。</p>
 
 
 <h2 id="s4" data-s="4 複素数の成分をもつベクトル"><span class="n">4</span>複素数の成分をもつベクトル</h2>
 <p>量子力学では、成分が複素数のベクトルを使う。「長さの2乗」を \(\sum v_i^2\) とすると、\((1,\ii)\) の長さが \(1+\ii^2=0\) になって困る。一方の複素共役をとって、\(\sum\bar v_iv_i=\sum|v_i|^2\) とすれば、必ず0以上になる。</p>
 
-<p>行と列を入れかえ、成分をすべて複素共役にしたものを、\(A^\dagger\)（エー・ダガー）と書く。複素数の内積は \(\boldsymbol a^\dagger\boldsymbol b=\sum\bar a_ib_i\) である。すると、直交行列と対称行列は、次のように広がる。</p>
+<p>行と列を入れかえ、成分をすべて複素共役にしたものを、\(A^\dagger\)（エー・ダガー）と書く。複素数の内積は \(\boldsymbol a^\dagger\boldsymbol b=\sum\bar a_ib_i\) である。対称行列は、\((A\boldsymbol a)\cdot\boldsymbol b=\boldsymbol a\cdot(A\boldsymbol b)\) と、内積の相手の側に移せる行列だった。複素数では、\((H\boldsymbol a)^\dagger\boldsymbol b=\boldsymbol a^\dagger(H\boldsymbol b)\) となる行列が、その役をする。すると、直交行列と対称行列は、次のように広がる。</p>
 
 <div class="scroll"><table style="min-width:520px">
   <thead><tr><th></th><th>実数の行列</th><th>複素数の行列</th><th>はたらき</th></tr></thead>
@@ -169,9 +169,11 @@
 <p><strong>実数であること</strong>：\(H\boldsymbol v=\lambda\boldsymbol v\) とする。\(\boldsymbol v^\dagger H\boldsymbol v=\lambda\,\boldsymbol v^\dagger\boldsymbol v\)。左辺は一つの数で、その複素共役は \((\boldsymbol v^\dagger H\boldsymbol v)^\dagger=\boldsymbol v^\dagger H^\dagger\boldsymbol v=\boldsymbol v^\dagger H\boldsymbol v\) と、もとに等しいので、実数である。\(\boldsymbol v^\dagger\boldsymbol v\) は正の実数だから、\(\lambda\) も実数である。</p>
 <p><strong>直交する固有ベクトルがそろうこと</strong>：特性方程式は、複素数の範囲に必ず解をもつので、固有ベクトルが一つはある。それを \(\boldsymbol v_1\) とする。\(\boldsymbol v_1\) に直交する \(\boldsymbol w\) をとると、\(\boldsymbol v_1^\dagger(H\boldsymbol w)=(H\boldsymbol v_1)^\dagger\boldsymbol w=\lambda_1\boldsymbol v_1^\dagger\boldsymbol w=0\) なので、\(H\boldsymbol w\) も \(\boldsymbol v_1\) に直交する。つまり \(H\) は、\(\boldsymbol v_1\) に直交するベクトルだけの、次元が一つ小さい空間の中で、同じようにエルミートなはたらきをする。そこで固有ベクトルを一つ選び、また次元を一つ減らす。くり返せば、次元の数だけそろう。（証明終）</p></details>
 
+<p>固有値の違う固有ベクトルどうしなら、選ぶまでもなく直交する。\(H\boldsymbol a=\lambda\boldsymbol a\)、\(H\boldsymbol b=\mu\boldsymbol b\) なら、\(\lambda\,\boldsymbol a^\dagger\boldsymbol b=(H\boldsymbol a)^\dagger\boldsymbol b=\boldsymbol a^\dagger H\boldsymbol b=\mu\,\boldsymbol a^\dagger\boldsymbol b\) となり、\(\lambda\ne\mu\) なら \(\boldsymbol a^\dagger\boldsymbol b=0\) だからである。</p>
+
 <p>実数の対称行列は、エルミート行列の特別な場合である。固有値が実数なので、固有ベクトルも実数で選べる。固有値が重なっていても、直交する固有ベクトルが足りなくなることはない。</p>
 
-<p>ユニタリ行列では、固有値の絶対値が1になる。長さが変わらないのだから、伸び縮みの倍率は1しかない。回転の行列の固有値が \(\cos\theta\pm\ii\sin\theta\) だったのは、その例である。</p>
+<p>ユニタリ行列では、固有値の絶対値が1になる。長さが変わらないのだから、伸び縮みの倍率は1しかない。平面の回転の行列では、\(\lambda^2-2\lambda\cos\theta+1=0\) から \(\lambda=\cos\theta\pm\ii\sin\theta\) となり、確かに絶対値は1である。</p>
 
 
 <h2 id="s6" data-s="6 質量が違うときの基準振動"><span class="n">6</span>質量が違うときの基準振動</h2>
@@ -186,7 +188,7 @@
   </ol>
 </div>
 
-<p>これで、定理2が使える。\(\boldsymbol y\) の固有ベクトルは直交する。もとの \(\boldsymbol q\) に戻すと、二つの振動の形 \(\boldsymbol a,\boldsymbol b\) は、質量の重みをつけた意味で直交する。</p>
+<p>これで、定理2が使える。かっこの中の行列の固有ベクトルは、直交するように選べる（振動数が違えば、必ず直交する）。もとの \(\boldsymbol q\) に戻すと、二つの振動の形 \(\boldsymbol a,\boldsymbol b\) は、質量の重みをつけた意味で直交する。</p>
 
 \[\sum_im_ia_ib_i=0\]
 
@@ -194,13 +196,13 @@
 
 
 <h2 id="s7" data-s="7 どんな行列も、回して、伸ばして、回す"><span class="n">7</span>どんな行列も、回して、伸ばして、回す</h2>
-<p>正方形でなくても、対称でなくても使える、便利な分解がある。\(A^{\mathsf T}A\) は、どんな実数の行列 \(A\) でも対称で、\(\boldsymbol x\cdot A^{\mathsf T}A\boldsymbol x=|A\boldsymbol x|^2\ge0\) から、固有値は0以上である。その固有ベクトルを \(\boldsymbol v_i\)、固有値を \(\sigma_i^2\) とすると、\(A\boldsymbol v_i\) どうしは直交し、長さは \(\sigma_i\) になる。</p>
+<p>正方形でなくても、対称でなくても使える、便利な分解がある。\(A^{\mathsf T}A\) は、どんな実数の行列 \(A\) でも対称で、\(\boldsymbol x\cdot A^{\mathsf T}A\boldsymbol x=|A\boldsymbol x|^2\ge0\) から、固有値は0以上である。長さ1の、互いに直交する固有ベクトルを \(\boldsymbol v_i\)、固有値を \(\sigma_i^2\) とすると、\(A\boldsymbol v_i\cdot A\boldsymbol v_j=\boldsymbol v_i\cdot A^{\mathsf T}A\boldsymbol v_j=\sigma_j^2\,\boldsymbol v_i\cdot\boldsymbol v_j\) なので、\(A\boldsymbol v_i\) どうしは直交し、長さは \(\sigma_i\) になる。\(\boldsymbol v_i\) を並べて \(V\)、\(A\boldsymbol v_i/\sigma_i\) を並べて \(U\) とすれば（\(\sigma_i=0\) の分は、直交するように補う）、\(AV=U\Sigma\) となる。</p>
 
 <div class="key"><b>特異値分解</b>
 \[A=U\Sigma V^{\mathsf T}\]
 <p>\(U\) と \(V\) は直交行列。\(\Sigma\) は、対角線に0以上の数 \(\sigma_i\)（特異値）を並べたもの。</p></div>
 
-<p>どんな線形写像も、「回して、軸の向きに伸ばし、もう一度回す」だけでできている。円は、必ず楕円に移る。写真のデータを圧縮するときは、大きい特異値だけを残す。位相空間の小さな円が、時間とともに細長い楕円に引きのばされていく速さも、この \(\sigma\) で測る。</p>
+<p>どんな線形写像も、「回して、軸の向きに伸ばし、もう一度回す」だけでできている（「回す」には、裏返しを伴うものも含める）。円は、必ず楕円に移る（つぶれて線分や点になる場合も含む）。写真のデータを圧縮するときは、大きい特異値だけを残す。位置と運動量を座標にとった平面の、小さな円が、時間とともに細長い楕円に引きのばされていく速さも、この \(\sigma\) で測る。</p>
 
 <h2 id="s8" data-s="8 この数学が使われる場所"><span class="n">8</span>この数学が使われる場所</h2>
 
