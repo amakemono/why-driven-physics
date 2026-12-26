@@ -14,6 +14,8 @@ browse(async ({ cmd, ev, open, errors }) => {
       const lap = await ev(`[...document.querySelectorAll('.chain')].flatMap(c=>{const f=[...c.querySelectorAll('.l,.r,.lr')].map(e=>e.getBoundingClientRect());return [...c.querySelectorAll('.nt,.rem')].filter(n=>{const p=n.getBoundingClientRect();return p.width&&f.some(q=>q.width&&Math.min(p.right,q.right)-Math.max(p.left,q.left)>2&&Math.min(p.bottom,q.bottom)-Math.max(p.top,q.top)>3)}).map(n=>n.textContent.slice(0,20))})`);
       if (lap.length) wide.push(`${w}pxで式と説明が重なる：${lap.slice(0, 3).join('、')}`); }
     say(!bad.length && !wide.length && !errors.length, f, ...bad, ...wide, ...errors);
+    const rep = await ev(`[...document.querySelectorAll('.rep,.repb')].map(a=>decodeURIComponent(a.href)).filter(u=>!u.startsWith('https://github.com/amakemono/why-driven-physics/issues/new?')||/file:|Users/.test(u)||!u.includes('https://amakemono.github.io/why-driven-physics/${f}')).length+(document.querySelector('.repb')?0:1)`);
+    if (rep) say(false, f, '「知らせる」のリンクがないか、公開ページ以外の場所が入っている');
     if (await ev('!!document.querySelector(".aiui")')) {
       await cmd('Emulation.setDeviceMetricsOverride', { width: 1300, height: 900, deviceScaleFactor: 1, mobile: false }); await cmd('Page.bringToFront');
       const n = await ev('document.querySelectorAll("[name=aiq]").length'), size = []; let same = true;

@@ -276,13 +276,46 @@
     });
   }
 
+  /* ---------- わかりにくい所を知らせる ----------
+     GitHubのIssueを書く画面を、場所と引用を入れて開く。ただのリンクなので、通信もAPIキーも要らない。
+     ・節の見出し、問題の見出し、ページの下に置く。文字を選ぶと、画面の下にも出る
+     ・file:// で開いていても、書きこむのは公開ページのURL（手元のフォルダの場所を外に出さないため） */
+  const repo = 'https://github.com/amakemono/why-driven-physics', site = 'https://amakemono.github.io/why-driven-physics/';
+  TB.reportUrl = (at, quote) => {
+    const page = location.href.replace(/[?#].*$/, '').slice(TB.base.length), name = at && (at.dataset.s || ($('h3', at) || at).textContent).replace(/\s+/g, ' ').trim().replace(/^(問\d+)/, '$1 ').slice(0, 60);
+    const body = `場所：${D.title}${name ? ' ／ ' + name : ''}\n${site}${page}${at ? '#' + at.id : ''}\n\n${quote ? quote.split('\n').map((l) => '> ' + l).join('\n') + '\n\n' : ''}気になること（「？」だけでもかまいません）：\n`;
+    return `${repo}/issues/new?title=${encodeURIComponent(`わかりにくい所：${D.title}${name ? ' ／ ' + name : ''}`)}&body=${encodeURIComponent(body)}`;
+  };
+  const placeOf = (n) => n.closest('.prob,[id^="t-"]') || $$('main h2[id]').filter((h) => h === n || h.contains(n) || h.compareDocumentPosition(n) & 4).pop() || null;
+  function quoteOf(r) {   // 式は、見た目の文字ではなくTeXで写す。式の途中から選ばれていたら、式全体に広げる
+    r = r.cloneRange(); const of = (n) => (n.nodeType === 1 ? n : n.parentElement).closest('.katex'), a = of(r.startContainer), b = of(r.endContainer);
+    if (a) r.setStartBefore(a); if (b) r.setEndAfter(b);
+    const f = D.createElement('div'); f.append(r.cloneContents());
+    for (const k of $$('.katex', f)) k.replaceWith('`' + ($('annotation', k)?.textContent || '式') + '`');
+    for (const x of $$('p,li,h2,h3,h4,tr,div', f)) x.append('\n');
+    const t = f.textContent.replace(/[^\S\n]+/g, ' ').replace(/ ?\n\s*/g, '\n').trim(); return t.length > 300 ? t.slice(0, 300) + '…' : t;
+  }
+  function report() {
+    const a = (at) => { const e = el('<a class="rep" target="_blank" rel="noopener" aria-label="ここのわかりにくい所を知らせる" title="わかりにくい所や間違いを、GitHubで知らせる"></a>'); e.href = TB.reportUrl(at); return e; };   // 文字はCSSで出す（見出しの文字を、目次や検索に使うため）
+    if (D.body.dataset.ch) for (const h of $$('main h2[id]')) h.append(a(h));
+    for (const p of $$('.prob[id]')) $('h3', p)?.append(a(p));
+    const f = el('<a class="btn main repf" target="_blank" rel="noopener" hidden>ここがわかりにくい</a>'); D.body.append(f); let wait;
+    D.addEventListener('selectionchange', () => {
+      clearTimeout(wait); wait = setTimeout(() => {   // 押した瞬間に選択が外れる端末があるので、少し待ってから消す
+        const s = getSelection(), n = s.rangeCount && s.getRangeAt(0).startContainer, e = n && (n.nodeType === 1 ? n : n.parentElement), q = !s.isCollapsed && e && e.closest('main,.hero') && quoteOf(s.getRangeAt(0));
+        f.hidden = !q; if (q) f.href = TB.reportUrl(placeOf(e), q);
+      }, 400);
+    });
+  }
+
   /* ---------- 起動 ---------- */
   D.addEventListener('DOMContentLoaded', () => {
     bar();
     TB.page && TB.page();           // 各ページが本文を組み立てる場合
     TB.deriv(D); TB.render(D.body); numbers(); TB.toc(); anatomy(); quiz();
     TB.sims && TB.sims(); TB.ai && TB.ai();
-    D.body.append(el(`<footer class="foot">この本はAIを使って執筆しており、間違いを含む可能性があります。<a href="${TB.base}outline.html#ai">AIと作り、AIと学ぶ</a><br>数式表示：KaTeX（MITライセンス）</footer>`));
+    D.body.append(el(`<footer class="foot">この本はAIを使って執筆しており、間違いを含む可能性があります。<a href="${TB.base}outline.html#ai">AIと作り、AIと学ぶ</a><br><a class="repb" target="_blank" rel="noopener">わかりにくい所や間違いを知らせる</a>（GitHubのアカウントが必要です。書いた内容は公開されます）<br>数式表示：KaTeX（MITライセンス）</footer>`));
+    $('.repb').href = TB.reportUrl(); report();
     if (location.hash) { const t = D.getElementById(decodeURIComponent(location.hash.slice(1))); if (t) { if (t.tagName === 'DETAILS') t.open = true; t.scrollIntoView({ behavior: 'instant' }); } }
     D.documentElement.dataset.ready = '1';
   });

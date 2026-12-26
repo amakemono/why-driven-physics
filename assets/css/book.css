@@ -376,6 +376,13 @@ dialog.find .none{padding:14px 20px;color:var(--ink2);margin:0}
 
 .foot{border-top:1px solid var(--rule);font-size:13.5px;color:var(--ink2);padding:22px max(16px,2.5vw) 40px;text-align:center}
 
+/* わかりにくい所を知らせる（GitHubのIssueを開く） */
+.rep{display:inline-block;margin-left:.6em;padding:6px 4px;font:400 13px/1.4 var(--gothic,sans-serif);color:var(--ink2);text-decoration:none;vertical-align:middle;white-space:nowrap}
+.rep::after{content:"わかりにくい？";border-bottom:1px dotted currentColor}
+.rep:hover{color:var(--volt)}
+.repf{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:70;display:inline-flex;align-items:center;min-height:46px;padding:4px 22px;text-decoration:none;box-shadow:0 6px 20px #0004}
+.repf[hidden]{display:none}
+
 /* ---- 画面幅 ---- */
 @media(max-width:1180px){
   :root{--mg:236px;--gap:28px}
@@ -411,7 +418,7 @@ dialog.find .none{padding:14px 20px;color:var(--ink2);margin:0}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
 @media print{
-  .ai,.bar,.toc,.sim .ctls,.sim .btns,.tools,.next,.foot,.deriv .ctl button{display:none!important}
+  .ai,.bar,.toc,.sim .ctls,.sim .btns,.tools,.next,.foot,.rep,.repf,.deriv .ctl button{display:none!important}
   .page{display:block}
   body{font-size:10.5pt}.hero{color:#000;background:none}.hero canvas{display:none}
   .box,.sim,.prob{break-inside:avoid}
