@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>極限と微分（微分積分 第2章）</title>
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<style>
+.uses{columns:2 280px;column-gap:40px;list-style:none;padding:0!important}
+.uses li{break-inside:avoid;border-top:1px solid var(--rule);padding:9px 0;margin:0!important;font-size:14.5px;line-height:1.7}
+.uses a{color:var(--t-physics);font-weight:700}
+</style>
+</head>
+<body data-vol="math" data-ch="ca-02">
+<div class="hero"><div class="in">
+  <div>
+    <p class="where"><a href="../outline.html#ca">数学編 ・ 微分積分</a> ・ 第2章</p>
+    <h1>極限と微分</h1>
+    <p class="ask">「一瞬の速さ」は、0÷0にならずに、どう決められるのか</p>
+    <p class="lead">速さは「道のり÷時間」である。では、一瞬の速さは、0 m÷0秒なのだろうか。この章では、割り算の答えではなく「近づいていく先」を使って、変化の速さを決める。そこから、力学で毎日のように使う微分の計算法を、すべて導く。</p>
+  </div>
+  <canvas data-sim="heroTangent" role="img" aria-label="曲線の上を動く点と、その点での接線"></canvas>
+</div></div>
+
+<div class="page">
+<nav class="toc"></nav>
+<main class="text">
+
+<section class="goals">
+  <div><h2>この章でできるようになること</h2>
+    <ul>
+      <li>極限とは何かを、「0を入れる」との違いがわかるように説明できる</li>
+      <li>積、合成関数、逆関数の微分を導いて使える</li>
+      <li>三角関数、指数関数、対数の微分を導ける</li>
+      <li>1階と2階の微分から、グラフの山と谷を見分けられる</li>
+      <li>平均値の定理を使って、「微分が0なら一定」を示せる</li>
+    </ul></div>
+  <div><h2>先に知っておくこと</h2>
+    <ul>
+      <li><a data-ch="ca-01"></a>（とくに加法定理と、数 \(\ee\)）</li>
+      <li>この章を使う物理：<a data-ch="cm-01"></a></li>
+    </ul></div>
+</section>
+<p>「一瞬の速さ」は、0÷0にならずに、どう決められるのか</p>
+<p>lead: 速さは「道のり÷時間」である。では、一瞬の速さは、0 m÷0秒なのだろうか。この章では、割り算の答えではなく「近づいていく先」を使って、変化の速さを決める。そこから、力学で毎日のように使う微分の計算法を、すべて導く。</p>
+<p>hero: heroTangent</p>
+<p>alt: 曲線の上を動く点と、その点での接線</p>
+<p>goal: 極限とは何かを、「0を入れる」との違いがわかるように説明できる</p>
+<p>goal: 積、合成関数、逆関数の微分を導いて使える</p>
+<p>goal: 三角関数、指数関数、対数の微分を導ける</p>
+<p>goal: 1階と2階の微分から、グラフの山と谷を見分けられる</p>
+<p>goal: 平均値の定理を使って、「微分が0なら一定」を示せる</p>
+<p>pre: <a data-ch="ca-01"></a>（とくに加法定理と、数 \(\ee\)）</p>
+<p>pre: この章を使う物理：<a data-ch="cm-01"></a></p>
+<p>next: ../physics/cm-01.html | 物理へ戻る | 力学 第1章「運動の記述」</p>
+<p>use: 物理の法則の多くは、量そのものではなく、量の<strong>変わり方</strong>を決める。だから、微分は物理の文章を読むための文法になる。変数がいくつもあるときの微分は<a data-ch="ca-05"></a>で、変わり方からもとの量に戻る計算は<a data-ch="ca-04"></a>で扱う。</p>
+
+
+<h2 id="s1" data-s="1 0÷0の、その手前"><span class="n">1</span>0÷0の、その手前</h2>
+<p>落とした球は、\(t\) 秒間に \(4.9t^2\) m落ちる。1秒後の、ちょうどその瞬間の速さはいくらだろうか。1秒から2秒までの平均なら、\((19.6-4.9)/1=14.7\) m/sと求められる。しかし、その間にも速さは増えている。知りたいのは、1秒の瞬間の値である。</p>
+
+<p>「瞬間」だからと、間隔を0秒にすれば、進む道のりも0 mになる。0÷0では、何も決まらない。では、0にはせず、0に近づけていくとどうなるだろうか。</p>
+
+<div class="scroll"><table style="min-width:420px">
+  <thead><tr><th>間隔 \(h\)（秒）</th><th>1</th><th>0.1</th><th>0.01</th><th>0.001</th></tr></thead>
+  <tbody>
+    <tr><td>1秒から \(1+h\) 秒までの平均の速さ（m/s）</td><td>14.7</td><td>10.29</td><td>9.849</td><td>9.8049</td></tr>
+  </tbody></table></div>
+
+<p>値は、9.8に向かって落ち着いていく。\(h=0\) での値は計算できないのに、近づいていく先は、はっきりしている。この「行き先」を、一瞬の速さと決めればよい。</p>
+
+<ul class="asks">
+  <li><b>「近づいていく先」を、どう計算すればよいのか</b><a href="#s2">第2節</a></li>
+  <li><b>複雑な関数の変化を、簡単な関数から組み立てられるか</b><a href="#s3">第3節</a></li>
+  <li><b>なぜ、数 \(\ee\) を底に選ぶと、微分が簡単になるのか</b><a href="#s4">第4節</a></li>
+  <li><b>山の頂上と谷の底を、式だけで見分けられるか</b><a href="#s6">第6節</a></li>
+</ul>
+
+
+<h2 id="s2" data-s="2 近づいていく先を、計算する"><span class="n">2</span>近づいていく先を、計算する</h2>
+<p>上の表の計算を、文字のまま行ってみよう。</p>
+
+<div class="deriv" data-title="1秒後の速さを求める">
+  <ol>
+    <li>\[\frac{4.9(1+h)^2-4.9}{h}&=\frac{4.9\,(2h+h^2)}{h}\]<p>かっこを開く。1の項は打ち消し合う</p></li>
+    <li>\[&=4.9\,(2+h)\]<p>\(h\ne0\) なので、\(h\) で約分できる</p></li>
+  </ol>
+</div>
+
+<p>\(h\) は0ではないので、約分してよい。約分した後の式なら、\(h\) を0に近づけたときの行き先は、\(4.9\times2=9.8\) と読みとれる。割り算を済ませてから近づけるので、0÷0は一度も現れない。</p>
+
+<p>\(h\) を0に近づけたとき、\(g(h)\) が限りなく \(A\) に近づくことを、\(\displaystyle\lim_{h\to0}g(h)=A\) と書き、\(A\) を<strong>極限</strong>という。「限りなく近づく」とは、どんなに小さな許容差を決められても、\(h\) を十分0に近くとれば、\(g(h)\) と \(A\) の差をその中に収められる、という意味である。\(h=0\) での \(g\) の値は、使わない。なくてもよい。</p>
+
+<div class="key"><b>微分係数と導関数</b>
+\[f'(t)=\lim_{h\to0}\frac{f(t+h)-f(t)}{h}\]
+<p>極限が一つに決まるとき、\(f\) は \(t\) で微分できるという。\(t\) を動かして得られる関数 \(f'\) を導関数といい、\(\dv{f}{t}\) とも書く。時間での微分は、\(\dot f\) とも書く。</p></div>
+
+<p>グラフの上では、2点を結ぶ直線の傾きが、接線の傾きに近づくことを表している。</p>
+
+<figure class="sim" data-sim="secline">
+  <figcaption><b>2点を近づける</b>間隔 \(h\) を縮めると、2点を結ぶ直線は、どんな直線に近づくだろうか。関数を替えて比べよう。</figcaption>
+  <ol class="try">
+    <li>放物線では、\(h\) を正の側と負の側から縮めて、傾きの行き先を比べよう。</li>
+    <li>折れ線（\(|t|\)）の角で、同じことをしよう。行き先は一つに決まるか。</li>
+  </ol>
+</figure>
+
+<p>折れ線の角では、右から近づけると傾きは1、左からなら \(-1\) になる。行き先が一つに決まらないので、角では微分できない。衝突の瞬間の速度が、これにあたる。</p>
+
+<p>もう一つ、読みかえておくと役に立つ。\(h\) が小さいとき、</p>
+
+<div data-eq="linear-approx">\[f(t+h)=f(t)+f'(t)\,h+(\text{$h$ で割っても0に近づく、小さなずれ})\]</div>
+
+<p>である。<strong>微分できるとは、近くで拡大して見れば、直線とみなせること</strong>である。この章の公式は、すべてこの見方から出てくる。</p>
+
+<h3>べき乗の微分</h3>
+<p>\(t^n\)（\(n\) は自然数）では、\((t+h)^n=t^n+n\,t^{n-1}h+(h^2\text{ 以上の項})\) なので、\(h\) で割って近づければよい。</p>
+
+\[(t^n)'=n\,t^{n-1}\]
+
+<h3>微分できない「つながった」関数もある</h3>
+<p>微分できる関数は、必ずつながっている（連続である）。<a data-eq="linear-approx"></a>で \(h\to0\) とすれば、\(f(t+h)\to f(t)\) となるからである。逆は成り立たない。折れ線の角は、つながっているが、微分できない。</p>
+
+
+<h2 id="s3" data-s="3 組み立てた関数を、微分する"><span class="n">3</span>組み立てた関数を、微分する</h2>
+<p>定義に戻って毎回計算するのは大変である。簡単な関数を、足す、かける、中に入れる、という操作で組み立てたなら、微分も、部品の微分から組み立てられないだろうか。足し算と定数倍は、そのまま \((af+bg)'=af'+bg'\) でよい。問題は、残りの二つである。</p>
+
+<fieldset class="quiz guess"><legend>予想　\((fg)'\) は、\(f'g'\) と等しいだろうか。</legend>
+  <div class="opts">
+    <button>等しい<span class="fb">足し算ではうまくいったので、期待したくなる。\(f=g=t\) で試してみよう。</span></button>
+    <button>等しくない<span class="fb">\(f=g=t\) なら、左辺は \((t^2)'=2t\)、右辺は \(1\times1=1\) である。では、正しい式はどうなるだろうか。</span></button>
+  </div>
+</fieldset>
+
+<p>縦が \(f\)、横が \(g\) の長方形の面積を思い浮かべるとよい。縦と横がわずかに伸びると、増える面積は、上の帯 \(f'h\times g\) と、右の帯 \(f\times g'h\) と、角の小さな長方形 \(f'h\times g'h\) の和になる。角の面積は \(h^2\) に比例するので、\(h\) で割っても、0に近づいて消える。</p>
+
+<div class="thm"><b>定理1（積の微分）</b>
+\[(fg)'=f'g+fg'\]</div>
+
+<details class="proof"><summary>証明</summary>
+<p>同じ \(f(t)g(t+h)\) を引いて足し、二つに分ける。</p>
+\[\frac{f(t+h)g(t+h)-f(t)g(t)}{h}=\frac{f(t+h)-f(t)}{h}\,g(t+h)+f(t)\,\frac{g(t+h)-g(t)}{h}\]
+<p>\(h\to0\) とすると、\(g\) は連続なので \(g(t+h)\to g(t)\) となり、右辺は \(f'g+fg'\) に近づく。（証明終）</p></details>
+
+<p>次に、関数の中に関数が入っている場合を考える。たとえば \(\cos(3t)\) は、\(\theta=3t\) を \(\cos\theta\) に入れたものである。\(t\) が少し動くと、\(\theta\) は \(\theta'\) 倍動き、それを受けて、外の関数がさらに \(f'\) 倍動く。歯車を二つつないだときと同じで、倍率はかけ算になる。</p>
+
+<div class="thm"><b>定理2（合成関数の微分）</b>
+\[\dv{}{t}f(\theta(t))=f'(\theta(t))\,\dv{\theta}{t}\]</div>
+
+<details class="proof"><summary>証明</summary>
+<p>\(t\) が \(h\) 動いたときの \(\theta\) の動きを \(k=\theta(t+h)-\theta(t)\) とする。\(h\to0\) なら \(k\to0\) である。<a data-eq="linear-approx"></a>から \(f(\theta+k)-f(\theta)=f'(\theta)k+\varepsilon k\) と書け、\(k\to0\) のとき \(\varepsilon\to0\) である（\(k=0\) のときは \(\varepsilon=0\) とする）。両辺を \(h\) で割ると</p>
+\[\frac{f(\theta+k)-f(\theta)}h=\bigl(f'(\theta)+\varepsilon\bigr)\frac kh\]
+<p>となり、\(k/h\to\dv{\theta}{t}\)、\(\varepsilon\to0\) から、定理の式になる。\(\theta\) が止まっていて \(k=0\) となることがあっても、この形なら0で割らずに済む。（証明終）</p></details>
+
+<p>割り算の微分は、この二つから作れる。\((1/g)'\) は、外側の関数が \(1/\theta\) の場合で、\((1/\theta)'=-1/\theta^2\) だから \(-g'/g^2\) である。これに \(f\) をかけて、積の微分を使う。</p>
+
+\[\left(\frac fg\right)'=\frac{f'g-fg'}{g^2}\]
+
+<p>\((1/\theta)'=-1/\theta^2\) は、定義の式で通分すれば確かめられる。</p>
+
+<fieldset class="quiz"><legend>確認　\(x(t)\) が時間とともに変わるとき、\(\dv{}{t}x^2\) はどれか。</legend>
+  <div class="opts">
+    <button>\(2x\)<span class="fb">\(x\) で微分しただけである。\(x\) 自身も時間とともに変わるので、中身の微分をかける必要がある。</span></button>
+    <button data-ok>\(2x\dot x\)<span class="fb">外側の微分 \(2x\) に、中身の微分 \(\dot x\) をかける。運動エネルギーの変化を調べるときに、くり返し使う。</span></button>
+    <button>\(\dot x^2\)<span class="fb">微分してから2乗している。2乗してから微分する場合とは違う。</span></button>
+  </div>
+</fieldset>
+
+
+<h2 id="s4" data-s="4 三角関数と指数関数の微分"><span class="n">4</span>三角関数と指数関数の微分</h2>
+<p>部品として残っているのは、三角関数と指数関数である。どちらも、加法の規則が使えるので、\(h\) を含む部分だけを切り離せる。</p>
+
+<h3>三角関数</h3>
+<p>必要になるのは、小さな角 \(h\) についての、\(\sin h/h\) の行き先である。半径1の円で、角 \(h\)（\(0\lt h<\frac\pi2\)）の扇形を、内側の三角形と外側の直角三角形ではさむ。</p>
+
+<figure class="fig" data-fig="sinsqueeze"><figcaption><b>扇形を、二つの三角形ではさむ</b>半径1の円の、角度hの扇形。内側の三角形、扇形、外側の直角三角形の順に、面積が大きくなる。</figcaption>
+<!--fig-->
+<div class="stage">
+<svg viewBox="0 0 400 230" role="img" aria-label="半径1、角度hの扇形。内側に高さがサインhの三角形、外側に高さがタンジェントhの直角三角形" style="max-width:460px"><path class="a" d="M40 196L310 196L310 27.3Z" stroke-width="1.8"/><path class="x f" d="M40 196L310 196L309.9 189.7L309.7 183.4L309.3 177.2L308.8 170.9L308.2 164.7L307.4 158.4L306.4 152.2L305.3 146L304.1 139.9L302.7 133.7L301.2 127.6L299.5 121.6L297.7 115.6L295.8 109.6L293.7 103.7L291.5 97.8L289.1 92L286.7 86.2L284 80.5L281.3 74.8L278.4 69.2L275.4 63.7L272.2 58.3L269 52.9Z" stroke-width="1.8" fill-opacity="0.16"/><path class="v" d="M40 196L310 196L269 52.9Z" stroke-width="2"/><path class="v" d="M269 52.9L269 196" stroke-width="1.8" stroke-dasharray="5 4"/><path class="k" d="M90 196L90 194.8L89.9 193.7L89.9 192.5L89.8 191.4L89.7 190.2L89.5 189L89.3 187.9L89.1 186.7L88.9 185.6L88.7 184.5L88.4 183.3L88.1 182.2L87.7 181.1L87.4 180L87 178.9L86.6 177.8L86.1 176.7L85.7 175.7L85.2 174.6L84.7 173.6L84.1 172.5L83.6 171.5L83 170.5L82.4 169.5" stroke-width="1.5"/><circle class="k f" cx="269" cy="52.9" r="4"/><text class="k" x="108" y="182"><tspan class="i">h</tspan></text><text class="k" x="175" y="218"><tspan class="r">1</tspan></text><text class="v" x="259" y="144.5" text-anchor="end"><tspan class="r">sin</tspan><tspan class="i">h</tspan></text><text class="a" x="318" y="111.6" text-anchor="start"><tspan class="r">tan</tspan><tspan class="i">h</tspan></text></svg>
+</div>
+<!--/fig--></figure>
+
+<p>面積を比べると \(\frac12\sin h<\frac12h<\frac12\tan h\) なので、整理すると \(\cos h<\dfrac{\sin h}{h}<1\) となる。\(h\to0\) で \(\cos h\to1\) だから、はさまれた値も1に近づく。\(h\) が負でも、\(\sin h/h\) の値は変わらないので、同じである。</p>
+
+\[\lim_{h\to0}\frac{\sin h}{h}=1\]
+
+<p>この極限がちょうど1になるのは、角度をラジアンで測ったからである。度で測ると \(\pi/180\) になってしまう。もう一つ、\(\dfrac{\cos h-1}{h}=-\dfrac{\sin h}{h}\cdot\dfrac{\sin h}{1+\cos h}\to0\) も使う（分母と分子に \(1+\cos h\) をかけた）。</p>
+
+<div class="deriv" data-title="正弦の微分">
+  <ol>
+    <li>\[\frac{\sin(t+h)-\sin t}{h}&=\frac{\sin t\cos h+\cos t\sin h-\sin t}{h}\]<p>加法定理</p></li>
+    <li>\[&=\sin t\,\frac{\cos h-1}{h}+\cos t\,\frac{\sin h}{h}\]<p>\(h\) を含む部分を切り離す</p></li>
+    <li>\[&\to\cos t\]<p>\(h\to0\) とする</p></li>
+  </ol>
+</div>
+
+<p>余弦も同じである。合成関数の微分と合わせて、次のようになる。</p>
+
+<div class="key"><b>三角関数の微分</b>
+\[\dv{}{t}\sin\omega t=\omega\cos\omega t,\qquad\dv{}{t}\cos\omega t=-\omega\sin\omega t\]</div>
+
+<p>2回微分すると、もとの関数の \(-\omega^2\) 倍に戻る。ばねの運動方程式 \(\ddot x=-\omega^2x\) を、三角関数が満たすのは、このためである。</p>
+
+<h3>指数関数</h3>
+<p>\(a^t\) では、\(\dfrac{a^{t+h}-a^t}h=a^t\cdot\dfrac{a^h-1}h\) となる。微分は、<strong>いまの値に、底だけで決まる数をかけたもの</strong>である。底が2ならその数は約0.69、3なら約1.10で、2と3の間に、ちょうど1になる底がある。それが \(\ee\) である。</p>
+
+<div class="deriv" data-title="底が e なら、余分な数がつかない">
+  <p>前の章の \(\ee^h=\lim(1+h/n)^n\) を使い、\(\dfrac{\ee^h-1}{h}\) をはさむ。\(|h|<1\) とする。</p>
+  <ol>
+    <li>\[1+h\le\ee^h&\le\frac1{1-h}\]<p>\(n>1\) なら \((1+\frac hn)^n\ge1+h\)。二つ目は、\(h\) を \(-h\) に替えて逆数をとる</p></li>
+  </ol>
+  <p>両側から1を引き、\(h\) で割る（\(h<0\) なら、不等号の向きが両方とも入れかわる）。</p>
+  <ol>
+    <li>\[1&\ \text{と}\ \frac1{1-h}\ \text{の間に}\ \frac{\ee^h-1}h\]<p>\(h\to0\) とすると、どちらの端も1に近づく</p></li>
+  </ol>
+</div>
+
+<p>したがって、次の大切な式を得る。</p>
+
+<div class="key"><b>指数関数の微分</b>
+\[\dv{}{t}\ee^{kt}=k\,\ee^{kt}\]
+<p>微分しても形が変わらず、\(k\) 倍になるだけである。</p></div>
+
+<p>一つ目の不等式は、\((1+\frac hn)^n\) を開いた最初の2項が \(1+h\) であることから、\(h\ge0\) ではすぐにわかる。\(-1\lt h<0\) でも成り立つ（ベルヌーイの不等式。\(x\ge-1\) なら \((1+x)^n\ge1+nx\) となることを、\(n\) を一つずつ増やして確かめる）。</p>
+
+
+<h2 id="s5" data-s="5 逆にたどる関数の微分"><span class="n">5</span>逆にたどる関数の微分</h2>
+<p>対数は、指数関数を逆にたどるものだった。逆関数のグラフは、縦軸と横軸を入れかえたものなので、接線の傾きは逆数になる。</p>
+
+<p>\(y=\ln t\) とは、\(\ee^y=t\) のことである。両辺を \(t\) で微分すると、左辺は合成関数の微分で \(\ee^y\,y'\)、右辺は1。よって \(y'=1/\ee^y=1/t\) である。</p>
+
+<div class="key"><b>対数の微分</b>
+\[\dv{}{t}\ln t=\frac1t\quad(t>0),\qquad\dv{}{t}\ln u(t)=\frac{\dot u}{u}\quad(u>0)\]</div>
+
+<p>二つ目の式の右辺は、「1秒あたり、何割変わるか」という<strong>割合の変化</strong>を表す。対数の微分は、割合で語れる量を扱うときの、いちばん短い言葉である。</p>
+
+<p>この式から、指数が自然数でないべき乗も、一度に片づく。\(u=t^\alpha\) なら \(\ln u=\alpha\ln t\) なので、\(\dot u/u=\alpha/t\)、つまり \((t^\alpha)'=\alpha\,t^{\alpha-1}\) である。たとえば \(\sqrt t\) の微分は \(\frac1{2\sqrt t}\) になる。</p>
+
+<p>逆三角関数も、同じ手順で求められる。\(y=\arctan t\)（\(\tan y=t\)、\(|y|<\frac\pi2\)）では、\((\tan y)'=1+\tan^2y\) を使って、\((\arctan t)'=\dfrac1{1+t^2}\)。\(y=\arcsin t\) では \(\dfrac1{\sqrt{1-t^2}}\)（\(|t|<1\)）となる。</p>
+
+
+<h2 id="s6" data-s="6 山と谷を、式で見分ける"><span class="n">6</span>山と谷を、式で見分ける</h2>
+<p>つり合いの位置を探すとき、物理では、位置エネルギーのグラフの谷底を探す。グラフを描かずに、式だけから、山と谷を見つけられるだろうか。</p>
+
+<p>山の頂上でも谷の底でも、接線は水平になる。だから、まず \(f'(a)=0\) となる所を探す。次に、その両側を見る。谷の底では、左が下り坂、右が上り坂なので、\(f'\) は負から正へ増えていく。つまり、\(f'\) の微分である \(f''\) が正になる。</p>
+
+<div class="thm"><b>定理3（極大と極小の判定）</b>
+<p>\(f'(a)=0\) とする。</p>
+<ul>
+  <li>\(f''(a)>0\) なら、\(f\) は \(a\) で極小（谷の底）になる。</li>
+  <li>\(f''(a)<0\) なら、\(f\) は \(a\) で極大（山の頂上）になる。</li>
+</ul>
+<p>\(f''(a)=0\) のときは、これだけでは決まらない。</p></div>
+
+<details class="proof"><summary>証明</summary>
+<p>\(f''(a)>0\) とする。\(f''(a)=\lim\frac{f'(a+h)-f'(a)}h=\lim\frac{f'(a+h)}h\) が正なので、\(h\) が十分小さければ、\(f'(a+h)\) は \(h\) と同じ符号をもつ。つまり、\(a\) の左では減り、右では増えるので、\(a\) で極小になる（「微分が正なら増える」ことは、次の節で示す）。\(f''(a)<0\) のときも同じである。（証明終）</p></details>
+
+<p>\(f''(a)=0\) で決まらないことは、例を見ればわかる。\(t^4\) は \(t=0\) で谷、\(-t^4\) は山、\(t^3\) はどちらでもないが、どれも \(f'(0)=f''(0)=0\) である。</p>
+
+<aside class="mnote"><b>極小と最小</b><p>極小は「近くの中で一番小さい」という意味で、全体で一番小さいとは限らない。となりに、もっと深い谷があるかもしれない。</p></aside>
+
+
+<h2 id="s7" data-s="7 微分が0なら、本当に止まっているか"><span class="n">7</span>微分が0なら、本当に止まっているか</h2>
+<p>速度がずっと0なら、位置は変わらない。当たり前に聞こえるが、微分は「一点での行き先」として決めたものである。一点ずつの情報から、離れた2点の値が同じだと、どうして言えるのだろうか。それを保証するのが、次の定理である。</p>
+
+<div class="thm"><b>定理4（平均値の定理）</b>
+<p>\(f\) が \(a\le t\le b\) で連続で、\(a\lt t\lt b\) で微分できるなら、次の式を満たす \(c\) が \(a\) と \(b\) の間にある。</p>
+\[\frac{f(b)-f(a)}{b-a}=f'(c)\]</div>
+
+<p>車で100 kmを1時間で走ったなら、途中のどこかで、速度計はちょうど時速100 kmを指していた、ということである。</p>
+
+<details class="proof"><summary>証明</summary>
+<p>\(f\) から、両端を結ぶ直線を引いた \(g(t)=f(t)-f(a)-\frac{f(b)-f(a)}{b-a}(t-a)\) を考える。\(g(a)=g(b)=0\) である。連続な関数は、閉じた区間で最大値と最小値をとる。両方とも0なら \(g\) はずっと0で、どこでも \(g'=0\) である。そうでなければ、最大か最小のどちらかを、両端でない点 \(c\) でとる。そこでは、左右から近づけた傾きの符号が逆か0なので、行き先は \(g'(c)=0\) しかない。\(g'(c)=f'(c)-\frac{f(b)-f(a)}{b-a}\) なので、定理が示された。（証明終）</p></details>
+
+<p>ここから、物理で当たり前のように使うことが、すべて出てくる。</p>
+
+<ul>
+  <li>区間の中でつねに \(f'=0\) なら、どの2点でも \(f(b)-f(a)=0\)、つまり \(f\) は<strong>一定</strong>である。保存則の証明は、いつもこの形をしている。</li>
+  <li>つねに \(f'>0\) なら、\(f(b)>f(a)\) なので、\(f\) は増えていく。</li>
+  <li>\(f'=g'\) なら、差 \(f-g\) の微分が0なので、\(f\) と \(g\) の違いは定数だけである。積分で現れる「積分定数」の理由は、ここにある。</li>
+</ul>
+
+<fieldset class="quiz"><legend>確認　\(\dv{}{t}\left(\frac12m\dot x^2+\frac12kx^2\right)=0\) が、どの時刻でも成り立つことがわかった。言えることはどれか。</legend>
+  <div class="opts">
+    <button>かっこの中は、いつも0である<span class="fb">微分が0というのは、変わらないという意味である。値が0とは限らない。</span></button>
+    <button data-ok>かっこの中は、時刻によらず一定である<span class="fb">平均値の定理から、どの2時刻の値も等しい。その値は、最初の位置と速度で決まる。</span></button>
+    <button>\(x\) と \(\dot x\) は、どちらも一定である<span class="fb">変わらないのは、組み合わせた量だけである。一方が増えた分、もう一方が減っている。</span></button>
+  </div>
+</fieldset>
+
+<h2 id="s8" data-s="8 この数学が使われる場所"><span class="n">8</span>この数学が使われる場所</h2>
+
+<p>物理の法則の多くは、量そのものではなく、量の<strong>変わり方</strong>を決める。だから、微分は物理の文章を読むための文法になる。変数がいくつもあるときの微分は<a data-ch="ca-05"></a>で、変わり方からもとの量に戻る計算は<a data-ch="ca-04"></a>で扱う。</p>
+<p>この章を参照する物理編の章は、次のとおりである。</p>
+<ul class="uses" id="uses"></ul>
+
+<nav class="next" aria-label="次に進む">
+  <a href="../physics/cm-01.html"><b>物理へ戻る</b>力学 第1章「運動の記述」</a>
+  <a href="ca-03.html"><b>次の章</b>テイラー展開と近似</a>
+</nav>
+</main>
+</div>
+<script src="../assets/vendor/katex/katex.min.js"></script>
+<script src="../assets/js/tb.js"></script>
+<script src="../data/catalog.js"></script>
+<script src="../data/math-cards.js"></script>
+<script src="../data/terms.js"></script>
+<script src="../assets/js/sims.js"></script>
+<script>
+TB.page = () => {
+  const ul = document.getElementById('uses');
+  for (const p of TB.parts) for (const c of p.ch) if (c.m?.includes(document.body.dataset.ch)) {
+    const li = TB.el('<li><a></a><br><span></span></li>'); li.firstChild.dataset.ch = c.id;
+    li.lastChild.textContent = c.q; ul.append(li);
+  }
+};
+</script>
+</body>
+</html>

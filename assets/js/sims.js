@@ -470,18 +470,18 @@
 
   /* ===== 6. 回転の影としての振動（数学編） ===== */
   S.phasor = (fig) => {
-    const { cvs, P, ctls, read } = build(fig, 1); let t = 16; const cv = cvs[0]; cv.style.height = '420px';
+    const { cvs, P, ctls, read } = build(fig, 1), plain = fig.dataset.view === 'plain'; let t = 16; const cv = cvs[0]; cv.style.height = '420px';   // plain … 複素数を学ぶ前の章で使う
     const upd = () => { t = s.v && !calm ? 0 : 16; info(); L.draw(); };
     const w = slider(ctls, '回る速さ ω', .5, 4, .1, 1.6, (v) => fx(v, 1), upd), s = slider(ctls, '伸び縮み σ', -.4, .1, .01, 0, (v) => fx(v), upd);
     const [pb] = buttons(ctls, [['', (b) => L.toggle(b)]]);
-    const info = () => { read.innerHTML = `z(t) = e<sup>(${fx(s.v)} + ${fx(w.v, 1)}i)t</sup>　影（実部）は <b>e<sup>${fx(s.v)}t</sup> cos ${fx(w.v, 1)}t</b>`; };
+    const info = () => { read.innerHTML = plain ? `1周の時間 <b>${fx(2 * PI / w.v)}</b>　横の座標は <b>${s.v ? `e<sup>${fx(s.v)}t</sup> ` : ''}cos ${fx(w.v, 1)}t</b>` : `z(t) = e<sup>(${fx(s.v)} + ${fx(w.v, 1)}i)t</sup>　影（実部）は <b>e<sup>${fx(s.v)}t</sup> cos ${fx(w.v, 1)}t</b>`; };
     const frame = (dt) => {
       t += dt; if (s.v && t > 18 && !calm) t = 0;
       const p = P[0].begin(), R = min(92, p.w / 4), cx = p.w / 2, cy = R + 34, span = 14, y0 = 2 * R + 66, yh = p.h - y0 - 12;
       const at = (q) => [exp(s.v * q) * cos(w.v * q), exp(s.v * q) * sin(w.v * q)], g = p.g;
-      p.text('複素平面', 14, 6, C.ink, 'left', 'top', '700'); p.text('影の記録（下へ時間が進む）', 14, y0 - 8, C.x, 'left', 'bottom', '700');
+      p.text(plain ? '円を回る点' : '複素平面', 14, 6, C.ink, 'left', 'top', '700'); p.text(plain ? '横の座標の記録（下へ時間が進む）' : '影の記録（下へ時間が進む）', 14, y0 - 8, C.x, 'left', 'bottom', '700');
       g.strokeStyle = C.rule; g.lineWidth = 1; g.beginPath(); g.arc(cx, cy, R, 0, 7); g.stroke(); p.seg(cx - R * 1.35, cy, cx + R * 1.35, cy, C.ink2); p.seg(cx, cy - R - 12, cx, cy + R + 12, C.ink2);
-      p.text('実部', cx + R * 1.35 + 4, cy, C.ink2, 'left', 'middle'); p.text('虚部', cx + 5, cy - R - 12, C.ink2, 'left', 'middle');
+      p.text(plain ? '横' : '実部', cx + R * 1.35 + 4, cy, C.ink2, 'left', 'middle'); p.text(plain ? '縦' : '虚部', cx + 5, cy - R - 12, C.ink2, 'left', 'middle');
       const tr = max(0, t - 2 * PI / w.v); g.strokeStyle = C.ink2; g.lineWidth = 1.5; g.beginPath(); for (let i = 0; i <= 80; i++) { const [a, b] = at(tr + (t - tr) * i / 80); i ? g.lineTo(cx + a * R, cy - b * R) : g.moveTo(cx + a * R, cy - b * R); } g.stroke();
       const [a, b] = at(t), px = cx + a * R, py = cy - b * R; g.setLineDash([4, 4]); p.seg(px, py, px, y0, C.x, 1.5); g.setLineDash([]);
       p.arrow(cx, cy, px, py, C.volt, 2.5); p.seg(cx, y0, cx, y0 + yh, C.grid);
@@ -1908,6 +1908,86 @@
       const lab = W < 520 ? [['一つの振動子', .02, 'left'], ['波', .5, 'center'], ['場', .98, 'right']] : [['一つの振動子（力学）', .02, 'left'], ['つながって波になり', .42, 'center'], ['連続な「場」になる（場の量子論）', .98, 'right']];
       for (const [s, u, al] of lab) p.text(s, W * u, H - 10, '#ffffffd8', al, 'bottom');
     }).draw();
+  };
+
+  /* ===== 数学編 微分積分 ===== */
+  const heroRun = (cv, f, t0 = 0) => { const p = new Plot(cv); let t = t0; loop(cv, (dt) => { t += dt; p.begin(); if (p.w) f(p, t); }).draw(); };
+  const both = (L, cvs) => { for (const c of cvs.slice(1)) new ResizeObserver(() => L.draw()).observe(c); return L; };   // 二枚目以降も、大きさが変わったら描き直す
+  const picks = (host, list, on, first = 0) => { const bs = buttons(host, list.map(([n, v], i) => [n, () => { mk(i); on(v); }])), mk = (i) => bs.forEach((b, j) => b.setAttribute('aria-pressed', i === j)); mk(first); return mk; };
+  S.heroTangent = (cv) => heroRun(cv, (p, t) => { const f = (x) => .55 * sin(1.5 * x) + .18 * x, d = (x) => .825 * cos(1.5 * x) + .18, u = 2.6 * sin(.5 * t); p.view(8, 10, p.w - 16, p.h - 20, [-3.4, 3.4], [-1.5, 1.5]); p.fn(f, -3.4, 3.4, '#ffffff', 3); p.path([[u - 1.3, f(u) - 1.3 * d(u)], [u + 1.3, f(u) + 1.3 * d(u)]], '#ffb27a', 3.5); p.dot(p.X(u), p.Y(f(u)), 9, '#e8502f', '#fff'); }, 1);
+  S.heroTaylor = (cv) => heroRun(cv, (p, t) => { p.view(8, 10, p.w - 16, p.h - 20, [-7, 7], [-2.1, 2.1]); const k = Math.floor(t / 1.6) % 7; p.fn(sin, -7, 7, '#ffffff66', 6); for (let j = max(0, k - 2); j <= k; j++) p.fn((x) => TB.maclaurin.sin(2 * j + 1, x), -7, 7, j === k ? '#ffb27a' : '#ffb27a55', j === k ? 3 : 1.5, [], 300); p.dot(p.X(0), p.Y(0), 7, '#e8502f', '#fff'); }, 5);
+  S.heroArea = (cv) => heroRun(cv, (p, t) => { const f = (x) => 1.25 + .7 * sin(1.3 * x) + .25 * sin(3 * x), n = [6, 10, 16, 28, 50, 90][Math.floor(t / 1.5) % 6], g = p.g; p.view(8, 10, p.w - 16, p.h - 20, [0, 6], [0, 2.4]); for (let i = 0; i < n; i++) { const a = 6 * i / n, h = f(a + 3 / n); g.fillStyle = i % 2 ? '#ffffff40' : '#ffffff2a'; g.fillRect(p.X(a), p.Y(h), p.X(a + 6 / n) - p.X(a), p.Y(0) - p.Y(h)); } p.fn(f, 0, 6, '#ffb27a', 3.5); }, 1.6);
+  TB.hills = { f: (x, y) => 1.1 * exp(-((x + 1.1) ** 2 + (y - .5) ** 2) / 1.1) + .85 * exp(-((x - 1.2) ** 2 + (y + .5) ** 2) / .9) - .5 * exp(-((x - .9) ** 2 + (y - 1.2) ** 2) / .5), g: (x, y) => { const h = 1e-4, f = TB.hills.f; return [(f(x + h, y) - f(x - h, y)) / 2 / h, (f(x, y + h) - f(x, y - h)) / 2 / h]; } };
+  /* 等高線（小さな三角形ごとに、線の通る辺を調べて結ぶ） */
+  const contour = (p, f, levels, col, w = 1.2, n = 60) => {
+    const g = p.g, [x0, x1] = p.xr, [y0, y1] = p.yr, V = []; for (let i = 0; i <= n; i++) { V.push([]); for (let j = 0; j <= n; j++) V[i].push(f(x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * j / n)); }
+    const X = (i) => p.vx + p.vw * i / n, Y = (j) => p.vy + p.vh * (1 - j / n); g.lineWidth = w;
+    for (const c of levels) { g.strokeStyle = typeof col === 'function' ? col(c) : col; g.beginPath(); for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) for (const T of [[[i, j], [i + 1, j], [i, j + 1]], [[i + 1, j + 1], [i + 1, j], [i, j + 1]]]) { const q = []; for (const [a, b] of [[0, 1], [1, 2], [2, 0]]) { const A = T[a], B = T[b], u = V[A[0]][A[1]] - c, v = V[B[0]][B[1]] - c; if (u > 0 !== v > 0) { const s = u / (u - v); q.push([X(A[0] + s * (B[0] - A[0])), Y(A[1] + s * (B[1] - A[1]))]); } } if (q.length === 2) { g.moveTo(...q[0]); g.lineTo(...q[1]); } } g.stroke(); }
+  };
+  const lev = (a, b, n) => Array.from({ length: n }, (_, i) => a + (b - a) * i / (n - 1));
+  S.heroContour = (cv) => { let s = [-1.0, .62], tr = [], wait = 0, k = 0; const st = [[-1.0, .62], [-1.05, .3], [1.05, -.4], [-.9, .55]]; heroRun(cv, (p, t) => { p.view(0, 0, p.w, p.h, [-2.9, 2.9], [-1.9, 1.9]); contour(p, TB.hills.f, lev(-.4, 1.1, 14), '#ffffff77', 1.3, 50); for (let i = 0; i < 4 && !wait; i++) { const [a, b] = TB.hills.g(...s), m = Math.hypot(a, b); if (m < .04 || abs(s[0]) > 2.8 || abs(s[1]) > 1.85) wait = t; s = [s[0] - .006 * a / max(m, .1), s[1] - .006 * b / max(m, .1)]; tr.push(s); } if (wait && t - wait > 1.2) { wait = 0; k = (k + 1) % 4; s = st[k]; tr = []; } p.path(tr, '#ffb27a', 3.5); p.dot(p.X(s[0]), p.Y(s[1]), 9, '#e8502f', '#fff'); }); };
+  S.heroPolar = (cv) => heroRun(cv, (p, t) => { const g = p.g, cx = p.w / 2, cy = p.h / 2, R = min(p.w, p.h) * .47, nr = 6, na = 20, a0 = Math.floor(t * 2) % na, r0 = Math.floor(t * .4) % nr, q = 2 * PI / na; g.fillStyle = '#e8502fdd'; g.beginPath(); g.arc(cx, cy, R * (r0 + 1) / nr, a0 * q, (a0 + 1) * q); g.arc(cx, cy, R * r0 / nr, (a0 + 1) * q, a0 * q, true); g.fill(); g.strokeStyle = '#ffffffaa'; g.lineWidth = 1.5; for (let i = 1; i <= nr; i++) { g.beginPath(); g.arc(cx, cy, R * i / nr, 0, 7); g.stroke(); } for (let i = 0; i < na; i++) p.seg(cx, cy, cx + R * cos(i * q), cy + R * sin(i * q), '#ffffff77', 1.2); }, 9);
+
+  S.addwave = (fig) => {
+    const { cvs, P, ctls, read } = build(fig, 1), a = slider(ctls, 'cos の係数 a', -5, 5, .5, 3, (v) => fx(v, 1), () => L.draw()), b = slider(ctls, 'sin の係数 b', -5, 5, .5, 2, (v) => fx(v, 1), () => L.draw());
+    const L = loop(cvs[0], () => {
+      const p = P[0].begin(), R = Math.hypot(a.v, b.v), f = atan2(b.v, a.v) * 180 / PI; p.view(36, 28, p.w - 50, p.h - 72, [-180, 360], [-7.4, 7.4]); p.axes({ xt: [-180, -90, 0, 90, 180, 270, 360], yt: [-5, 0, 5], xl: '角度 θ（度）', zero: true, xf: (v) => fx(v, 0), yf: (v) => fx(v, 0) });
+      p.fn((d) => a.v * cos(d * PI / 180), -180, 360, C.v, 1.6); p.fn((d) => b.v * sin(d * PI / 180), -180, 360, C.a, 1.6, [6, 4]); p.fn((d) => a.v * cos(d * PI / 180) + b.v * sin(d * PI / 180), -180, 360, C.x, 3.2);
+      p.text('a cos θ', p.vx, 4, C.v, 'left', 'top', '700'); p.text('b sin θ（破線）', p.vx + 70, 4, C.a, 'left', 'top', '700'); p.text('和', p.vx + 190, 4, C.x, 'left', 'top', '700'); if (R) p.dot(p.X(f), p.Y(R), 6, C.x);
+      read.innerHTML = R ? `和の波の高さ <b>${fx(R)}</b>　山の位置 <b>${fx(f, 0)}°</b>` : '二つとも0なので、波はない';
+    }); L.draw();
+  };
+  TB.sec = { par: [(t) => t * t / 2, 1, [-1.5, 3], [-1, 4]], sin: [(t) => 1.5 * sin(t), .8, [-1.5, 3], [-2, 2.2]], abs: [abs, 0, [-2, 2], [-.8, 2]] };
+  S.secline = (fig) => {
+    const { cvs, P, ctls, read } = build(fig, 1); let q = TB.sec.par; picks(ctls, [['放物線 t²/2', 'par'], ['波 1.5 sin t', 'sin'], ['折れ線 |t|', 'abs']], (k) => { q = TB.sec[k]; L.draw(); });
+    const h = slider(ctls, '間隔 h', -1.5, 1.5, .01, 1.5, (v) => fx(v), () => L.draw());
+    const L = loop(cvs[0], () => {
+      const p = P[0].begin(), [f, a, xr, yr] = q, H = h.v, s = H ? (f(a + H) - f(a)) / H : NaN; p.view(30, 14, p.w - 44, p.h - 56, xr, yr); p.axes({ xt: [-1, 0, 1, 2, 3].filter((v) => v <= xr[1]), xl: 't', zero: true, xf: (v) => fx(v, 0) }); p.fn(f, ...xr, C.x, 3);
+      if (H) p.path([[-9, f(a) + s * (-9 - a)], [9, f(a) + s * (9 - a)]], C.v, 2.2); p.dot(p.X(a), p.Y(f(a)), 7, C.x); if (H) p.dot(p.X(a + H), p.Y(f(a + H)), 6, C.v);
+      read.innerHTML = H ? `間隔 h = <b>${fx(H)}</b>　2点を結ぶ直線の傾き <b>${fx(s, 3)}</b>` : 'h = 0 では、2点が重なり、直線を決められない（0 ÷ 0）。0の手前で、行き先を読もう';
+    }); L.draw();
+  };
+  const fac = (n) => { let r = 1; for (let i = 2; i <= n; i++) r *= i; return r; };
+  TB.maclaurin = {
+    sin: (n, x) => { let s = 0; for (let k = 1; k <= n; k += 2) s += (k % 4 === 1 ? 1 : -1) * x ** k / fac(k); return s; },
+    cos: (n, x) => { let s = 0; for (let k = 0; k <= n; k += 2) s += (k % 4 ? -1 : 1) * x ** k / fac(k); return s; },
+    exp: (n, x) => { let s = 0; for (let k = 0; k <= n; k++) s += x ** k / fac(k); return s; }, inv: (n, x) => { let s = 0; for (let k = 0; k <= n; k++) s += (-x) ** k; return s; }
+  };
+  S.taylorfit = (fig) => {
+    const { cvs, P, ctls, read } = build(fig, 1), D0 = { sin: [sin, [-7, 7], [-2.4, 2.4], 'sin x'], cos: [cos, [-7, 7], [-2.4, 2.4], 'cos x'], exp: [exp, [-3, 3], [-2, 10], 'e^x'], inv: [(x) => 1 / (1 + x), [-.9, 2.4], [-1.5, 4], '1/(1+x)'] }; let k = 'sin';
+    picks(ctls, [['sin x', 'sin'], ['cos x', 'cos'], ['e の x 乗', 'exp'], ['1/(1+x)', 'inv']], (v) => { k = v; const i = $('input', x.el); i.min = D0[k][1][0]; i.max = D0[k][1][1]; x.v = k === 'inv' ? .5 : 2; L.draw(); });
+    const n = slider(ctls, '多項式の次数', 0, 15, 1, 1, (v) => v + ' 次', () => L.draw()), x = slider(ctls, 'ずれを読む位置 x', -7, 7, .1, 2, (v) => fx(v, 1), () => L.draw());
+    const L = loop(cvs[0], () => {
+      const p = P[0].begin(), [f, xr, yr, nm] = D0[k], T = (u) => TB.maclaurin[k](n.v, u); p.view(34, 28, p.w - 46, p.h - 70, xr, yr); p.axes({ xt: k === 'inv' ? [0, 1, 2] : k === 'exp' ? [-3, -2, -1, 0, 1, 2, 3] : [-6, -4, -2, 0, 2, 4, 6], yt: k === 'exp' ? [0, 5, 10] : [-2, -1, 0, 1, 2], xl: 'x', zero: true, xf: (v) => fx(v, 0), yf: (v) => fx(v, 0) });
+      p.fn(f, ...xr, C.ink, 5); p.fn(T, ...xr, C.volt, 2.5, [], 400); p.g.setLineDash([4, 4]); p.seg(p.X(x.v), p.vy, p.X(x.v), p.vy + p.vh, C.ink2); p.g.setLineDash([]); p.text(nm + '（太い線）', p.vx, 4, C.ink, 'left', 'top', '700'); p.text('多項式', p.vx + 130, 4, C.volt, 'left', 'top', '700');
+      const d = abs(T(x.v) - f(x.v)); read.innerHTML = `x = ${fx(x.v, 1)} で、本当の値 <b>${fx(f(x.v), 5)}</b>、多項式の値 <b>${abs(T(x.v)) > 1e5 ? T(x.v).toExponential(2) : fx(T(x.v), 5)}</b>、ずれ <b>${d > 1e5 ? d.toExponential(2) : fx(d, 5)}</b>`;
+    }); L.draw();
+  };
+  TB.rie = { f: (x) => .6 + x * x / 4, I: (x) => .6 * x + x ** 3 / 12, sum: (n, w) => { let s = 0; for (let i = 0; i < n; i++) s += TB.rie.f(4 * (i + w) / n) * 4 / n; return s; } };
+  S.riemann = (fig) => {
+    const { cvs, P, ctls, read } = build(fig, 1); let w = 0; picks(ctls, [['左端の高さ', 0], ['真ん中の高さ', .5]], (v) => { w = v; L.draw(); }); const n = slider(ctls, '長方形の数', 0, 7, 1, 2, (v) => 2 ** v + ' 本', () => L.draw());
+    const L = loop(cvs[0], () => {
+      const p = P[0].begin(), { f, I, sum } = TB.rie, N = 2 ** n.v, g = p.g; p.view(34, 14, p.w - 46, p.h - 56, [0, 4], [0, 5]); for (let i = 0; i < N; i++) { const h = f(4 * (i + w) / N), X0 = p.X(4 * i / N), X1 = p.X(4 * (i + 1) / N); g.fillStyle = C.soft; g.fillRect(X0, p.Y(h), X1 - X0, p.Y(0) - p.Y(h)); g.strokeStyle = N > 40 ? C.rule : C.ink2; g.lineWidth = 1; g.strokeRect(X0, p.Y(h), X1 - X0, p.Y(0) - p.Y(h)); }
+      p.axes({ xt: [0, 1, 2, 3, 4], yt: [0, 2, 4], xl: '時刻 t' }); p.fn(f, 0, 4, C.v, 3); const s = sum(N, w); read.innerHTML = `長方形の合計 <b>${fx(s, 4)}</b>　曲線の下の面積 ${fx(I(4), 4)}　ずれ <b>${fx(s - I(4), 4)}</b>`;
+    }); L.draw();
+  };
+  S.slicer = (fig) => {
+    const { cvs, P, ctls, read } = build(fig, 2); let s = [-.4, .1]; const a = slider(ctls, '進む向き（東から左回り）', 0, 360, 5, 0, (v) => fx(v, 0) + '°', () => L.draw());
+    const L = both(loop(cvs[0], () => {
+      const p = P[0].begin(), z = min(p.w / 5.6, p.h / 3.7), W = z * 5.6, H = z * 3.7, { f, g } = TB.hills; p.view((p.w - W) / 2, (p.h - H) / 2, W, H, [-2.8, 2.8], [-1.85, 1.85]); contour(p, f, lev(-.4, 1.1, 14), (c) => (c > 0 ? C.ink2 : C.rule)); const q = a.v * PI / 180, u = [cos(q), sin(q)], G = g(...s), m = G[0] * u[0] + G[1] * u[1], X = p.X(s[0]), Y = p.Y(s[1]);
+      p.seg(X - u[0] * 60, Y + u[1] * 60, X, Y, C.rule, 2); p.arrow(X, Y, X + u[0] * 60, Y - u[1] * 60, C.v, 3); p.dot(X, Y, 8, C.x);
+      const b = P[1].begin(); b.view(20, 28, b.w - 34, b.h - 76, [-1, 1], [-.6, 1.3]); b.axes({ xt: [-1, 0, 1], xl: '進んだ距離', zero: 'both', xf: (v) => fx(v, 0) }); b.text('高さ', b.vx, 4, C.x, 'left', 'top', '700'); b.text('傾き', b.vx + 44, 4, C.v, 'left', 'top', '700'); b.fn((r) => f(s[0] + r * u[0], s[1] + r * u[1]), -1, 1, C.x, 2.8); b.path([[-1, f(...s) - m], [1, f(...s) + m]], C.v, 2); b.dot(b.X(0), b.Y(f(...s)), 6, C.x);
+      read.innerHTML = `東への傾き <b>${fx(G[0])}</b>　北への傾き <b>${fx(G[1])}</b>　選んだ向きの傾き <b>${fx(m)}</b>　（いちばん急な傾き ${fx(Math.hypot(...G))}）`;
+    }), cvs);
+    drag(cvs[0], (x, y) => { const p = P[0]; s = [max(-2.6, min(2.6, -2.8 + (x - p.vx) / p.vw * 5.6)), max(-1.7, min(1.7, 1.85 - (y - p.vy) / p.vh * 3.7))]; L.draw(); }); L.draw();
+  };
+  S.jaccell = (fig) => {
+    const { cvs, P, ctls, read } = build(fig, 1); cvs[0].style.height = '340px'; const r = slider(ctls, '一切れの内側の半径 r', .5, 3, .1, 1, (v) => fx(v, 1), () => L.draw()), d = slider(ctls, '刻み Δr = Δθ', .1, .8, .1, .6, (v) => fx(v, 1), () => L.draw());
+    const L = loop(cvs[0], () => {
+      const p = P[0].begin(), g = p.g, z = min(p.w / 7.9, p.h / 7.9), cx = p.w / 2, cy = p.h / 2, D = d.v; for (let i = D; i < 3.85; i += D) { g.strokeStyle = C.rule; g.lineWidth = 1; g.beginPath(); g.arc(cx, cy, i * z, 0, 7); g.stroke(); } for (let q = .35 - D * Math.floor(.35 / D); q < 2 * PI; q += D) p.seg(cx, cy, cx + 3.8 * z * cos(q), cy - 3.8 * z * sin(q), C.rule);
+      g.fillStyle = C.x; g.globalAlpha = .55; g.beginPath(); g.arc(cx, cy, (r.v + D) * z, -.35 - D, -.35); g.arc(cx, cy, r.v * z, -.35, -.35 - D, true); g.fill(); g.globalAlpha = 1; p.seg(cx, cy, cx + r.v * z * cos(.35), cy - r.v * z * sin(.35), C.ink, 2); p.text('r', cx + r.v * z * .5, cy - r.v * z * .17 + 16, C.ink, 'center', 'middle', '700'); const S0 = ((r.v + D) ** 2 - r.v ** 2) / 2 * D, S1 = r.v * D * D;
+      read.innerHTML = `一切れの本当の面積 <b>${fx(S0, 4)}</b>　r Δr Δθ = <b>${fx(S1, 4)}</b>　ずれの割合 <b>${fx((S0 / S1 - 1) * 100, 1)}%</b>`;
+    }); L.draw();
   };
 
   TB.sims = () => {

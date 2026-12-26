@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>多変数の微分（微分積分 第5章）</title>
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<style>
+.uses{columns:2 280px;column-gap:40px;list-style:none;padding:0!important}
+.uses li{break-inside:avoid;border-top:1px solid var(--rule);padding:9px 0;margin:0!important;font-size:14.5px;line-height:1.7}
+.uses a{color:var(--t-physics);font-weight:700}
+</style>
+</head>
+<body data-vol="math" data-ch="ca-05">
+<div class="hero"><div class="in">
+  <div>
+    <p class="where"><a href="../outline.html#ca">数学編 ・ 微分積分</a> ・ 第5章</p>
+    <h1>多変数の微分</h1>
+    <p class="ask">変化する原因がいくつもあるとき、「変化の速さ」とは何か</p>
+    <p class="lead">山の高さは、東へ進むか、北へ進むかで、違う変わり方をする。物理の量も、たいてい、位置と時刻、座標と速度のように、いくつもの変数で決まる。一つずつ動かした変化を調べ、それを組み合わせて全体の変化を言い当てる方法を学ぶ。</p>
+  </div>
+  <canvas data-sim="heroContour" role="img" aria-label="等高線の上を、いちばん急な坂に沿って下っていく点"></canvas>
+</div></div>
+
+<div class="page">
+<nav class="toc"></nav>
+<main class="text">
+
+<section class="goals">
+  <div><h2>この章でできるようになること</h2>
+    <ul>
+      <li>偏微分を計算し、「何を止めているか」を言える</li>
+      <li>全微分から、わずかな変化の合計を求められる</li>
+      <li>多変数の連鎖律を使って、時間変化を計算できる</li>
+      <li>偏微分の順番を入れかえてよい理由を説明できる</li>
+      <li>2変数の関数の、谷、山、峠を見分けられる</li>
+    </ul></div>
+  <div><h2>先に知っておくこと</h2>
+    <ul>
+      <li><a data-ch="ca-02"></a>（合成関数の微分）</li>
+      <li><a data-ch="ca-03"></a>（第7節で、2次までの展開を使う）</li>
+      <li>この章を使う物理：<a data-ch="am-01"></a>、<a data-ch="am-07"></a></li>
+    </ul></div>
+</section>
+<p>変化する原因がいくつもあるとき、「変化の速さ」とは何か</p>
+<p>lead: 山の高さは、東へ進むか、北へ進むかで、違う変わり方をする。物理の量も、たいてい、位置と時刻、座標と速度のように、いくつもの変数で決まる。一つずつ動かした変化を調べ、それを組み合わせて全体の変化を言い当てる方法を学ぶ。</p>
+<p>hero: heroContour</p>
+<p>alt: 等高線の上を、いちばん急な坂に沿って下っていく点</p>
+<p>goal: 偏微分を計算し、「何を止めているか」を言える</p>
+<p>goal: 全微分から、わずかな変化の合計を求められる</p>
+<p>goal: 多変数の連鎖律を使って、時間変化を計算できる</p>
+<p>goal: 偏微分の順番を入れかえてよい理由を説明できる</p>
+<p>goal: 2変数の関数の、谷、山、峠を見分けられる</p>
+<p>pre: <a data-ch="ca-02"></a>（合成関数の微分）</p>
+<p>pre: <a data-ch="ca-03"></a>（第7節で、2次までの展開を使う）</p>
+<p>pre: この章を使う物理：<a data-ch="am-01"></a>、<a data-ch="am-07"></a></p>
+<p>next: ../physics/am-01.html | 物理へ戻る | 解析力学 第1章「束縛と一般化座標」</p>
+<p>use: 解析力学では、座標と速度と時刻を、別々の変数として偏微分する。熱力学では、圧力や温度のうち、何を止めたかまで書き添える。「何を動かし、何を止めたか」を言葉にする習慣が、どちらでも身を助ける。偏微分を並べたベクトルの意味は、<a data-ch="va-01"></a>で調べる。</p>
+
+
+<h2 id="s1" data-s="1 山の斜面には、傾きがいくつもある"><span class="n">1</span>山の斜面には、傾きがいくつもある</h2>
+<p>山の斜面に立っているとしよう。「ここの傾きは、どれくらいですか」と聞かれたら、困るはずである。まっすぐ登れば急だが、横へ進めば平らで、斜めなら、その間になる。傾きは、進む向きを決めないと、決まらない。</p>
+
+<p>高さ \(f\) は、東への距離 \(x\) と、北への距離 \(y\) の二つで決まる。このような関数 \(f(x,y)\) の「変化の速さ」を、どう決めればよいのだろうか。向きは無数にあるので、すべてを調べることはできない。もし、少ない数の傾きから、残りを全部計算できるなら、ありがたい。</p>
+
+<ul class="asks">
+  <li><b>一つの変数だけを動かした傾きは、どう計算するか</b><a href="#s2">第2節</a></li>
+  <li><b>東と北の傾きだけから、斜めの傾きがわかるか</b><a href="#s3">第3節</a></li>
+  <li><b>場所も時刻も変わるとき、変化をどう数えるか</b><a href="#s4">第4節</a></li>
+  <li><b>谷と峠を、式だけで見分けられるか</b><a href="#s6">第6節</a></li>
+</ul>
+
+
+<h2 id="s2" data-s="2 一つだけ動かす"><span class="n">2</span>一つだけ動かす</h2>
+<p>いちばん簡単なのは、北への距離を止めて、東へだけ動くことである。すると、変数は \(x\) の一つになり、これまでの微分がそのまま使える。</p>
+
+<div class="key"><b>偏微分</b>
+\[\frac{\partial f}{\partial x}=\lim_{h\to0}\frac{f(x+h,\,y)-f(x,\,y)}h\]
+<p>\(y\) を定数とみなして、\(x\) で微分したもの。\(y\) での偏微分は、\(x\) を止めて同じようにする。</p></div>
+
+<p>\(f=x^2y\) なら、\(\frac{\partial f}{\partial x}=2xy\)、\(\frac{\partial f}{\partial y}=x^2\) である。丸い \(\partial\) は「ほかにも変数があり、それは止めてある」という印になる。</p>
+
+<div class="box warn"><span class="kind">つまずきやすい点</span>
+<h4>何を止めているかで、値が変わる</h4>
+<p>長方形の横を \(x\)、縦を \(y\)、面積を \(S=xy\) とする。縦を止めて横を伸ばすと、\(\frac{\partial S}{\partial x}=y\) である。ところが、周の長さの半分 \(\ell=x+y\) を止めて横を伸ばすと、縦が縮むので、\(S=x(\ell-x)\) から \(\frac{\partial S}{\partial x}=\ell-2x=y-x\) となる。同じ「\(S\) を \(x\) で偏微分」でも、答えが違う。偏微分では、<strong>ほかにどの変数を選んだか</strong>まで決めて、初めて意味をもつ。</p></div>
+
+<p>解析力学で \(\frac{\partial L}{\partial q}\) と書くとき、止めているのは速度 \(\dot q\) と時刻である。\(q\) が変われば \(\dot q\) も変わりそうに思えるが、\(L(q,\dot q,t)\) は「位置と速度を好きに指定したら、値はいくつか」という表である。表を引くときは、\(q\) と \(\dot q\) を別々に選べる。</p>
+
+
+<h2 id="s3" data-s="3 小さく見れば、斜面は平らな板になる"><span class="n">3</span>小さく見れば、斜面は平らな板になる</h2>
+<p>東へ \(\Delta x\)、続けて北へ \(\Delta y\) だけ動いたときの、高さの変化を考えよう。東へ動く間の変化は、およそ \(\frac{\partial f}{\partial x}\Delta x\)、北へ動く間の変化は、およそ \(\frac{\partial f}{\partial y}\Delta y\) である。小さな範囲なら、斜面は平らな板とみなせるので、二つを足せばよい。</p>
+
+<div class="key"><b>全微分</b>
+\[\dd f=\frac{\partial f}{\partial x}\,\dd x+\frac{\partial f}{\partial y}\,\dd y\]
+<p>偏微分が連続なら、わずかな変化 \(\Delta x,\Delta y\) に対して、\(\Delta f\) とこの式とのずれは、動いた距離よりもずっと小さい。</p></div>
+
+<details class="proof"><summary>ずれが小さいことの証明</summary>
+<p>東へ動いてから北へ動く。それぞれの区間で平均値の定理を使うと、</p>
+\[\Delta f=\frac{\partial f}{\partial x}(c,\,y)\,\Delta x+\frac{\partial f}{\partial y}(x+\Delta x,\,d)\,\Delta y\]
+<p>となる \(c\)（\(x\) と \(x+\Delta x\) の間）と、\(d\)（\(y\) と \(y+\Delta y\) の間）がある。偏微分は連続なので、動く距離が0に近づくと、それぞれは \((x,y)\) での値に近づく。その差に距離をかけたものがずれなので、距離で割っても0に近づく。（証明終）</p></details>
+
+<p>二つの偏微分がわかれば、どの向きへ動いたときの変化もわかる。向き \((\cos\alpha,\sin\alpha)\) へ1だけ進むときの傾きは、</p>
+
+<div data-eq="slope-direction">\[\frac{\partial f}{\partial x}\cos\alpha+\frac{\partial f}{\partial y}\sin\alpha\]</div>
+
+<p>である。無数の向きの傾きが、二つの数だけで決まる。</p>
+
+<figure class="sim" data-sim="slicer">
+  <figcaption><b>向きを変えて、傾きを測る</b>等高線の地図の上で、点をつまんで動かす。右のグラフは、選んだ向きに進んだときの高さの変化で、直線はその傾きを表す。</figcaption>
+  <ol class="try">
+    <li>向きを一周させると、傾きが最大になる向きと、0になる向きは、どんな関係にあるか。</li>
+    <li>点を、等高線の間隔がせまい所と広い所に置いて、最大の傾きを比べよう。</li>
+  </ol>
+</figure>
+
+<p>傾きが0になるのは、等高線に沿って進む向きである。最大になるのは、それと直角の向きになる。<a data-eq="slope-direction"></a>は、三角関数の合成から \(\sqrt{(\frac{\partial f}{\partial x})^2+(\frac{\partial f}{\partial y})^2}\cos(\alpha-\phi)\) と書けるので、最大の向き \(\phi\) から90°ずれると、必ず0になる。最大の傾きは、等高線がせまい所ほど大きい。</p>
+
+<fieldset class="quiz"><legend>確認　長方形の横が1%、縦が2%伸びた。面積は、およそ何%増えるか。</legend>
+  <div class="opts">
+    <button>2%<span class="fb">1と2をかけている。全微分では、二つの原因による変化を足す。</span></button>
+    <button data-ok>3%<span class="fb">\(S=xy\) から \(\dd S=y\,\dd x+x\,\dd y\)。\(S\) で割ると \(\frac{\dd S}S=\frac{\dd x}x+\frac{\dd y}y\) となり、割合が足される。</span></button>
+    <button>1.5%<span class="fb">平均ではない。横が伸びた分と、縦が伸びた分は、どちらも面積を増やす。</span></button>
+  </div>
+</fieldset>
+
+
+<h2 id="s4" data-s="4 動きながら、変わる量を追う"><span class="n">4</span>動きながら、変わる量を追う</h2>
+<p>山を歩く人の高さは、どんな速さで変わるだろうか。歩くにつれて \(x\) も \(y\) も変わる。全微分の両辺を \(\dd t\) で割れば、答えになる。気温のように、場所だけでなく時刻でも変わる量なら、その分も足す。</p>
+
+<div class="thm"><b>定理1（多変数の連鎖律）</b>
+<p>\(x(t),y(t)\) が微分でき、\(f\) の偏微分が連続なら、</p>
+\[\dv{}{t}f(x(t),y(t),t)=\frac{\partial f}{\partial x}\,\dot x+\frac{\partial f}{\partial y}\,\dot y+\frac{\partial f}{\partial t}\]</div>
+
+<details class="proof"><summary>証明</summary>
+<p>時間 \(\Delta t\) の間の変化は、全微分の式から \(\Delta f=\frac{\partial f}{\partial x}\Delta x+\frac{\partial f}{\partial y}\Delta y+\frac{\partial f}{\partial t}\Delta t+(\text{小さなずれ})\) である。\(\Delta t\) で割って \(\Delta t\to0\) とすると、\(\Delta x/\Delta t\to\dot x\)、\(\Delta y/\Delta t\to\dot y\) となる。動いた距離は \(\Delta t\) に比例する程度なので、ずれは \(\Delta t\) で割っても0に近づく。（証明終）</p></details>
+
+<p>\(\dv ft\) と \(\frac{\partial f}{\partial t}\) は、別のものである。登山者の感じる気温の変化が \(\dv ft\)、同じ場所に立ち止まっている人の感じる変化が \(\frac{\partial f}{\partial t}\) になる。夕方で気温が下がっていても、下山している人には、暖かくなっていくことがある。</p>
+
+<h3>座標を取りかえるとき</h3>
+<p>座標が別の変数の関数になっているときも、道すじごとの変化を足せばよい。\(x=r\cos\theta\)、\(y=r\sin\theta\) なら、\(r\) を止めて \(\theta\) を動かした変化は、</p>
+
+<div class="deriv" data-title="極座標での偏微分">
+  <ol>
+    <li>\[\frac{\partial f}{\partial\theta}&=\frac{\partial f}{\partial x}\frac{\partial x}{\partial\theta}+\frac{\partial f}{\partial y}\frac{\partial y}{\partial\theta}\]<p>\(\theta\) が動くと、\(x\) も \(y\) も動く</p></li>
+    <li>\[&=-r\sin\theta\,\frac{\partial f}{\partial x}+r\cos\theta\,\frac{\partial f}{\partial y}\]<p>\(x\) と \(y\) を \(\theta\) で偏微分する</p></li>
+  </ol>
+</div>
+
+<p>となる。一般化座標から速度を求めるときの式 \(\dot x_i=\sum_j\frac{\partial x_i}{\partial q_j}\dot q_j+\frac{\partial x_i}{\partial t}\) も、同じ定理である。</p>
+
+<fieldset class="quiz"><legend>確認　\(f=x^2y\) で、\(x=t\)、\(y=t^2\) とする。\(t=1\) での \(\dv ft\) はいくらか。</legend>
+  <div class="opts">
+    <button>\(2\)<span class="fb">\(x\) が動く分 \(2xy\,\dot x=2\) だけになっている。\(y\) も動いている。</span></button>
+    <button data-ok>\(4\)<span class="fb">\(2xy\,\dot x+x^2\,\dot y=2+1\times2=4\)。\(f=t^4\) を直接微分しても4になる。</span></button>
+    <button>\(3\)<span class="fb">\(\frac{\partial f}{\partial x}+\frac{\partial f}{\partial y}=2+1\) としている。それぞれに \(\dot x,\dot y\) をかける必要がある。</span></button>
+  </div>
+</fieldset>
+
+
+<h2 id="s5" data-s="5 順番を入れかえてもよい"><span class="n">5</span>順番を入れかえてもよい</h2>
+<p>偏微分したものを、もう一度、別の変数で偏微分することがある。先に \(x\) か、先に \(y\) かで、結果は変わるだろうか。\(f=x^2y^3\) なら、どちらの順でも \(6xy^2\) になる。偶然だろうか。</p>
+
+<p>\(\frac{\partial f}{\partial x}\) は東への傾きである。それを \(y\) で微分したものは「北へ進むと、東への傾きがどれだけ変わるか」、逆の順は「東へ進むと、北への傾きがどれだけ変わるか」を表す。言葉では、同じになるとは思えない。ところが、小さな長方形の四つの角で考えると、どちらも同じ計算になっている。</p>
+
+\[W=f(x+h,y+k)-f(x,y+k)-f(x+h,y)+f(x,y)\]
+
+<p>「上の辺での東への変化」から「下の辺での東への変化」を引いたと読んでも、「右の辺での北への変化」から「左の辺での北への変化」を引いたと読んでも、同じ \(W\) である。これを面積 \(hk\) で割って近づければ、二つの順番の偏微分になる。</p>
+
+<div class="thm"><b>定理2（偏微分の順番）</b>
+<p>2回の偏微分が連続なら、</p>
+\[\frac{\partial^2f}{\partial x\,\partial y}=\frac{\partial^2f}{\partial y\,\partial x}\]</div>
+
+<details class="proof"><summary>証明</summary>
+<p>\(g(x)=f(x,y+k)-f(x,y)\) とおくと、\(W=g(x+h)-g(x)\)。平均値の定理を2回使うと、</p>
+\[W=h\,g'(c)=h\left\{\frac{\partial f}{\partial x}(c,y+k)-\frac{\partial f}{\partial x}(c,y)\right\}=hk\,\frac{\partial^2f}{\partial y\,\partial x}(c,d)\]
+<p>となる \(c,d\) が長方形の中にある。\(x\) と \(y\) の役を入れかえると、\(W=hk\,\frac{\partial^2f}{\partial x\,\partial y}(c',d')\) となる \(c',d'\) もある。\(hk\) で割って \(h,k\to0\) とすると、どちらの点も \((x,y)\) に近づき、連続性から、二つの偏微分は等しい。（証明終）</p></details>
+
+<p>この定理は、逆向きにも役に立つ。二つの関数 \(P,Q\) が、同じ一つの関数の偏微分 \(P=\frac{\partial f}{\partial x}\)、\(Q=\frac{\partial f}{\partial y}\) になっているなら、必ず \(\frac{\partial P}{\partial y}=\frac{\partial Q}{\partial x}\) となる。力が位置エネルギーから導けるかどうかを、この条件で調べられる。</p>
+
+
+<h2 id="s6" data-s="6 谷、山、そして峠"><span class="n">6</span>谷、山、そして峠</h2>
+<p>2変数の関数でも、谷底では、どの向きへ進んでも、初めは高さが変わらない。だから \(\frac{\partial f}{\partial x}=\frac{\partial f}{\partial y}=0\) である。ただし、逆は言えない。平らな所には、谷と山のほかに、一方へは登り、もう一方へは下る、<a data-w="saddle">峠</a>がある。</p>
+
+<p>見分けるには、2次まで展開する。平らな点を原点にとり、点 \((x,y)\) へ向かう直線の上の値 \(g(s)=f(sx,sy)\) に、1変数のテイラー展開を使うと、</p>
+
+\[f(x,y)\simeq f(0,0)+\frac12\left(A\,x^2+2B\,xy+C\,y^2\right),\qquad A=\frac{\partial^2f}{\partial x^2},\ B=\frac{\partial^2f}{\partial x\,\partial y},\ C=\frac{\partial^2f}{\partial y^2}\]
+
+<p>となる。\(A\ne0\) なら、かっこの中を平方完成できる。</p>
+
+\[A\left(x+\frac BAy\right)^2+\frac{AC-B^2}A\,y^2\]
+
+<p>二つの2乗の係数が、どちらも正なら谷、どちらも負なら山、符号が違えば峠である。</p>
+
+<div class="thm"><b>定理3（2変数の極値の判定）</b>
+<p>\(\frac{\partial f}{\partial x}=\frac{\partial f}{\partial y}=0\) の点で、\(D=AC-B^2\) とする。</p>
+<ul>
+  <li>\(D>0\) で \(A>0\) なら、極小（谷）。</li>
+  <li>\(D>0\) で \(A<0\) なら、極大（山）。</li>
+  <li>\(D<0\) なら、峠。</li>
+</ul>
+<p>\(D=0\) のときは、これだけでは決まらない。</p></div>
+
+<p>\(f=x^2+4xy+y^2\) では、\(x\) 軸に沿っても、\(y\) 軸に沿っても登りである。谷のように見えるが、\(A=C=2\)、\(B=4\) なので \(D=-12<0\) で、峠になる。実際、\(y=-x\) に沿って進むと \(f=-2x^2\) と下っていく。座標軸の向きだけを調べたのでは、足りないのである。どの向きを調べれば十分かは、<a data-ch="la-04"></a>で、固有ベクトルとして見つかる。</p>
+
+
+<h2 id="s7" data-s="7 座標を変えると、面積は何倍になるか"><span class="n">7</span>座標を変えると、面積は何倍になるか</h2>
+<p>\((x,y)\) から \((u,v)\) へ、座標を取りかえるとしよう。全微分をそれぞれに使うと、わずかな変化の間の関係は、足し算とかけ算だけになる。</p>
+
+\[\dd u=\frac{\partial u}{\partial x}\dd x+\frac{\partial u}{\partial y}\dd y,\qquad\dd v=\frac{\partial v}{\partial x}\dd x+\frac{\partial v}{\partial y}\dd y\]
+
+<p>どんなに曲がった変換でも、小さく見れば、まっすぐな変換とみなせる。\(x\) だけを \(\dd x\) 動かすと、行き先は \((\frac{\partial u}{\partial x},\frac{\partial v}{\partial x})\dd x\) だけ動き、\(y\) だけなら \((\frac{\partial u}{\partial y},\frac{\partial v}{\partial y})\dd y\) だけ動く。小さな長方形は、この二つの矢印が張る平行四辺形に移る。その面積の倍率を<strong>ヤコビアン</strong>（<a data-w="jacobian">関数行列式</a>）という。</p>
+
+<div class="key"><b>ヤコビアン</b>
+\[\frac{\partial(u,v)}{\partial(x,y)}=\frac{\partial u}{\partial x}\frac{\partial v}{\partial y}-\frac{\partial u}{\partial y}\frac{\partial v}{\partial x}\]
+<p>絶対値が、小さな面積の倍率になる。負なら、裏返っている。</p></div>
+
+<p>平行四辺形の面積が、なぜこの形になるのかは、<a data-ch="la-03"></a>で示す。積分の変数を取りかえるときの倍率として<a data-ch="ca-06"></a>で、正準変換が面積を変えないことの確認として<a data-ch="am-08"></a>で使う。</p>
+
+<h2 id="s8" data-s="8 この数学が使われる場所"><span class="n">8</span>この数学が使われる場所</h2>
+
+<p>解析力学では、座標と速度と時刻を、別々の変数として偏微分する。熱力学では、圧力や温度のうち、何を止めたかまで書き添える。「何を動かし、何を止めたか」を言葉にする習慣が、どちらでも身を助ける。偏微分を並べたベクトルの意味は、<a data-ch="va-01"></a>で調べる。</p>
+<p>この章を参照する物理編の章は、次のとおりである。</p>
+<ul class="uses" id="uses"></ul>
+
+<nav class="next" aria-label="次に進む">
+  <a href="../physics/am-01.html"><b>物理へ戻る</b>解析力学 第1章「束縛と一般化座標」</a>
+  <a href="ca-06.html"><b>次の章</b>重積分と座標変換</a>
+</nav>
+</main>
+</div>
+<script src="../assets/vendor/katex/katex.min.js"></script>
+<script src="../assets/js/tb.js"></script>
+<script src="../data/catalog.js"></script>
+<script src="../data/math-cards.js"></script>
+<script src="../data/terms.js"></script>
+<script src="../assets/js/sims.js"></script>
+<script>
+TB.page = () => {
+  const ul = document.getElementById('uses');
+  for (const p of TB.parts) for (const c of p.ch) if (c.m?.includes(document.body.dataset.ch)) {
+    const li = TB.el('<li><a></a><br><span></span></li>'); li.firstChild.dataset.ch = c.id;
+    li.lastChild.textContent = c.q; ul.append(li);
+  }
+};
+</script>
+</body>
+</html>

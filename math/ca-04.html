@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>積分（微分積分 第4章）</title>
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<style>
+.uses{columns:2 280px;column-gap:40px;list-style:none;padding:0!important}
+.uses li{break-inside:avoid;border-top:1px solid var(--rule);padding:9px 0;margin:0!important;font-size:14.5px;line-height:1.7}
+.uses a{color:var(--t-physics);font-weight:700}
+</style>
+</head>
+<body data-vol="math" data-ch="ca-04">
+<div class="hero"><div class="in">
+  <div>
+    <p class="where"><a href="../outline.html#ca">数学編 ・ 微分積分</a> ・ 第4章</p>
+    <h1>積分</h1>
+    <p class="ask">速度計の記録だけから、進んだ距離がわかるか</p>
+    <p class="lead">微分は、位置から速度を取り出した。この章では、その逆をたどる。少しずつの変化を足し合わせると、全体の量になる。面積を求める計算と、微分を逆にたどる計算が、なぜ同じものになるのかを確かめ、力学で使う計算法をそろえる。</p>
+  </div>
+  <canvas data-sim="heroArea" role="img" aria-label="曲線の下を細い長方形で埋め、幅を細かくしていく図"></canvas>
+</div></div>
+
+<div class="page">
+<nav class="toc"></nav>
+<main class="text">
+
+<section class="goals">
+  <div><h2>この章でできるようになること</h2>
+    <ul>
+      <li>積分を「細かく分けて足した極限」として説明できる</li>
+      <li>微分積分学の基本定理を使って、積分を計算できる</li>
+      <li>置換積分、部分積分、部分分数分解を使い分けられる</li>
+      <li>1周期の平均を、計算せずに言い当てられる</li>
+      <li>範囲や関数が限りなく大きくなる積分を、極限として扱える</li>
+    </ul></div>
+  <div><h2>先に知っておくこと</h2>
+    <ul>
+      <li><a data-ch="ca-02"></a>（微分の計算と、平均値の定理）</li>
+      <li>この章を使う物理：<a data-ch="cm-01"></a>、<a data-ch="cm-04"></a>、<a data-ch="am-03"></a></li>
+    </ul></div>
+</section>
+<p>速度計の記録だけから、進んだ距離がわかるか</p>
+<p>lead: 微分は、位置から速度を取り出した。この章では、その逆をたどる。少しずつの変化を足し合わせると、全体の量になる。面積を求める計算と、微分を逆にたどる計算が、なぜ同じものになるのかを確かめ、力学で使う計算法をそろえる。</p>
+<p>hero: heroArea</p>
+<p>alt: 曲線の下を細い長方形で埋め、幅を細かくしていく図</p>
+<p>goal: 積分を「細かく分けて足した極限」として説明できる</p>
+<p>goal: 微分積分学の基本定理を使って、積分を計算できる</p>
+<p>goal: 置換積分、部分積分、部分分数分解を使い分けられる</p>
+<p>goal: 1周期の平均を、計算せずに言い当てられる</p>
+<p>goal: 範囲や関数が限りなく大きくなる積分を、極限として扱える</p>
+<p>pre: <a data-ch="ca-02"></a>（微分の計算と、平均値の定理）</p>
+<p>pre: この章を使う物理：<a data-ch="cm-01"></a>、<a data-ch="cm-04"></a>、<a data-ch="am-03"></a></p>
+<p>next: ../physics/cm-04.html | 物理へ戻る | 力学 第4章「仕事とエネルギー」</p>
+<p>use: 仕事は力を距離で、力積は力を時間で、作用はラグランジアンを時間で積分したものである。どれも「刻々と変わる量を、全体で足す」という同じ形をしている。道に沿って足す場合は<a data-ch="va-01"></a>で、面や立体の中で足す場合は<a data-ch="ca-06"></a>で扱う。</p>
+
+
+<h2 id="s1" data-s="1 トンネルの中の距離"><span class="n">1</span>トンネルの中の距離</h2>
+<p>トンネルの中では、人工衛星からの電波が届かず、車は自分の位置を測れない。それでも、カーナビの地図の上では、車はなめらかに進み続ける。車輪の回転から速度を読み、進んだ距離を計算しているのである。速度の記録だけから、どうすれば距離が出るのだろうか。</p>
+
+<p>速度が一定なら、かけ算でよい。秒速20 mで10秒なら、200 mである。困るのは、速度が刻々と変わるときで、どの瞬間の速度をかければよいのかがわからない。</p>
+
+<p>しかし、ごく短い間なら、速度はほとんど変わらない。0.1秒ごとに「そのときの速度×0.1秒」を計算し、すべて足せば、進んだ距離に近い値になるだろう。間隔を縮めれば、もっと近くなる。微分のときと同じように、ここでも「行き先」を考えればよい。</p>
+
+<ul class="asks">
+  <li><b>細かく分けて足すと、本当に一つの値に近づくのか</b><a href="#s2">第2節</a></li>
+  <li><b>毎回、何千もの長方形を足さなければならないのか</b><a href="#s3">第3節</a></li>
+  <li><b>複雑な積分を、簡単な積分に直せるか</b><a href="#s4">第4節</a></li>
+  <li><b>無限に遠くまで足しても、答えが有限になることはあるか</b><a href="#s7">第7節</a></li>
+</ul>
+
+
+<h2 id="s2" data-s="2 細い長方形を足す"><span class="n">2</span>細い長方形を足す</h2>
+<p>速度 \(v(t)\) のグラフで考えると、「速度×短い時間」は、細長い長方形の面積になる。全部足したものは、グラフと横軸の間を、階段の形で埋めた面積である。</p>
+
+<figure class="sim" data-sim="riemann">
+  <figcaption><b>長方形で埋める</b>曲線の下を、同じ幅の長方形で埋める。長方形の数を増やすと、面積の合計は、どこへ向かうだろうか。</figcaption>
+  <ol class="try">
+    <li>長方形の数を2倍にすると、ずれは、およそ何倍になるか。</li>
+    <li>長方形の高さを「左端」から「真ん中」の値に替えると、ずれの減り方はどう変わるか。</li>
+  </ol>
+</figure>
+
+<p>数を増やすと、階段と曲線のすき間が細くなり、合計は一つの値に落ち着く。左端の高さを使うと、数を2倍にしたとき、ずれはほぼ半分になる。真ん中の高さなら、半分の側での足りない分と余る分が打ち消し合うので、ずれはほぼ4分の1になる。計算機で積分するときも、この工夫が使われる。</p>
+
+<div class="key"><b>定積分</b>
+\[\int_a^bf(t)\,\dd t=\lim_{\Delta t\to0}\sum_if(t_i)\,\Delta t\]
+<p>\(a\) から \(b\) までを幅 \(\Delta t\) に分け、それぞれの所の値 \(f(t_i)\) をかけて足す。\(f\) が連続なら、\(t_i\) を各区間のどこに選んでも、同じ値に近づく。</p></div>
+
+<p>記号 \(\int\) は、和（ラテン語のsumma）の頭文字Sを、縦に伸ばしたものである。\(f(t)\,\dd t\) は「高さ×ごく短い幅」と読む。横軸より下では \(f(t)\) が負なので、面積も負として足される。速度が負、つまり後ろへ進んだ分は、距離から差し引かれるのである。</p>
+
+<details class="proof"><summary>なぜ、選び方によらないのか（考え方）</summary>
+<p>各区間の中での \(f\) の最大値と最小値を使うと、合計は「最小値で作った階段」と「最大値で作った階段」の間にはさまれる。\(f\) が連続なら、幅を縮めると、各区間での最大値と最小値の差は、すべての区間でそろって0に近づく。すると、二つの階段の面積の差も0に近づき、間にはさまれた和は、どう選んでも同じ値に近づく。「そろって」0に近づくことの証明（一様連続性）は、解析学の教科書にゆずる。</p></details>
+
+
+<h2 id="s3" data-s="3 微分と積分は、逆の計算である"><span class="n">3</span>微分と積分は、逆の計算である</h2>
+<p>毎回、長方形を足すのでは大変である。ところが、足し算をまったくせずに、面積を求める方法がある。手がかりは、面積の<strong>増え方</strong>を調べることにある。</p>
+
+<p>\(a\) から \(t\) までの面積を \(S(t)\) とする。\(t\) をわずかに \(h\) だけ右へ動かすと、面積は、高さがほぼ \(f(t)\)、幅が \(h\) の細い帯だけ増える。つまり \(S(t+h)-S(t)\simeq f(t)\,h\) なので、面積の増える速さは、その場所の高さに等しいはずである。</p>
+
+<div class="thm"><b>定理1（微分積分学の基本定理）</b>
+<p>\(f\) が連続なら、</p>
+\[\dv{}{t}\int_a^tf(s)\,\dd s=f(t)\]
+<p>したがって、\(F'=f\) となる関数 \(F\) が一つ見つかれば、</p>
+\[\int_a^bf(t)\,\dd t=F(b)-F(a)=\Bigl[F(t)\Bigr]_a^b\]</div>
+
+<details class="proof"><summary>証明</summary>
+<p>\(h>0\) とする。\(t\) から \(t+h\) までの \(f\) の最小値を \(m\)、最大値を \(M\) とすると、帯の面積は \(mh\) と \(Mh\) の間にある。よって \(\frac{S(t+h)-S(t)}h\) は \(m\) と \(M\) の間にある。\(f\) は連続なので、\(h\to0\) で \(m\) も \(M\) も \(f(t)\) に近づき、間にはさまれた値も \(f(t)\) に近づく。\(h<0\) のときも同じである。</p>
+<p>後半を示す。\(S'=f=F'\) なので、\(S-F\) の微分は0で、平均値の定理から \(S(t)-F(t)\) は定数である。\(S(a)=0\) から、その定数は \(-F(a)\)。\(t=b\) とすれば \(S(b)=F(b)-F(a)\) となる。（証明終）</p></details>
+
+<p>速度 \(v\) の積分が、位置の差 \(x(b)-x(a)\) になる。当たり前のことを、そのまま式にした定理だともいえる。それでも、面積という図形の問題が、微分を逆にたどる問題に変わる効き目は大きい。たとえば \(\int_0^1t^2\,\dd t\) は、\(\left(\frac{t^3}3\right)'=t^2\) だから、\(\frac13\) とすぐに求まる。</p>
+
+<p>\(F'=f\) となる \(F\) を、\(f\) の<strong>原始関数</strong>（または不定積分）という。定数を足しても微分は変わらないので、原始関数は無数にあり、\(\int f\,\dd t=F+C\) と書く。</p>
+
+<div class="scroll"><table style="min-width:460px">
+  <thead><tr><th>\(f(t)\)</th><th>\(t^\alpha\ (\alpha\ne-1)\)</th><th>\(\dfrac1t\)</th><th>\(\ee^{kt}\)</th><th>\(\cos\omega t\)</th><th>\(\sin\omega t\)</th><th>\(\dfrac1{1+t^2}\)</th></tr></thead>
+  <tbody>
+    <tr><td>\(F(t)\)</td><td>\(\dfrac{t^{\alpha+1}}{\alpha+1}\)</td><td>\(\ln|t|\)</td><td>\(\dfrac{\ee^{kt}}k\)</td><td>\(\dfrac{\sin\omega t}\omega\)</td><td>\(-\dfrac{\cos\omega t}\omega\)</td><td>\(\arctan t\)</td></tr>
+  </tbody></table></div>
+
+<fieldset class="quiz"><legend>確認　前へ秒速3 mで4秒進み、後ろへ秒速3 mで1秒戻った。速度を0秒から5秒まで積分すると、いくらになるか。</legend>
+  <div class="opts">
+    <button>15 m<span class="fb">それは歩いた道のりである。後ろへ進む間、速度は負なので、差し引かれる。</span></button>
+    <button data-ok>9 m<span class="fb">\(12-3=9\) で、位置の変化を表す。道のりを知りたいときは、\(|v|\) を積分する。</span></button>
+    <button>0 m<span class="fb">前後の速さは同じでも、時間の長さが違う。</span></button>
+  </div>
+</fieldset>
+
+
+<h2 id="s4" data-s="4 変数を取りかえる"><span class="n">4</span>変数を取りかえる</h2>
+<p>\(\int_0^2t\,\ee^{-t^2}\,\dd t\) のような積分は、原始関数がすぐには見えない。しかし、指数の中身 \(t^2\) をまとめて一つの文字と見れば、簡単になりそうである。取りかえるときに注意が要るのは、幅である。\(u=t^2\) とすると、\(t\) が同じ幅だけ動いても、\(u\) の動く幅は、場所によって違う。その倍率が \(\dv ut\) になる。</p>
+
+<div class="key"><b>置換積分</b>
+\[\int_a^bg(u(t))\,\dv ut\,\dd t=\int_{u(a)}^{u(b)}g(u)\,\dd u\]
+<p>変数を取りかえるときは、幅 \(\dd u=\dv ut\dd t\) と、範囲の両端も一緒に取りかえる。</p></div>
+
+<p>\(G'=g\) とすると、合成関数の微分から \(\dv{}{t}G(u(t))=g(u)\dv ut\) なので、両辺とも \(G(u(b))-G(u(a))\) に等しい。合成関数の微分を、逆から読んだものである。</p>
+
+<div class="deriv" data-title="例：中身をまとめて一つの文字にする">
+  <p>\(u=t^2\) とおくと \(\dd u=2t\,\dd t\)。\(t=0,2\) のとき、\(u=0,4\) である。</p>
+  <ol>
+    <li>\[\int_0^2t\,\ee^{-t^2}\,\dd t&=\frac12\int_0^4\ee^{-u}\,\dd u\]<p>\(t\,\dd t=\frac12\dd u\) に置きかえる</p></li>
+    <li>\[&=\frac12\left(1-\ee^{-4}\right)\]<p>\(-\ee^{-u}\) が原始関数</p></li>
+  </ol>
+</div>
+
+<p>力学では、この方法がエネルギーを生み出す。運動方程式に速度をかけて時間で積分すると、\(\int m\dot v\,v\,\dd t=\int mv\,\dd v=\frac12mv^2\) となり、力の側は \(\int F\dot x\,\dd t=\int F\,\dd x\)、つまり仕事になる。</p>
+
+<h3>平均は、面積を長さで割ったもの</h3>
+<p>変わり続ける量の平均は、\(\frac1{b-a}\int_a^bf\,\dd t\) と決める。グラフを平らにならしたときの高さである。揺れのエネルギーでは、\(\cos^2\) の平均が何度も現れる。</p>
+
+<div class="deriv" data-title="1周期の平均">
+  <ol>
+    <li>\[\frac1{2\pi}\int_0^{2\pi}\cos^2\theta\,\dd\theta&=\frac1{2\pi}\int_0^{2\pi}\frac{1+\cos2\theta}2\,\dd\theta\]<p>加法定理から出る式で、2乗をなくす</p></li>
+    <li>\[&=\frac12\]<p>\(\cos2\theta\) は2周分なので、正と負が打ち消し合う</p></li>
+  </ol>
+</div>
+
+<p>\(\sin^2\theta\) の平均も \(\frac12\) である。計算しなくても、\(\cos^2\) と \(\sin^2\) は同じ形がずれているだけなので平均は等しく、足すと1だから、半分ずつになるとわかる。\(\sin\theta\cos\theta=\frac12\sin2\theta\) の平均は0である。</p>
+
+
+<h2 id="s5" data-s="5 微分の印を、相手に移す"><span class="n">5</span>微分の印を、相手に移す</h2>
+<p>\(\int t\,\ee^{-t}\dd t\) には、取りかえてまとまる中身がない。もし \(t\) が微分されて1になってくれれば、簡単になるのだが。積の微分 \((fg)'=\dot fg+f\dot g\) を積分して移項すると、それができる。</p>
+
+<div class="key"><b>部分積分</b>
+\[\int_a^bf\,\dot g\,\dd t=\Bigl[f\,g\Bigr]_a^b-\int_a^b\dot f\,g\,\dd t\]
+<p>微分の印を \(g\) から \(f\) へ移すと、符号が変わり、両端の値が残る。</p></div>
+
+<div class="deriv" data-title="例：t を微分して消す">
+  <p>\(f=t\)、\(\dot g=\ee^{-t}\) と見る。\(\dot f=1\)、\(g=-\ee^{-t}\) である。</p>
+  <ol>
+    <li>\[\int_0^bt\,\ee^{-t}\,\dd t&=\Bigl[-t\,\ee^{-t}\Bigr]_0^b+\int_0^b\ee^{-t}\,\dd t\]<p>微分の印を移す</p></li>
+    <li>\[&=1-(1+b)\,\ee^{-b}\]<p>残った積分を計算する</p></li>
+  </ol>
+</div>
+
+<p>選び方のこつは、微分すると簡単になるほうを \(f\) にすることである。</p>
+
+<p>部分積分の本当の強みは、値を求めることより、<strong>式の形を変えること</strong>にある。最小作用の原理（<a data-ch="am-03#s3">解析力学 第3章</a>）では、道のわずかなずれ \(\eta(t)\) と、その微分 \(\dot\eta\) が混ざった積分が出てくる。</p>
+
+\[\int_{t_1}^{t_2}p(t)\,\dot\eta(t)\,\dd t=-\int_{t_1}^{t_2}\dot p(t)\,\eta(t)\,\dd t\qquad(\eta(t_1)=\eta(t_2)=0)\]
+
+<p>両端でずれが0なら、端の項は消える。微分の印が \(\eta\) から外れるので、「どんな \(\eta\) でも0になる」という条件から、運動方程式を取り出せるようになる。</p>
+
+
+<h2 id="s6" data-s="6 分数を、ばらばらにする"><span class="n">6</span>分数を、ばらばらにする</h2>
+<p>速さの2乗に比例する空気の抵抗を受けて落ちる物体では、\(\int\frac{\dd s}{1-s^2}\) が現れる（\(s\) は終端速度に対する速さの割合）。分母が積 \((1-s)(1+s)\) なので、二つの簡単な分数の和に分けられないかと考える。</p>
+
+<div class="deriv" data-title="部分分数に分ける">
+  <p>\(\dfrac1{(1-s)(1+s)}=\dfrac A{1-s}+\dfrac B{1+s}\) とおき、両辺に \((1-s)(1+s)\) をかける。</p>
+  <ol>
+    <li>\[1&=A(1+s)+B(1-s)\]</li>
+    <li>\[A&=\frac12,\quad B=\frac12\]<p>\(s=1\) と \(s=-1\) を入れる</p></li>
+  </ol>
+  <p>それぞれを、\(0\) から \(s\) まで積分する（\(|s|<1\)）。</p>
+  <ol>
+    <li>\[\int_0^s\frac{\dd s'}{1-s'^2}&=\frac12\ln\frac{1+s}{1-s}\]<p>\(\dfrac1{1-s'}\) の原始関数は \(-\ln(1-s')\)</p></li>
+  </ol>
+</div>
+
+<p>\(y=\frac12\ln\frac{1+s}{1-s}\) を \(s\) について解くと、\(s=\tanh y\) になる。落ちる速さが tanh で表されるのは、このためである（<a data-ch="cm-03#s3">力学 第3章</a>）。</p>
+
+
+<h2 id="s7" data-s="7 限りなく続く範囲を足す"><span class="n">7</span>限りなく続く範囲を足す</h2>
+<p>ロケットが地球の重力を振り切るには、無限の遠くまで、重力に逆らって昇る仕事がいる。無限の道のりなのだから、必要な仕事も無限だろうか。</p>
+
+<fieldset class="quiz guess"><legend>予想　重力は、中心からの距離 \(r\) の2乗に反比例して弱まる。地表から無限の遠くまで昇るのに要る仕事は、どうなるだろうか。</legend>
+  <div class="opts">
+    <button>限りなく大きくなる<span class="fb">どこまで行っても重力は0にならないので、足し続ければ増え続ける。ただし、増え続けても、上限があることもある。</span></button>
+    <button>有限の値になる<span class="fb">遠くへ行くほど重力は弱くなる。足す量が十分速く小さくなれば、合計は有限になりうる。</span></button>
+  </div>
+</fieldset>
+
+<p>無限の遠くまで、いきなり足すことはできない。まず \(r_1\) まで足し、その後で \(r_1\) を限りなく大きくする。</p>
+
+<div class="deriv" data-title="地球の半径 R から、限りなく遠くまで">
+  <ol>
+    <li>\[\int_R^{r_1}\frac{\dd r}{r^2}&=\frac1R-\frac1{r_1}\]<p>\(-1/r\) が原始関数</p></li>
+    <li>\[\int_R^\infty\frac{\dd r}{r^2}&=\frac1R\]<p>\(r_1\to\infty\) とすると、\(1/r_1\) は消える</p></li>
+  </ol>
+</div>
+
+<p>有限である。これに \(GMm\) をかけた \(GMm/R\) が必要な仕事で、最初に \(\frac12mv^2\) がそれだけあればよい。値を入れると、\(v\simeq11\) km/sとなる。もし重力が \(1/r\) でしか弱まらなかったら、\(\int_R^{r_1}\frac{\dd r}r=\ln\frac{r_1}R\) は限りなく大きくなり、どんな速さで打ち上げても、必ず戻ってくることになる。</p>
+
+<p>関数の値が限りなく大きくなる所でも、同じように極限で考える。振動の周期を求めるとき、折り返し点では速さが0になり、「1÷速さ」が限りなく大きくなる。</p>
+
+<div class="deriv" data-title="折り返し点まで積分する">
+  <p>\(x=\sin\varphi\) とおくと、\(\dd x=\cos\varphi\,\dd\varphi\)、\(\sqrt{1-x^2}=\cos\varphi\) である。</p>
+  <ol>
+    <li>\[\int_{-1}^{1}\frac{\dd x}{\sqrt{1-x^2}}&=\int_{-\pi/2}^{\pi/2}\frac{\cos\varphi}{\cos\varphi}\,\dd\varphi\]<p>限りなく大きくなる分が、約分で消える</p></li>
+    <li>\[&=\pi\]</li>
+  </ol>
+</div>
+
+<p>調和振動子の、片道にかかる時間を \(\omega\) 倍したものが、これにあたる。このように、範囲や値が限りなく大きくなる積分を<strong>広義積分</strong>という。いつも有限とは限らないので、必ず極限をとって確かめる。</p>
+
+<fieldset class="quiz"><legend>確認　\(\int_1^\infty\frac{\dd x}{x^p}\) が有限になるのは、どんなときか。</legend>
+  <div class="opts">
+    <button>\(p>0\) なら、いつでも<span class="fb">\(1/x^p\) が0に近づくだけでは足りない。\(p=1\) では、積分は \(\ln x\) となり、限りなく増える。</span></button>
+    <button data-ok>\(p>1\) のとき<span class="fb">原始関数は \(\frac{x^{1-p}}{1-p}\) で、\(1-p<0\) なら \(x\to\infty\) で0に近づく。</span></button>
+    <button>\(p<1\) のとき<span class="fb">逆である。\(x^{1-p}\) が限りなく大きくなる。</span></button>
+  </div>
+</fieldset>
+
+<h2 id="s8" data-s="8 この数学が使われる場所"><span class="n">8</span>この数学が使われる場所</h2>
+
+<p>仕事は力を距離で、力積は力を時間で、作用はラグランジアンを時間で積分したものである。どれも「刻々と変わる量を、全体で足す」という同じ形をしている。道に沿って足す場合は<a data-ch="va-01"></a>で、面や立体の中で足す場合は<a data-ch="ca-06"></a>で扱う。</p>
+<p>この章を参照する物理編の章は、次のとおりである。</p>
+<ul class="uses" id="uses"></ul>
+
+<nav class="next" aria-label="次に進む">
+  <a href="../physics/cm-04.html"><b>物理へ戻る</b>力学 第4章「仕事とエネルギー」</a>
+  <a href="ca-05.html"><b>次の章</b>多変数の微分</a>
+</nav>
+</main>
+</div>
+<script src="../assets/vendor/katex/katex.min.js"></script>
+<script src="../assets/js/tb.js"></script>
+<script src="../data/catalog.js"></script>
+<script src="../data/math-cards.js"></script>
+<script src="../data/terms.js"></script>
+<script src="../assets/js/sims.js"></script>
+<script>
+TB.page = () => {
+  const ul = document.getElementById('uses');
+  for (const p of TB.parts) for (const c of p.ch) if (c.m?.includes(document.body.dataset.ch)) {
+    const li = TB.el('<li><a></a><br><span></span></li>'); li.firstChild.dataset.ch = c.id;
+    li.lastChild.textContent = c.q; ul.append(li);
+  }
+};
+</script>
+</body>
+</html>

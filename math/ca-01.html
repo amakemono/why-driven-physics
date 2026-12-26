@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>三角関数・指数関数・対数（微分積分 第1章）</title>
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<style>
+.uses{columns:2 280px;column-gap:40px;list-style:none;padding:0!important}
+.uses li{break-inside:avoid;border-top:1px solid var(--rule);padding:9px 0;margin:0!important;font-size:14.5px;line-height:1.7}
+.uses a{color:var(--t-physics);font-weight:700}
+</style>
+</head>
+<body data-vol="math" data-ch="ca-01">
+<div class="hero"><div class="in">
+  <div>
+    <p class="where"><a href="../outline.html#ca">数学編 ・ 微分積分</a> ・ 第1章</p>
+    <h1>三角関数・<br>指数関数・対数</h1>
+    <p class="ask">三角形の比が、なぜ「揺れ」を表せるのか</p>
+    <p class="lead">高校で習った関数に、もう一度出会う章である。公式を並べ直すのではなく、なぜ角度を弧の長さで測るのか、なぜ2.718…という半端な数が選ばれるのかを確かめる。公式をすでに使いこなせる人は、第5節と第7節だけを読んで先へ進んでよい。</p>
+  </div>
+  <canvas data-sim="heroCircle" role="img" aria-label="円周上を回る点の高さが、右側に正弦波として描かれていく図"></canvas>
+</div></div>
+
+<div class="page">
+<nav class="toc"></nav>
+<main class="text">
+
+<section class="goals">
+  <div><h2>この章でできるようになること</h2>
+    <ul>
+      <li>角度をラジアンで表し、弧の長さを「半径×角度」で求められる</li>
+      <li>円を回る点を使って、どんな角度の sin と cos も説明できる</li>
+      <li>加法定理を導き、二つの揺れを一つにまとめられる</li>
+      <li>\(\ee\) がどこから出てくるかを説明できる</li>
+      <li>両対数グラフの傾きから、べき乗の指数を読みとれる</li>
+    </ul></div>
+  <div><h2>先に知っておくこと</h2>
+    <ul>
+      <li>直角三角形の三平方の定理</li>
+      <li>文字式の計算と、累乗（\(2^3=8\) など）</li>
+      <li>この章を使う物理：<a data-ch="cm-06"></a>、<a data-ch="cm-ex1"></a></li>
+    </ul></div>
+</section>
+<p>三角関数・<br>指数関数・対数</p>
+<p>ask: 三角形の比が、なぜ「揺れ」を表せるのか</p>
+<p>lead: 高校で習った関数に、もう一度出会う章である。公式を並べ直すのではなく、なぜ角度を弧の長さで測るのか、なぜ2.718…という半端な数が選ばれるのかを確かめる。公式をすでに使いこなせる人は、第5節と第7節だけを読んで先へ進んでよい。</p>
+<p>hero: heroCircle</p>
+<p>alt: 円周上を回る点の高さが、右側に正弦波として描かれていく図</p>
+<p>goal: 角度をラジアンで表し、弧の長さを「半径×角度」で求められる</p>
+<p>goal: 円を回る点を使って、どんな角度の sin と cos も説明できる</p>
+<p>goal: 加法定理を導き、二つの揺れを一つにまとめられる</p>
+<p>goal: \(\ee\) がどこから出てくるかを説明できる</p>
+<p>goal: 両対数グラフの傾きから、べき乗の指数を読みとれる</p>
+<p>pre: 直角三角形の三平方の定理</p>
+<p>pre: 文字式の計算と、累乗（\(2^3=8\) など）</p>
+<p>pre: この章を使う物理：<a data-ch="cm-06"></a>、<a data-ch="cm-ex1"></a></p>
+<p>next: ../physics/cm-06.html | 物理へ戻る | 力学 第6章「振動」</p>
+<p>use: 揺れるもの、回るものには三角関数が、増えるもの、減るものには指数関数が現れる。この二つは、まるで違う関数に見える。ところが、数を複素数まで広げると、一つの関数の二つの顔だとわかる。その話は<a data-ch="cx-01"></a>で扱う。微分するとどうなるかは、次の章で調べる。</p>
+
+
+<h2 id="s1" data-s="1 三角形から、はみ出す"><span class="n">1</span>三角形から、はみ出す</h2>
+<p>直角三角形の辺の比として、sin と cos を習った。斜面の上の物体にはたらく力を分けるときなら、それで足りる。しかし物理では、同じ sin と cos が、ばねの揺れにも、音にも、交流の電圧にも現れる。そこには、三角形など、どこにも見あたらない。</p>
+
+<p>身近な例で考えよう。半径10 mの観覧車が、1分で1周している。中心と同じ高さから乗ったとき、10秒後、40秒後には、中心よりどれだけ高い所、あるいは低い所にいるだろうか。10秒後なら、回った角度は60°なので、直角三角形を描いて求められる。40秒後には240°回っている。240°の角をもつ直角三角形は、ない。それでも、乗っている人の高さは、もちろん決まっている。</p>
+
+<p>三角形では表せない角度にまで、sin と cos の意味を広げればよい。そうすれば、回り続けるもの、くり返すものを、式で追えるようになる。この章では、次の問いを順に解く。</p>
+
+<ul class="asks">
+  <li><b>なぜ、わざわざ角度を「度」以外で測るのか</b><a href="#s2">第2節</a></li>
+  <li><b>90°より大きい角の sin とは、何なのか</b><a href="#s3">第3節</a></li>
+  <li><b>二つの揺れが重なると、何が起こるのか</b><a href="#s5">第5節</a></li>
+  <li><b>なぜ、2.718…という半端な数が、特別扱いされるのか</b><a href="#s6">第6節</a></li>
+</ul>
+
+
+<h2 id="s2" data-s="2 角度を、弧の長さで測る"><span class="n">2</span>角度を、弧の長さで測る</h2>
+<p>1周を360°としたのは、古代バビロニアの習慣による。1年の日数に近く、約数が多くて割り切りやすいからだといわれる。便利だが、円そのものの性質から決まった数ではない。円だけを見て、角度を測ることはできないだろうか。</p>
+
+<p>同じ角度なら、円を大きくすると、切りとられる弧も同じ割合で長くなる。したがって、弧の長さ \(s\) と半径 \(r\) の比は、円の大きさによらず、角度だけで決まる。この比を、角度そのものと決めてしまおう。</p>
+
+<div class="key" data-eq="radian-def"><b>角度の決め方（弧度法）</b>
+\[\theta=\frac{s}{r}\qquad\text{したがって}\qquad s=r\,\theta\]
+<p>単位は<a data-w="radian">ラジアン</a>（rad）。長さを長さで割るので、次元はない。</p></div>
+
+<p>1周の弧は \(2\pi r\) なので、360°は \(2\pi\) ラジアンである。1ラジアンは約57.3°で、弧の長さがちょうど半径と同じになる角を表す。</p>
+
+<div class="scroll"><table style="min-width:440px">
+  <thead><tr><th>度</th><th>30°</th><th>45°</th><th>60°</th><th>90°</th><th>180°</th><th>360°</th></tr></thead>
+  <tbody>
+    <tr><td>ラジアン</td><td>\(\pi/6\)</td><td>\(\pi/4\)</td><td>\(\pi/3\)</td><td>\(\pi/2\)</td><td>\(\pi\)</td><td>\(2\pi\)</td></tr>
+  </tbody></table></div>
+
+<p>ありがたいのは、<a data-eq="radian-def"></a>に余分な数がつかないことである。度で測れば \(s=\frac{\pi}{180}r\theta\) となり、この \(\frac{\pi}{180}\) が、微分するたびに顔を出す。円を回る点の速さが \(v=r\omega\) と書けるのも、角速度 \(\omega\) をラジアンで測っているからである。以後、断りがなければ、角度はラジアンとする。</p>
+
+
+<h2 id="s3" data-s="3 円を回る点が、sin と cos を決める"><span class="n">3</span>円を回る点が、sin と cos を決める</h2>
+<p>観覧車を、そのまま定義に使おう。半径1の円の上を、点Pが \((1,0)\) から反時計回りに、角度 \(\theta\) だけ回る。着いた所の座標を、cos と sin とよぶ。</p>
+
+<div class="key"><b>三角関数の定義</b>
+\[\mathrm P=(\cos\theta,\ \sin\theta)\]
+<p>\(\theta\) はどんな実数でもよい。負なら、時計回りに回る。</p></div>
+
+<figure class="fig" data-fig="trigdef"><figcaption><b>角度が90°を超えても、点の座標は決まる</b>一つ目は90°より小さい角。横と縦の長さが、直角三角形の辺の比と一致する。二つ目は240°。三角形は描けないが、点の座標はある。横も縦も、負の値になる。</figcaption>
+<!--fig-->
+<div class="stage">
+<svg viewBox="0 0 300 270" role="img" aria-label="半径1の円の上の点P。90°より小さい角のときの、横の座標と縦の座標" style="max-width:345px"><circle class="g" cx="150" cy="146" r="92" stroke-width="1.4"/><path class="g" d="M26 146L273 146" stroke-width="1.3"/><path class="g f" stroke="none" d="M284 146L273 150.6L273 141.4Z"/><path class="g" d="M150 258L150 41" stroke-width="1.3"/><path class="g f" stroke="none" d="M150 30L154.6 41L145.4 41Z"/><path class="k" d="M150 146L209.1 75.5" stroke-width="2.2"/><path class="x" d="M150 146L209.1 146" stroke-width="4"/><path class="v" d="M209.1 146L209.1 75.5" stroke-width="4"/><path class="k" d="M176 146L176 145.1L175.9 144.1L175.8 143.2L175.7 142.2L175.6 141.3L175.4 140.4L175.2 139.5L174.9 138.5L174.6 137.6L174.3 136.8L173.9 135.9L173.6 135L173.1 134.2L172.7 133.3L172.2 132.5L171.7 131.7L171.2 130.9L170.6 130.2L170 129.4L169.4 128.7L168.8 128L168.1 127.3L167.4 126.7L166.7 126.1" stroke-width="1.5"/><path class="k f" stroke="none" d="M165.4 124.6L175.5 130.4L169.4 135.5Z"/><circle class="k f" cx="209.1" cy="75.5" r="6"/><text class="k h" x="8" y="20" text-anchor="start">90°より小さい角</text><text class="x" x="179.6" y="166">cos</text><text class="v" x="231.1" y="115.8">sin</text><text class="k" x="225.1" y="67.5"><tspan class="r">P</tspan></text><text class="k" x="190" y="132"><tspan class="i">θ</tspan></text><text class="g" x="251" y="164"><tspan class="r">1</tspan></text></svg>
+<svg viewBox="0 0 300 270" role="img" aria-label="半径1の円の上の点P。240°のときの、横の座標と縦の座標" style="max-width:345px"><circle class="g" cx="150" cy="146" r="92" stroke-width="1.4"/><path class="g" d="M26 146L273 146" stroke-width="1.3"/><path class="g f" stroke="none" d="M284 146L273 150.6L273 141.4Z"/><path class="g" d="M150 258L150 41" stroke-width="1.3"/><path class="g f" stroke="none" d="M150 30L154.6 41L145.4 41Z"/><path class="k" d="M150 146L104 225.7" stroke-width="2.2"/><path class="x" d="M150 146L104 146" stroke-width="4"/><path class="v" d="M104 146L104 225.7" stroke-width="4"/><path class="k" d="M176 146L175.6 141.5L174.4 137.1L172.5 133L169.9 129.3L166.7 126.1L163 123.5L158.9 121.6L154.5 120.4L150 120L145.5 120.4L141.1 121.6L137 123.5L133.3 126.1L130.1 129.3L127.5 133L125.6 137.1L124.4 141.5L124 146L124.4 150.5L125.6 154.9L127.5 159L130.1 162.7L133.3 165.9L137 168.5" stroke-width="1.5"/><path class="k f" stroke="none" d="M138.5 169.8L127.6 165.8L132.7 159.7Z"/><circle class="k f" cx="104" cy="225.7" r="6"/><text class="k h" x="8" y="20" text-anchor="start">240°</text><text class="x" x="127" y="137">cos</text><text class="v" x="82" y="190.8">sin</text><text class="k" x="88" y="245.7"><tspan class="r">P</tspan></text><text class="k" x="184" y="122"><tspan class="i">θ</tspan></text><text class="g" x="251" y="164"><tspan class="r">1</tspan></text></svg>
+</div>
+<!--/fig--></figure>
+
+<p>\(\theta\) が90°より小さければ、斜辺1の直角三角形ができ、中学や高校で習った比と一致する。新しい定義は、古い定義を壊さずに広げたものである。40秒後の観覧車は240°の所にいるので、高さは \(10\sin240^\circ=-10\times\frac{\sqrt3}{2}\simeq-8.7\)、つまり中心より8.7 m低い。</p>
+
+<p>この定義からは、公式を覚えなくても、多くのことが図から読みとれる。</p>
+
+<ul>
+  <li>点Pは半径1の円の上にあるので、\(\cos^2\theta+\sin^2\theta=1\)。</li>
+  <li>1周すると同じ点に戻るので、\(\cos(\theta+2\pi)=\cos\theta\)、\(\sin(\theta+2\pi)=\sin\theta\)。</li>
+  <li>逆に回ると、上下だけが入れかわるので、\(\cos(-\theta)=\cos\theta\)、\(\sin(-\theta)=-\sin\theta\)。</li>
+  <li>90°先回りすると、横の座標は縦の座標の符号を変えたものになり、\(\cos(\theta+\frac\pi2)=-\sin\theta\)、\(\sin(\theta+\frac\pi2)=\cos\theta\)。</li>
+</ul>
+
+<p>点Pを一定の角速度 \(\omega\) で回し、横の座標だけを時間とともに記録すると、\(\cos\omega t\) のグラフ、つまり波の形になる。三角関数が揺れを表せるのは、<strong>揺れが、回転を横から見たもの</strong>だからである。</p>
+
+<figure class="sim" data-sim="phasor" data-view="plain">
+  <figcaption><b>回転を横から見ると、揺れになる</b>円を回る点の横の座標を、下へ向かって記録していく。伸び縮みは、ひとまず0のままにしておく。</figcaption>
+  <ol class="try">
+    <li>回る速さを2倍にすると、波の山と山の間隔はどう変わるか。</li>
+    <li>伸び縮みを負にすると、記録される波の高さは、時間とともにどうなるか。</li>
+  </ol>
+</figure>
+
+<p>速さを2倍にすれば、1周の時間が半分になり、山の間隔も半分になる。1周にかかる時間は、\(\omega T=2\pi\) から \(T=2\pi/\omega\) である。伸び縮みを負にすると、波は第6節の指数関数に従って低くなっていく。</p>
+
+<p>tan は \(\tan\theta=\sin\theta/\cos\theta\) と決める。原点とPを結ぶ直線の傾きである。\(\cos\theta=0\) となる真上と真下では、直線が立ってしまい、傾きは決まらない。</p>
+
+<fieldset class="quiz"><legend>確認　\(\sin\theta=0.6\) で、\(\theta\) は90°と180°の間にある。\(\cos\theta\) はいくらか。</legend>
+  <div class="opts">
+    <button>\(0.8\)<span class="fb">\(\cos^2\theta=1-0.36\) までは正しい。点Pは円の左半分にあるので、横の座標は負になる。</span></button>
+    <button data-ok>\(-0.8\)<span class="fb">\(\cos^2\theta=0.64\) で、横の座標が負だから、\(-0.8\) である。</span></button>
+    <button>\(0.4\)<span class="fb">\(1-0.6\) としている。足して1になるのは、2乗どうしである。</span></button>
+  </div>
+</fieldset>
+
+
+<h2 id="s4" data-s="4 回転を、二回続ける"><span class="n">4</span>回転を、二回続ける</h2>
+<p>角度 \(\beta\) だけ回してから、さらに \(\alpha\) 回す。着く所は、もちろん角度 \(\alpha+\beta\) の点である。では、その座標を、\(\alpha\) と \(\beta\) それぞれの sin と cos で書けるだろうか。足し算の中を開くことができれば、違う角度の揺れを、一つの式にまとめられる。</p>
+
+<p>鍵は、図形の全体を一緒に回すことである。角度 \(\beta\) の点は、横向きの矢印 \((1,0)\) を \(\cos\beta\) 倍したものと、縦向きの矢印 \((0,1)\) を \(\sin\beta\) 倍したものを、つないだ先にある。</p>
+
+<figure class="fig" data-fig="addangle"><figcaption><b>矢印の組ごと回す</b>角度βの点は、横の矢印と縦の矢印をつないだ先にある。全体をαだけ回すと、二つの矢印も、直角を保ったまま一緒に回る。</figcaption>
+<!--fig-->
+<div class="stage">
+<svg viewBox="0 0 300 260" role="img" aria-label="回す前。直角な二つの矢印をつないだ先に、点がある" style="max-width:345px"><path class="g" d="M20 206L281 206" stroke-width="1.3"/><path class="g f" stroke="none" d="M292 206L281 210.6L281 201.4Z"/><path class="g" d="M130 250L130 39" stroke-width="1.3"/><path class="g f" stroke="none" d="M130 28L134.6 39L125.4 39Z"/><path class="g" d="M280 206L279.4 192.9L277.7 180L274.9 167.2L271 154.7L265.9 142.6L259.9 131L252.9 120L244.9 109.6L236.1 99.9L226.4 91.1L216 83.1L205 76.1L193.4 70.1L181.3 65L168.8 61.1L156 58.3L143.1 56.6L130 56L116.9 56.6L104 58.3L91.2 61.1L78.7 65L66.6 70.1L55 76.1" stroke-width="1.2"/><path class="k" d="M130 206L244.9 109.6" stroke-width="1.8"/><path class="x" d="M130 206L233.9 206" stroke-width="3"/><path class="x f" stroke="none" d="M244.9 206L233.9 210.6L233.9 201.4Z"/><path class="v" d="M244.9 206L244.9 120.6" stroke-width="3"/><path class="v f" stroke="none" d="M244.9 109.6L249.5 120.6L240.3 120.6Z"/><path class="g" d="M235.9 206L235.9 197L244.9 197" stroke-width="1.2"/><circle class="k f" cx="244.9" cy="109.6" r="6"/><path class="k" d="M176 206L176 204.7L175.9 203.3L175.8 202L175.7 200.7L175.5 199.3L175.3 198L175 196.7L174.8 195.4L174.4 194.1L174.1 192.8L173.7 191.5L173.2 190.3L172.7 189L172.2 187.8L171.7 186.6L171.1 185.4L170.5 184.2L169.8 183L169.2 181.9L168.4 180.7L167.7 179.6L166.9 178.5L166.1 177.5L165.2 176.4" stroke-width="1.5"/><text class="k h" x="8" y="20" text-anchor="start">回す前</text><text class="k" x="188.3" y="189.8"><tspan class="i">β</tspan></text><text class="x" x="187.5" y="228">長さ <tspan class="r">cos</tspan><tspan class="i">β</tspan></text><text class="v" x="252.9" y="159.8" text-anchor="start"><tspan class="r">sin</tspan><tspan class="i">β</tspan></text></svg>
+<svg viewBox="0 0 300 260" role="img" aria-label="全体をα回した後。直角な二つの矢印をつないだ先に、点がある" style="max-width:345px"><path class="g" d="M20 206L281 206" stroke-width="1.3"/><path class="g f" stroke="none" d="M292 206L281 210.6L281 201.4Z"/><path class="g" d="M130 250L130 39" stroke-width="1.3"/><path class="g f" stroke="none" d="M130 28L134.6 39L125.4 39Z"/><path class="g" d="M280 206L279.4 192.9L277.7 180L274.9 167.2L271 154.7L265.9 142.6L259.9 131L252.9 120L244.9 109.6L236.1 99.9L226.4 91.1L216 83.1L205 76.1L193.4 70.1L181.3 65L168.8 61.1L156 58.3L143.1 56.6L130 56L116.9 56.6L104 58.3L91.2 61.1L78.7 65L66.6 70.1L55 76.1" stroke-width="1.2"/><path class="k" d="M130 206L168.8 61.1" stroke-width="1.8"/><path class="x" d="M130 206L215.1 146.4" stroke-width="3"/><path class="x f" stroke="none" d="M224.1 140.1L217.8 150.2L212.5 142.6Z"/><path class="v" d="M224.1 140.1L175.1 70.1" stroke-width="3"/><path class="v f" stroke="none" d="M168.8 61.1L178.9 67.5L171.3 72.8Z"/><path class="g" d="M216.8 145.3L211.6 137.9L219 132.7" stroke-width="1.2"/><circle class="k f" cx="168.8" cy="61.1" r="6"/><path class="k" d="M167.7 179.6L166.9 178.5L166.1 177.5L165.2 176.4L164.4 175.4L163.5 174.4L162.5 173.5L161.6 172.5L160.6 171.6L159.6 170.8L158.5 169.9L157.5 169.1L156.4 168.3L155.3 167.6L154.1 166.8L153 166.2L151.8 165.5L150.6 164.9L149.4 164.3L148.2 163.8L147 163.3L145.7 162.8L144.5 162.3L143.2 161.9L141.9 161.6" stroke-width="1.5"/><path class="s" d="M164 206L164 205.1L164 204.3L163.9 203.4L163.8 202.5L163.7 201.7L163.6 200.8L163.5 200L163.3 199.1L163.1 198.3L162.9 197.4L162.7 196.6L162.4 195.8L162.2 195L161.9 194.1L161.6 193.3L161.2 192.5L160.9 191.7L160.5 191L160.1 190.2L159.7 189.4L159.3 188.7L158.8 187.9L158.3 187.2L157.9 186.5" stroke-width="1.6"/><path class="s f" stroke="none" d="M156.9 184.7L165.5 192.6L158.4 196.3Z"/><text class="k h" x="8" y="20" text-anchor="start">全体を<tspan class="i">α</tspan>回した後</text><text class="k" x="165.6" y="160.2"><tspan class="i">β</tspan></text><text class="s" x="182" y="196"><tspan class="i">α</tspan></text><text class="x" x="229.1" y="199">長さ <tspan class="r">cos</tspan><tspan class="i">β</tspan></text><text class="v" x="204.5" y="102.6" text-anchor="start"><tspan class="r">sin</tspan><tspan class="i">β</tspan></text></svg>
+</div>
+<!--/fig--></figure>
+
+<p>全体を \(\alpha\) だけ回すと、横の矢印の向きは \((\cos\alpha,\sin\alpha)\) に、縦の矢印の向きは、それより90°先の \((-\sin\alpha,\cos\alpha)\) に変わる。長さの割合 \(\cos\beta\) と \(\sin\beta\) は変わらない。したがって、着いた点の座標は</p>
+
+\[\cos\beta\,(\cos\alpha,\ \sin\alpha)+\sin\beta\,(-\sin\alpha,\ \cos\alpha)\]
+
+<p>である。これが \((\cos(\alpha+\beta),\ \sin(\alpha+\beta))\) と同じ点なので、横と縦を比べれば、加法定理になる。</p>
+
+<div class="thm"><b>定理1（加法定理）</b>
+\[\begin{aligned}\cos(\alpha+\beta)&=\cos\alpha\cos\beta-\sin\alpha\sin\beta\\ \sin(\alpha+\beta)&=\sin\alpha\cos\beta+\cos\alpha\sin\beta\end{aligned}\]</div>
+
+<p>角度の大きさについて、何も仮定していないので、どんな角度でも成り立つ。\(\alpha=\beta=\theta\) とすると、よく使う式が出る。</p>
+
+<div class="deriv" data-title="2乗を、1乗に直す">
+  <p>加法定理で \(\alpha=\beta=\theta\) とおく。</p>
+  <ol>
+    <li>\[\cos2\theta&=\cos^2\theta-\sin^2\theta\]</li>
+    <li>\[&=2\cos^2\theta-1\]<p>\(\sin^2\theta=1-\cos^2\theta\) を使う</p></li>
+  </ol>
+  <p>\(\cos^2\theta\) について解く。</p>
+  <ol>
+    <li data-eq="square-half">\[\cos^2\theta&=\frac{1+\cos2\theta}{2}\]</li>
+  </ol>
+</div>
+
+<p><a data-eq="square-half"></a>は、揺れのエネルギーの平均を求めるときに使う。右辺の \(\cos2\theta\) は、正と負を同じだけ行き来するので、平均すると消え、\(\cos^2\theta\) の平均は \(\frac12\) になる。</p>
+
+
+<h2 id="s5" data-s="5 二つの揺れは、一つになる"><span class="n">5</span>二つの揺れは、一つになる</h2>
+<p>ばねの運動方程式を解くと、\(a\cos\theta+b\sin\theta\) という、二つの揺れの和が出てくる。山の時刻も高さも違う二つの波を足したら、複雑な形になりそうである。</p>
+
+<fieldset class="quiz guess"><legend>予想　\(3\cos\theta+4\sin\theta\) のグラフは、どんな形になるだろうか。</legend>
+  <div class="opts">
+    <button>山が二つずつある、でこぼこの波<span class="fb">山の位置が違う波を足すのだから、そう考えるのは自然である。下の図で確かめよう。</span></button>
+    <button>高さが7の、きれいな波<span class="fb">3と4を足せば7になる。ただし、それぞれが最大になる角度は同じだろうか。</span></button>
+    <button>高さが7より低い、きれいな波<span class="fb">二つの山がずれていれば、同時に最大にはならない。では、高さはいくつだろうか。</span></button>
+  </div>
+</fieldset>
+
+<figure class="sim" data-sim="addwave">
+  <figcaption><b>二つの揺れを足す</b>細い線が、足す前の二つの波。太い線が、その和である。</figcaption>
+  <ol class="try">
+    <li>\(a=3\)、\(b=4\) とすると、和の波の高さはいくつになるか。</li>
+    <li>\(b\) だけを変えると、山の位置は左右のどちらへ動くか。</li>
+    <li>\(a=b\) のとき、山は、もとの二つの山のどこにあるか。</li>
+  </ol>
+</figure>
+
+<p>和は、いつもきれいな一つの波になる。理由は、矢印で考えるとわかる。平面の点 \((a,b)\) を、原点からの距離 \(R\) と角度 \(\phi\) で表すと、\(a=R\cos\phi\)、\(b=R\sin\phi\) である。これを入れて、加法定理を逆に使う。</p>
+
+<div class="deriv" data-title="二つの揺れをまとめる">
+  <ol>
+    <li>\[a\cos\theta+b\sin\theta&=R\,(\cos\phi\cos\theta+\sin\phi\sin\theta)\]<p>\(a=R\cos\phi,\ b=R\sin\phi\) とおいた</p></li>
+    <li>\[&=R\cos(\theta-\phi)\]<p>加法定理で \(\beta=-\phi\) としたもの</p></li>
+  </ol>
+</div>
+
+<div class="key"><b>三角関数の合成</b>
+\[a\cos\theta+b\sin\theta=R\cos(\theta-\phi),\qquad R=\sqrt{a^2+b^2}\]
+<p>\(\phi\) は、\(\cos\phi=a/R\) と \(\sin\phi=b/R\) の両方を満たす角。\(\tan\phi=b/a\) だけでは、反対側の角と区別できない。</p></div>
+
+<p>3と4なら \(R=5\) で、7にはならない。山は \(\theta=\phi\simeq53^\circ\) にあり、\(b\) を大きくするほど右へ動く。\(a=b\) なら \(\phi=45^\circ\) で、0°と90°にあった二つの山の、ちょうど真ん中になる。物理では、\(R\) が<a data-w="amplitude">振幅</a>、\(\phi\) が<a data-w="phase">位相</a>のずれを表す。</p>
+
+
+<h2 id="s6" data-s="6 かけ算で増えるものと、数 e"><span class="n">6</span>かけ算で増えるものと、数 e</h2>
+<p>ここからは、もう一つの主役に移る。細菌は、一定の時間ごとに2倍になる。放射性の原子は、一定の時間ごとに半分になる。足し算ではなく、かけ算で変わる量である。時間 \(t\) の間に \(a^t\) 倍になる量を、指数関数で表す。\(t\) が整数でなくても、「半分の時間の倍率を2回かけると、もとの倍率になる」ように決めていけば、すべての \(t\) について値が定まる。</p>
+
+<p>どんな底 \(a\) でも、時間を足すことが、倍率をかけることに対応する。</p>
+
+<div data-eq="exp-law">\[a^{s+t}=a^s\,a^t\]</div>
+
+<p>では、底 \(a\) には何を選ぶのがよいだろうか。2や10でもよさそうなのに、物理の式には、\(\ee=2.718\cdots\) ばかりが現れる。その理由は、増え方を細かく区切ってみると見えてくる。</p>
+
+<p>1年で、もとと同じ額の利息がつく（100%の）預金を考えよう。年に1回だけなら、1年後は2倍である。半年ごとに50%ずつなら、利息にも利息がついて、\(1.5^2=2.25\) 倍になる。もっと細かく、\(n\) 回に分けて \(1/n\) ずつつけると、どこまで増えるだろうか。</p>
+
+<div class="scroll"><table style="min-width:420px">
+  <thead><tr><th>分ける回数 \(n\)</th><th>1</th><th>2</th><th>12（毎月）</th><th>365（毎日）</th><th>100万</th></tr></thead>
+  <tbody>
+    <tr><td>\(\left(1+\frac1n\right)^n\)</td><td>2</td><td>2.25</td><td>2.613</td><td>2.7146</td><td>2.71828</td></tr>
+  </tbody></table></div>
+
+<p>限りなく増えるわけではなく、一つの数に落ち着く。その数が、<a data-w="napier">ネイピア数</a>とよばれる \(\ee\) である。同じことを、割合 \(x\) で行うと \(\ee^x\) になる。</p>
+
+<div class="key"><b>数 e と指数関数</b>
+\[\ee=\lim_{n\to\infty}\left(1+\frac1n\right)^n=2.71828\cdots,\qquad \ee^x=\lim_{n\to\infty}\left(1+\frac xn\right)^n\]
+<p>\(\lim\) は、\(n\) を限りなく大きくしたときに、落ち着いていく先を表す。\(x\) が負なら、減っていく量になる。</p></div>
+
+<p>つまり \(\ee^x\) とは、<strong>各瞬間に「いまある量に比例して」増え続けたときの倍率</strong>である。自然の中のものは、年に1回ではなく、絶えず変わっている。だから、この底が自然に現れる。</p>
+
+<p>ほかの底も、\(\ee\) で書き直せる。\(a=\ee^k\) となる \(k\) を使えば、\(a^t=\ee^{kt}\) である。減る量なら、\(\ee^{-t/\tau}\) と書く。\(\tau\) は<a data-w="relaxtime">時定数</a>で、これだけ待つごとに、量は \(1/\ee\simeq0.37\) 倍になる。</p>
+
+
+<h2 id="s7" data-s="7 対数は、桁を測るものさし"><span class="n">7</span>対数は、桁を測るものさし</h2>
+<p>「何倍になったか」から「どれだけ時間がたったか」を知りたいことがある。土器の中の放射性の炭素が3割に減っていたら、何年前のものだろうか。指数関数を逆にたどる関数がいる。</p>
+
+<p>\(\ee^{u}=y\) となる \(u\) を、\(y\) の自然<a data-w="logarithm">対数</a>といい、\(\ln y\) と書く。\(\ee^u\) はつねに正なので、\(y>0\) のときだけ決まる。底を10にしたものは \(\log_{10}y\) と書き、おおよその桁数を表す。</p>
+
+<div class="thm"><b>定理2（対数の性質）</b>
+\[\ln(xy)=\ln x+\ln y,\qquad \ln x^{\alpha}=\alpha\ln x\]
+<p>\(x,y\) は正の数とする。</p></div>
+
+<details class="proof"><summary>証明</summary>
+<p>\(x=\ee^u\)、\(y=\ee^v\) とおくと、<a data-eq="exp-law"></a>から \(xy=\ee^{u+v}\)。よって \(\ln(xy)=u+v=\ln x+\ln y\)。同じように、\(x^\alpha=(\ee^{u})^{\alpha}=\ee^{\alpha u}\) から、二つ目が出る。（証明終）</p></details>
+
+<p>炭素14は5730年で半分になる。3割になるまでの時間 \(t\) は、\(\left(\frac12\right)^{t/5730}=0.3\) の両辺の対数をとって、\(t=5730\times\frac{\ln0.3}{\ln0.5}\simeq5730\times1.74\simeq1.0\times10^4\)、つまり約1万年と求められる。</p>
+
+<h3>規則を、傾きに変える</h3>
+<p>対数には、もう一つ大切な使い道がある。二つの量が \(y=Cx^\alpha\) という関係にあるとき、両辺の対数をとると、</p>
+
+\[\ln y=\alpha\ln x+\ln C\]
+
+<p>となる。\(\ln x\) を横軸、\(\ln y\) を縦軸にすれば、<strong>傾き \(\alpha\) の直線</strong>である。曲線のグラフを眺めても、2乗なのか1.5乗なのかは見分けにくい。両対数グラフなら、ものさしを当てるだけでわかる。</p>
+
+<div class="scroll"><table style="min-width:520px">
+  <thead><tr><th>惑星</th><th>地球</th><th>火星</th><th>木星</th><th>土星</th></tr></thead>
+  <tbody>
+    <tr><td>太陽からの平均の距離（地球を1とする）</td><td>1</td><td>1.52</td><td>5.20</td><td>9.58</td></tr>
+    <tr><td>1周の時間（年）</td><td>1</td><td>1.88</td><td>11.9</td><td>29.4</td></tr>
+  </tbody></table></div>
+
+<p>地球と木星を比べると、傾きは \(\ln11.9/\ln5.20\simeq1.50\)。地球と土星なら \(\ln29.4/\ln9.58\simeq1.50\)。どちらも同じなので、4点は一直線に並び、周期は距離の1.5乗に比例する。これがケプラーの第3法則である。発見に長い年月をかけた規則が、対数を使うと、数行の計算で浮かび上がる。</p>
+
+<fieldset class="quiz"><legend>確認　ある量の両対数グラフが、傾き \(-2\) の直線になった。横軸の量を3倍にすると、縦軸の量は何倍になるか。</legend>
+  <div class="opts">
+    <button>\(-6\) 倍<span class="fb">傾きと倍率をかけている。傾きは、べき乗の指数を表す。</span></button>
+    <button data-ok>\(\frac19\) 倍<span class="fb">\(y=Cx^{-2}\) なので、\(3^{-2}=\frac19\) 倍になる。</span></button>
+    <button>\(\frac23\) 倍<span class="fb">傾き \(-2\) は「2だけ減る」ではない。対数の軸では、足し算がかけ算を表す。</span></button>
+  </div>
+</fieldset>
+
+
+<h2 id="s8" data-s="8 指数関数から作る、三角関数の親類"><span class="n">8</span>指数関数から作る、三角関数の親類</h2>
+<p>空気の抵抗を受けて落ちる物体の速さや、両端を持ってたらした鎖の形には、次の組が現れる。どれも、指数関数を足したり引いたりしただけのものである。</p>
+
+<div class="key"><b>双曲線関数</b>
+\[\cosh u=\frac{\ee^u+\ee^{-u}}2,\qquad \sinh u=\frac{\ee^u-\ee^{-u}}2,\qquad \tanh u=\frac{\sinh u}{\cosh u}\]</div>
+
+<p>三角関数に似た名前がついているのは、よく似た規則に従うからである。</p>
+
+<div class="deriv" data-title="円ではなく、双曲線">
+  <ol>
+    <li>\[\cosh^2u-\sinh^2u&=(\cosh u+\sinh u)(\cosh u-\sinh u)\]<p>2乗の差を因数分解する</p></li>
+    <li>\[&=\ee^u\,\ee^{-u}\]<p>足すと \(\ee^{-u}\) が、引くと \(\ee^u\) が消える</p></li>
+    <li>\[&=1\]</li>
+  </ol>
+</div>
+
+<p>点 \((\cos\theta,\sin\theta)\) は円 \(x^2+y^2=1\) の上を回る。点 \((\cosh u,\sinh u)\) は、双曲線 \(x^2-y^2=1\) の上を進む。符号が一つ違うだけで、回ってもとに戻る代わりに、限りなく遠くへ行く。</p>
+
+<p>\(\tanh u\) は、\(u\) が大きくなると1に近づく。\(\ee^{-u}\) が消えて、分母と分子が同じになるからである。はじめは速さが増え、やがて一定の速さに落ち着く、という<a data-w="terminal">終端速度</a>の動きを表すのに、ちょうどよい（<a data-ch="cm-03#s3">力学 第3章</a>）。</p>
+
+<h2 id="s9" data-s="9 この数学が使われる場所"><span class="n">9</span>この数学が使われる場所</h2>
+
+<p>揺れるもの、回るものには三角関数が、増えるもの、減るものには指数関数が現れる。この二つは、まるで違う関数に見える。ところが、数を複素数まで広げると、一つの関数の二つの顔だとわかる。その話は<a data-ch="cx-01"></a>で扱う。微分するとどうなるかは、次の章で調べる。</p>
+<p>この章を参照する物理編の章は、次のとおりである。</p>
+<ul class="uses" id="uses"></ul>
+
+<nav class="next" aria-label="次に進む">
+  <a href="../physics/cm-06.html"><b>物理へ戻る</b>力学 第6章「振動」</a>
+  <a href="ca-02.html"><b>次の章</b>極限と微分</a>
+</nav>
+</main>
+</div>
+<script src="../assets/vendor/katex/katex.min.js"></script>
+<script src="../assets/js/tb.js"></script>
+<script src="../data/catalog.js"></script>
+<script src="../data/math-cards.js"></script>
+<script src="../data/terms.js"></script>
+<script src="../assets/js/sims.js"></script>
+<script>
+TB.page = () => {
+  const ul = document.getElementById('uses');
+  for (const p of TB.parts) for (const c of p.ch) if (c.m?.includes(document.body.dataset.ch)) {
+    const li = TB.el('<li><a></a><br><span></span></li>'); li.firstChild.dataset.ch = c.id;
+    li.lastChild.textContent = c.q; ul.append(li);
+  }
+};
+</script>
+</body>
+</html>
