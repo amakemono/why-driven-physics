@@ -75,11 +75,11 @@ Object.assign(TB.cards, {
   binomial: { t: '(1+x) のべきの近似', ch: 'ca-03', at: '#s4', k: '二項展開 近似', g: String.raw`
     \[(1+x)^{\alpha}\simeq 1+\alpha x\qquad(|x|\ll1)\]
     <p>テイラー展開の1次まで。たとえば \(\sqrt{1+x}\simeq1+\tfrac{x}{2}\)、\(\dfrac{1}{1+x}\simeq1-x\)。</p>` },
-  separation: { t: '変数分離', ch: 'de-02', k: '1階微分方程式', g: String.raw`
+  separation: { t: '変数分離', ch: 'de-02', at: '#s2', k: '1階微分方程式', g: String.raw`
     <p>\(\dv{x}{t}=g(x)\) は、\(x\) を左辺、\(t\) を右辺に集めて積分できる。</p>
     \[\int\frac{\dd x}{g(x)}=\int\dd t\]
     <p>周期を求めるときは、折り返し点から折り返し点まで積分する。</p>` },
-  expdecay: { t: '一定の割合で減る量', ch: 'de-02', k: '指数関数 1階線形 緩和', g: String.raw`
+  expdecay: { t: '一定の割合で減る量', ch: 'de-02', at: '#s3', k: '指数関数 1階線形 緩和', g: String.raw`
     \[\dv{u}{t}=-\frac{u}{\tau}\quad\Rightarrow\quad u(t)=u(0)\,\ee^{-t/\tau}\]
     <p>「残りに比例した速さで減る」量は、必ず指数関数になる。\(\tau\) だけ待つごとに、\(1/\ee\)（約37%）に減る。</p>
     <p>右辺を微分すると、もとの式に戻ることで確かめられる。</p>` },
@@ -133,7 +133,7 @@ Object.assign(TB.cards, {
     <p>となる。横軸も縦軸も対数の目盛りにすると、<b>傾き \(\alpha\) の直線</b>になる。係数 \(C\) は、直線の高さを決める。</p>
     <p>一目盛りが10倍を表すので、とても小さい値から大きい値までを、一枚に描ける。</p>` },
 
-  loglaw: { t: '対数と指数の微分関係', ch: 'de-02', k: '対数微分', g: String.raw`
+  loglaw: { t: '対数と指数の微分関係', ch: 'de-02', at: '#s3', k: '対数微分', g: String.raw`
     \[\frac{\dot E}{E}=\dv{}{t}\ln E\]
     <p>「割合の変化」どうしが比例していれば、もとの量はべき乗の関係になる。
     \(\dfrac{\dot E}{E}=\alpha\dfrac{\dot k}{k}\) なら \(E\propto k^{\alpha}\)。</p>` },

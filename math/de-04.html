@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>連立方程式と相平面（常微分方程式 第4章）</title>
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<style>
+.uses{columns:2 280px;column-gap:40px;list-style:none;padding:0!important}
+.uses li{break-inside:avoid;border-top:1px solid var(--rule);padding:9px 0;margin:0!important;font-size:14.5px;line-height:1.7}
+.uses a{color:var(--t-physics);font-weight:700}
+</style>
+</head>
+<body data-vol="math" data-ch="de-04">
+<div class="hero"><div class="in">
+  <div>
+    <p class="where"><a href="../outline.html#de">数学編 ・ 常微分方程式</a> ・ 第4章</p>
+    <h1>連立方程式と相平面</h1>
+    <p class="ask">解けない方程式の、すべての解のふるまいを、一枚の絵で知ることはできるか</p>
+    <p class="lead">振り子の方程式でさえ、大きく揺れると、簡単な式では解けない。それでも、止まれる点を探し、そのまわりを拡大すれば、動きの全体が見えてくる。解の式ではなく、解の「形」を読む方法を身につける。</p>
+  </div>
+  <canvas data-sim="heroPhase" role="img" aria-label="振り子の位相空間。軌道の上を点が流れていく図"></canvas>
+</div></div>
+
+<div class="page">
+<nav class="toc"></nav>
+<main class="text">
+
+<section class="goals">
+  <div><h2>この章でできるようになること</h2>
+    <ul>
+      <li>連立した線形の方程式を、固有値と固有ベクトルで解ける</li>
+      <li>トレースと行列式から、固定点の種類を見分けられる</li>
+      <li>非線形の方程式を、固定点のまわりで線形化できる</li>
+      <li>線形化では決まらない場合があることを、例で説明できる</li>
+      <li>エネルギーを使って、軌道の形を描ける</li>
+    </ul></div>
+  <div><h2>先に知っておくこと</h2>
+    <ul>
+      <li><a data-ch="la-04"></a>（固有値、行列の指数関数）</li>
+      <li><a data-ch="de-01"></a>（1階の連立方程式への書き直し）</li>
+      <li>この章を使う物理：<a data-ch="am-06"></a>、<a data-ch="am-11"></a></li>
+    </ul></div>
+</section>
+<p>解けない方程式の、すべての解のふるまいを、一枚の絵で知ることはできるか</p>
+<p>lead: 振り子の方程式でさえ、大きく揺れると、簡単な式では解けない。それでも、止まれる点を探し、そのまわりを拡大すれば、動きの全体が見えてくる。解の式ではなく、解の「形」を読む方法を身につける。</p>
+<p>hero: heroPhase</p>
+<p>alt: 振り子の位相空間。軌道の上を点が流れていく図</p>
+<p>goal: 連立した線形の方程式を、固有値と固有ベクトルで解ける</p>
+<p>goal: トレースと行列式から、固定点の種類を見分けられる</p>
+<p>goal: 非線形の方程式を、固定点のまわりで線形化できる</p>
+<p>goal: 線形化では決まらない場合があることを、例で説明できる</p>
+<p>goal: エネルギーを使って、軌道の形を描ける</p>
+<p>pre: <a data-ch="la-04"></a>（固有値、行列の指数関数）</p>
+<p>pre: <a data-ch="de-01"></a>（1階の連立方程式への書き直し）</p>
+<p>pre: この章を使う物理：<a data-ch="am-06"></a>、<a data-ch="am-11"></a></p>
+<p>next: ../physics/am-06.html | 物理へ戻る | 解析力学 第6章「状態と位相空間」</p>
+<p>use: 位相空間の地図、回るラケットのひっくり返り、カオスの入口にある峠。どれも、固定点を見つけ、そのまわりを拡大する、という同じ手順で読み解ける。</p>
+
+
+<h2 id="s1" data-s="1 解けないなら、形を読む"><span class="n">1</span>解けないなら、形を読む</h2>
+<p>摩擦のある振り子の方程式は、\(\ddot\theta=-\sin\theta-b\dot\theta\) である（時間の単位を、小さな揺れの角振動数が1になるように選んだ）。大きく揺れるとき、この解を、知っている関数で書くことはできない。</p>
+
+<p>しかし、本当に知りたいのは、解の式だろうか。知りたいのは、「やがて止まるのか」「回り続けるのか」「真上で止まることはあるのか」ということである。それなら、すべての出発点について、行き先の見取り図があれば足りる。</p>
+
+<p>速度 \(\omega=\dot\theta\) を加えて1階の連立方程式に直すと、\((\theta,\omega)\) の平面の各点に、進む向きが決まる。</p>
+
+<div data-eq="pendulum-flow">\[\dot\theta=\omega,\qquad\dot\omega=-\sin\theta-b\,\omega\]</div>
+
+<p>地図を読むときは、まず、矢印のない所を探す。川の流れでいえば、渦の中心や、流れが分かれる所にあたる。その周りがわかれば、残りの流れは、つないで描ける。</p>
+
+<ul class="asks">
+  <li><b>矢印のない点のまわりの流れには、どんな種類があるか</b><a href="#s3">第3節</a></li>
+  <li><b>曲がった流れでも、拡大すれば、簡単な形になるか</b><a href="#s4">第4節</a></li>
+  <li><b>拡大しても、決められないことはあるか</b><a href="#s5">第5節</a></li>
+</ul>
+
+
+<h2 id="s2" data-s="2 まっすぐな流れを解く"><span class="n">2</span>まっすぐな流れを解く</h2>
+<p>いちばん簡単な、線形の連立方程式から始める。</p>
+
+<div class="key"><b>線形の連立方程式</b>
+\[\dot{\boldsymbol x}=A\boldsymbol x,\qquad A=\begin{pmatrix}a&b\\c&d\end{pmatrix}\]</div>
+
+<p>\(\boldsymbol x=\ee^{\lambda t}\boldsymbol v\) を入れると、\(\lambda\boldsymbol v=A\boldsymbol v\) となる。つまり、固有ベクトルの向きに出発した点は、その直線の上を、\(\ee^{\lambda t}\) で近づくか、遠ざかる。固有ベクトルが二つそろえば、すべての解が、その重ね合わせで書ける。</p>
+
+\[\boldsymbol x(t)=c_1\ee^{\lambda_1t}\boldsymbol v_1+c_2\ee^{\lambda_2t}\boldsymbol v_2\]
+
+<p><a data-ch="de-03"></a>の特性方程式も、これと同じものである。\(\ddot x+b\dot x+cx=0\) を \(\dot x=v\)、\(\dot v=-cx-bv\) と書き直すと、行列 \(\begin{pmatrix}0&1\\-c&-b\end{pmatrix}\) の固有値を決める式は、\(\lambda^2+b\lambda+c=0\) になる。</p>
+
+
+<h2 id="s3" data-s="3 流れの形は、二つの数で決まる"><span class="n">3</span>流れの形は、二つの数で決まる</h2>
+<p>固有値は、\(\lambda^2-T\lambda+D=0\) の解である。\(T=a+d\) はトレース、\(D=ad-bc\) は行列式を表す。だから、流れの種類は、\(T\) と \(D\) の二つの数だけで決まる。</p>
+
+<figure class="sim" data-sim="traceplane">
+  <figcaption><b>二つの数を選んで、流れを見る</b>左の図の点をつまんで動かすと、トレースと行列式が変わり、右に流れが現れる。</figcaption>
+  <ol class="try">
+    <li>行列式を負にすると、近づく向きと遠ざかる向きは、どう並ぶか。</li>
+    <li>行列式が正の側で、トレースを負から正へ動かそう。ちょうど0のとき、何が起こるか。</li>
+    <li>放物線の上側と下側では、流れの何が違うか。</li>
+  </ol>
+</figure>
+
+<div class="scroll"><table style="min-width:560px">
+  <thead><tr><th>条件</th><th>固有値</th><th>流れの形</th><th>名前</th></tr></thead>
+  <tbody>
+    <tr><td>\(D<0\)</td><td>正と負の実数</td><td>一方の向きから近づき、もう一方へ離れる</td><td><a data-w="saddle">峠</a>（鞍点）</td></tr>
+    <tr><td>\(D>0,\ T^2>4D\)</td><td>同じ符号の、二つの実数</td><td>まっすぐに近づく、または離れる</td><td>結節点</td></tr>
+    <tr><td>\(D>0,\ T^2<4D,\ T\ne0\)</td><td>\(\frac T2\pm\ii\Omega\)</td><td>回りながら近づく、または離れる</td><td>渦状点</td></tr>
+    <tr><td>\(D>0,\ T=0\)</td><td>\(\pm\ii\Omega\)</td><td>閉じた楕円を回り続ける</td><td>中心</td></tr>
+  </tbody></table></div>
+
+<p>\(D>0\) のとき、\(T<0\) なら原点に近づき、\(T>0\) なら離れる。\(\lambda_1+\lambda_2=T\)、\(\lambda_1\lambda_2=D\) なので、符号の組み合わせから、すぐに出てくる。境目の放物線 \(T^2=4D\) では、固有値が重なる。臨界減衰は、ここにある。\(D=0\) のときは、固有値の一つが0になり、固定点が孤立しない。</p>
+
+<p>周りの流れがすべて近づくなら<strong>漸近安定</strong>、近くから出たものが、いつまでも近くにいるなら<strong>安定</strong>、離れていくものがあれば<strong>不安定</strong>という。中心は、安定だが、漸近安定ではない。</p>
+
+<fieldset class="quiz"><legend>確認　\(\dot x=y,\ \dot y=x\) の原点は、どの種類か。</legend>
+  <div class="opts">
+    <button>中心<span class="fb">行列は \(\begin{pmatrix}0&1\\1&0\end{pmatrix}\) で、\(T=0\) だが、\(D=-1\) である。</span></button>
+    <button data-ok>峠<span class="fb">\(D=-1<0\)。固有値は \(\pm1\) で、直線 \(y=-x\) に沿って近づき、\(y=x\) に沿って離れる。</span></button>
+    <button>渦状点<span class="fb">固有値が実数なので、回らない。</span></button>
+  </div>
+</fieldset>
+
+
+<h2 id="s4" data-s="4 曲がった流れを、拡大する"><span class="n">4</span>曲がった流れを、拡大する</h2>
+<p>非線形の方程式 \(\dot x=f(x,y)\)、\(\dot y=g(x,y)\) でも、手順は同じである。まず、\(f=g=0\) となる点 \((x_*,y_*)\) を探す。そこから出発した解は動かないので、<strong>固定点</strong>という。次に、そのまわりを拡大する。固定点からのずれを \(\xi=x-x_*\)、\(\eta=y-y_*\) として、1次まで展開すると、固定点では \(f=g=0\) なので、残るのは1次の項だけになる。</p>
+
+<div class="key"><b>線形化</b>
+\[\begin{pmatrix}\dot\xi\\\dot\eta\end{pmatrix}\simeq J\begin{pmatrix}\xi\\\eta\end{pmatrix},\qquad J=\begin{pmatrix}\frac{\partial f}{\partial x}&\frac{\partial f}{\partial y}\\\frac{\partial g}{\partial x}&\frac{\partial g}{\partial y}\end{pmatrix}_{(x_*,y_*)}\]</div>
+
+<p>摩擦のある振り子<a data-eq="pendulum-flow"></a>で試そう。固定点は \(\omega=0\)、\(\sin\theta=0\) なので、真下 \(\theta=0\) と、真上 \(\theta=\pi\) である（1周するごとに、同じものがくり返す）。</p>
+
+<div class="deriv" data-title="二つの固定点を調べる">
+  <ol>
+    <li>\[J&=\begin{pmatrix}0&1\\-\cos\theta&-b\end{pmatrix}\]<p>\(-\sin\theta-b\omega\) を、\(\theta\) と \(\omega\) で偏微分する</p></li>
+  </ol>
+  <p>真下（\(\cos\theta=1\)）では、\(T=-b\)、\(D=1\)。真上（\(\cos\theta=-1\)）では、\(T=-b\)、\(D=-1\)。</p>
+  <ol>
+    <li>\[\text{真下：}&\ 0\lt b<2\ \text{なら渦状点。揺れながら止まる}\]</li>
+    <li>\[\text{真上：}&\ b\ \text{によらず峠}\]<p>固有値は \(\frac{-b\pm\sqrt{b^2+4}}2\) で、正と負</p></li>
+  </ol>
+</div>
+
+<p>真上の峠には、近づく向きがちょうど一つある。その向きに合わせれば、真上でぴたりと止まれるはずだが、少しでもずれれば、倒れてしまう。近づく道と離れる道をつないだ線が、「揺れる」と「回る」を分ける<a data-w="separatrix">分離線</a>になる（摩擦がないとき）。</p>
+
+<div class="thm"><b>定理1（線形化でわかること）</b>
+<p>固定点での \(J\) の固有値の、実部がどれも0でなければ、固定点の近くの流れは、線形化した流れと同じ種類になる。とくに、すべての実部が負なら漸近安定、一つでも正なら不安定である。</p></div>
+
+<details class="proof"><summary>実部が負なら漸近安定になることの証明（固有ベクトルがそろう場合）</summary>
+<p>\(J\) を対角化する座標 \(\boldsymbol y\)（複素数でもよい）をとると、\(\dot y_i=\lambda_iy_i+r_i\) と書け、\(r_i\) は、ずれの2次以上の小さな項である。\(E=\sum|y_i|^2\) を微分すると、\(\dot E=2\sum\Re(\lambda_i)|y_i|^2+2\Re\sum\bar y_ir_i\)。実部の最大値を \(-m\)（\(m>0\)）とすると、第1項は \(-2mE\) 以下である。第2項は、原点に十分近ければ、大きさが \(mE\) 以下になる（3次以上の小ささなので）。よって \(\dot E\le-mE\) となり、\(E\) は \(\ee^{-mt}\) より速く0に近づく。（証明終）</p>
+<p>残りの場合の証明は、力学系の教科書にゆずる。</p></details>
+
+
+<h2 id="s5" data-s="5 拡大しても、決まらないとき"><span class="n">5</span>拡大しても、決まらないとき</h2>
+<p>定理1には、「実部が0でなければ」という条件がついていた。摩擦のない振り子の真下は、\(T=0\)、\(D=1\) で、線形化すると中心になる。本当に、いつまでも閉じた道を回るのだろうか。</p>
+
+<fieldset class="quiz guess"><legend>予想　\(\dot x=-y-x(x^2+y^2)\)、\(\dot y=x-y(x^2+y^2)\) を線形化すると、中心になる。本当の流れも、閉じた円を回り続けるだろうか。</legend>
+  <div class="opts">
+    <button>回り続ける<span class="fb">拡大すれば、余分な項は、いくらでも小さくなるのだから、もっともな予想である。</span></button>
+    <button>回りながら、近づくか離れるかする<span class="fb">余分な項は小さくても、中心は「近づく」と「離れる」のちょうど境目にある。わずかな力で、どちらかに傾くかもしれない。</span></button>
+  </div>
+</fieldset>
+
+<p>原点からの距離の2乗 \(R=x^2+y^2\) を調べる。</p>
+
+<div class="deriv" data-title="捨てた項が、結末を決める">
+  <ol>
+    <li>\[\dot R&=2x\dot x+2y\dot y\]</li>
+    <li>\[&=2x(-y-xR)+2y(x-yR)\]<p>方程式を代入する</p></li>
+    <li>\[&=-2R^2\]<p>\(xy\) の項は打ち消し合う</p></li>
+  </ol>
+</div>
+
+<p>\(\dot R<0\) なので、ゆっくりと原点に近づいていく。線形化で捨てた項が、行き先を決めたのである。符号を変えれば、離れていく。中心は、わずかな違いで壊れる。</p>
+
+<h3>保存する量があれば、中心は壊れない</h3>
+<p>では、摩擦のない振り子はどうか。こちらには、エネルギー \(H=\frac12\omega^2-\cos\theta\) という保存量がある。</p>
+
+<div class="deriv" data-title="エネルギーは変わらない">
+  <ol>
+    <li>\[\dot H&=\omega\,\dot\omega+\sin\theta\,\dot\theta\]<p>連鎖律</p></li>
+    <li>\[&=\omega(-\sin\theta)+\sin\theta\cdot\omega=0\]<p>\(b=0\) の方程式を代入する</p></li>
+  </ol>
+</div>
+
+<p>解は、\(H\) が一定の線の上から離れられない。真下は、\(H\) の谷底なので、その近くの等高線は、閉じた輪である。だから、本当に中心になる。方程式を解かなくても、等高線を描くだけで、すべての軌道が手に入る。</p>
+
+<p>一般に、<a data-w="canonical">正準方程式</a> \(\dot q=\frac{\partial H}{\partial p}\)、\(\dot p=-\frac{\partial H}{\partial q}\) に従う流れでは、\(J\) のトレースが \(\frac{\partial^2H}{\partial q\partial p}-\frac{\partial^2H}{\partial p\partial q}=0\) になる。だから、（\(D\ne0\) なら）固定点は<strong>中心か峠しかない</strong>。摩擦のない世界には、吸いこまれて止まる点はないのである。</p>
+
+<fieldset class="quiz"><legend>確認　摩擦のある振り子を、真上のすぐ近くで静かに放した。長い時間の後、どうなるか。</legend>
+  <div class="opts">
+    <button>真上に戻って止まる<span class="fb">真上は峠なので、近づく向きにちょうど乗らない限り、離れていく。</span></button>
+    <button data-ok>真下で止まる<span class="fb">真上から離れ、揺れながらエネルギーを失い、漸近安定な真下に落ち着く。</span></button>
+    <button>いつまでも同じ幅で揺れる<span class="fb">摩擦がなければそうなる。摩擦があると、エネルギーは減り続ける。</span></button>
+  </div>
+</fieldset>
+
+
+<h2 id="s6" data-s="6 決まった大きさの揺れに、落ち着く"><span class="n">6</span>決まった大きさの揺れに、落ち着く</h2>
+<p>心臓の鼓動や、弓でこすられた弦の振動は、小さく始めても、大きく始めても、同じ大きさの揺れに落ち着く。中心では、はじめの大きさがそのまま続くので、これは説明できない。</p>
+
+<p>\(\dot x=-y+x(1-x^2-y^2)\)、\(\dot y=x+y(1-x^2-y^2)\) を考えよう。極座標で書くと、</p>
+
+\[\dot r=r(1-r^2),\qquad\dot\theta=1\]
+
+<p>となる。\(r<1\) なら外へ広がり、\(r>1\) なら内へ縮む。どこから出発しても（原点を除く）、半径1の円に近づいて、回り続ける。このように、周りの軌道を引き寄せる（または遠ざける）孤立した閉じた軌道を、<strong>極限周期軌道</strong>（リミットサイクル）という。固有値だけの、線形の世界には現れない。外からエネルギーを取り入れ、余分を捨てる<a data-w="selfexcited">自励振動</a>は、これで表される。</p>
+
+<p>平面の上の流れでは、限られた範囲にとどまる軌道の行き先は、固定点か、閉じた軌道か、固定点を結ぶ線のどれかしかない（ポアンカレ–ベンディクソンの定理）。軌道が交わらないという制約が、平面では、それほど強いのである。もっと複雑な動き、カオスが現れるには、3次元以上の状態の空間がいる。その話は、<a data-ch="de-06"></a>に続く。</p>
+
+<h2 id="s7" data-s="7 この数学が使われる場所"><span class="n">7</span>この数学が使われる場所</h2>
+
+<p>位相空間の地図、回るラケットのひっくり返り、カオスの入口にある峠。どれも、固定点を見つけ、そのまわりを拡大する、という同じ手順で読み解ける。</p>
+<p>この章を参照する物理編の章は、次のとおりである。</p>
+<ul class="uses" id="uses"></ul>
+
+<nav class="next" aria-label="次に進む">
+  <a href="../physics/am-06.html"><b>物理へ戻る</b>解析力学 第6章「状態と位相空間」</a>
+  <a href="../outline.html#de-05"><b>次の章</b>境界値問題とグリーン関数（準備中）</a>
+</nav>
+</main>
+</div>
+<script src="../assets/vendor/katex/katex.min.js"></script>
+<script src="../assets/js/tb.js"></script>
+<script src="../data/catalog.js"></script>
+<script src="../data/math-cards.js"></script>
+<script src="../data/terms.js"></script>
+<script src="../assets/js/sims.js"></script>
+<script>
+TB.page = () => {
+  const ul = document.getElementById('uses');
+  for (const p of TB.parts) for (const c of p.ch) if (c.m?.includes(document.body.dataset.ch)) {
+    const li = TB.el('<li><a></a><br><span></span></li>'); li.firstChild.dataset.ch = c.id;
+    li.lastChild.textContent = c.q; ul.append(li);
+  }
+};
+</script>
+</body>
+</html>

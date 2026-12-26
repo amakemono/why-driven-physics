@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>非線形力学系（常微分方程式 第6章）</title>
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<style>
+.uses{columns:2 280px;column-gap:40px;list-style:none;padding:0!important}
+.uses li{break-inside:avoid;border-top:1px solid var(--rule);padding:9px 0;margin:0!important;font-size:14.5px;line-height:1.7}
+.uses a{color:var(--t-physics);font-weight:700}
+</style>
+</head>
+<body data-vol="math" data-ch="de-06">
+<div class="hero"><div class="in">
+  <div>
+    <p class="where"><a href="../outline.html#de">数学編 ・ 常微分方程式</a> ・ 第6章</p>
+    <h1>非線形力学系</h1>
+    <p class="ask">たった一行の計算をくり返すだけで、先の読めない動きが生まれるのはなぜか</p>
+    <p class="lead">電卓で同じ計算をくり返す。それだけで、落ち着く、行ったり来たりする、そしてでたらめに見える、という三つの動きが現れる。単純な規則から予測できない動きが生まれるしくみを、手で計算できる例で追いかける。</p>
+  </div>
+  <canvas data-sim="heroStd" role="img" aria-label="点の並びが作る、規則的な曲線と散らばりの模様"></canvas>
+</div></div>
+
+<div class="page">
+<nav class="toc"></nav>
+<main class="text">
+
+<section class="goals">
+  <div><h2>この章でできるようになること</h2>
+    <ul>
+      <li>写像のくり返しを、図の上で追える</li>
+      <li>固定点の安定性を、傾きの大きさで判定できる</li>
+      <li>周期倍化を経てカオスになる道すじを説明できる</li>
+      <li>リアプノフ指数を計算し、先を読める回数を見積もれる</li>
+      <li>ポアンカレ断面が、流れを写像に直すしくみを説明できる</li>
+    </ul></div>
+  <div><h2>先に知っておくこと</h2>
+    <ul>
+      <li><a data-ch="ca-02"></a>（合成関数の微分）</li>
+      <li><a data-ch="de-04"></a>（固定点と安定性）</li>
+      <li>この章を使う物理：<a data-ch="am-11"></a></li>
+    </ul></div>
+</section>
+<p>たった一行の計算をくり返すだけで、先の読めない動きが生まれるのはなぜか</p>
+<p>lead: 電卓で同じ計算をくり返す。それだけで、落ち着く、行ったり来たりする、そしてでたらめに見える、という三つの動きが現れる。単純な規則から予測できない動きが生まれるしくみを、手で計算できる例で追いかける。</p>
+<p>hero: heroStd</p>
+<p>alt: 点の並びが作る、規則的な曲線と散らばりの模様</p>
+<p>goal: 写像のくり返しを、図の上で追える</p>
+<p>goal: 固定点の安定性を、傾きの大きさで判定できる</p>
+<p>goal: 周期倍化を経てカオスになる道すじを説明できる</p>
+<p>goal: リアプノフ指数を計算し、先を読める回数を見積もれる</p>
+<p>goal: ポアンカレ断面が、流れを写像に直すしくみを説明できる</p>
+<p>pre: <a data-ch="ca-02"></a>（合成関数の微分）</p>
+<p>pre: <a data-ch="de-04"></a>（固定点と安定性）</p>
+<p>pre: この章を使う物理：<a data-ch="am-11"></a></p>
+<p>next: ../physics/am-11.html | 物理へ戻る | 解析力学 第11章「カオス」</p>
+<p>use: 二重振り子も、たたかれる棒も、小惑星の軌道も、ポアンカレ断面で見れば、この章と同じ「写像のくり返し」になる。違いは、摩擦のない力学では面積が保たれ、一点に吸いこまれることがない点にある。</p>
+
+
+<h2 id="s1" data-s="1 虫の数を、来年へ"><span class="n">1</span>虫の数を、来年へ</h2>
+<p>ある池に、毎年卵を産んで死ぬ虫がいる。来年の数は、今年の数にほぼ比例する。ただし、増えすぎると、えさが足りなくなって減る。池に住める限度を1として、今年の割合を \(x_n\) とすると、いちばん簡単な規則は、次の式になる。</p>
+
+<div class="key"><b>ロジスティック写像</b>
+\[x_{n+1}=r\,x_n(1-x_n)\qquad(0\le x_n\le1,\ 0\le r\le4)\]</div>
+
+<p>\(r\) は、増える力の強さを表す。1970年代に、生物学者のメイは、この式がもつ思いがけない複雑さを、広く知らせた。次の問いを、電卓で試してみてほしい。</p>
+
+<fieldset class="quiz guess"><legend>予想　\(x_0=0.2\) から始めて、\(r\) を大きくしていく。長い年月の後の \(x_n\) は、どうなるだろうか。</legend>
+  <div class="opts">
+    <button>\(r\) が何であっても、一つの値に落ち着く<span class="fb">増えすぎれば減り、減りすぎれば増えるのだから、ちょうどよい所に落ち着きそうである。</span></button>
+    <button>\(r\) が大きいと、毎年違う値をとり続ける<span class="fb">増える力が強いと、行き過ぎと揺り戻しをくり返すかもしれない。</span></button>
+  </div>
+</fieldset>
+
+<p>このように、いまの値から次の値を決める規則を<strong>写像</strong>という。微分方程式とは違い、時間が一歩ずつ、とびとびに進む。</p>
+
+<ul class="asks">
+  <li><b>落ち着くかどうかは、何で決まるのか</b><a href="#s2">第2節</a></li>
+  <li><b>落ち着かなくなった後に、何が起こるのか</b><a href="#s3">第3節</a></li>
+  <li><b>先の読めなさを、数で表せるか</b><a href="#s4">第4節</a></li>
+  <li><b>微分方程式の動きと、どうつながるのか</b><a href="#s5">第5節</a></li>
+</ul>
+
+
+<h2 id="s2" data-s="2 落ち着く先と、傾き"><span class="n">2</span>落ち着く先と、傾き</h2>
+<p>くり返しは、図の上で追える。横軸に \(x_n\)、縦軸に \(x_{n+1}\) をとり、\(y=f(x)\) と、直線 \(y=x\) を描く。\(x_n\) から上へ曲線まで進むと、高さが \(x_{n+1}\) になる。横へ直線まで進めば、それが次の横の位置になる。これをくり返す。</p>
+
+<figure class="sim wide" data-sim="logistic">
+  <figcaption><b>くり返しを、目で追う</b>左は、曲線と直線の間を行き来する道すじ。右は、いろいろな \(r\) での、長い年月の後の値を並べたもので、縦の線が、いまの \(r\) を示す。</figcaption>
+  <ol class="try">
+    <li>\(r=2.8\) と \(r=3.2\) では、行き着く先はどう違うか。</li>
+    <li>\(r\) を3.5、3.56と上げると、右の図の枝の数はどう変わるか。</li>
+    <li>\(r=3.9\) で、左の道すじはどうなるか。\(r=3.83\) のあたりでは、どうか。</li>
+  </ol>
+</figure>
+
+<p>曲線と直線の交点では、\(x_{n+1}=x_n\) となり、動かない。この<strong>固定点</strong>は、\(x=rx(1-x)\) から、\(x=0\) と \(x_*=1-\frac1r\)（\(r>1\) のとき）である。</p>
+
+<p>交点の近くで、少しずれた所から出発しよう。ずれを \(\delta_n\) とすると、1次の近似で、</p>
+
+\[\delta_{n+1}\simeq f'(x_*)\,\delta_n\]
+
+<p>となり、一歩ごとに \(f'(x_*)\) 倍になる。</p>
+
+<div class="thm"><b>定理1（写像の固定点の安定性）</b>
+<p>\(|f'(x_*)|<1\) なら、近くから出発した点は \(x_*\) に近づく（安定）。\(|f'(x_*)|>1\) なら、離れていく（不安定）。</p></div>
+
+<details class="proof"><summary>証明</summary>
+<p>\(|f'(x_*)|\lt k<1\) となる \(k\) をとると、連続性から、固定点の近くでは \(|f'(x)|\lt k\) である。平均値の定理から、\(|x_{n+1}-x_*|=|f(x_n)-f(x_*)|\le k|x_n-x_*|\) となり、ずれは、くり返すたびに \(k\) 倍以下になる。\(|f'(x_*)|>1\) なら、同じ計算で、近くにいる間は、ずれが1より大きい割合で広がり続ける。（証明終）</p></details>
+
+<p>微分方程式では「傾きの符号」が安定性を決めたが、写像では「傾きの<strong>大きさ</strong>が1より小さいか」が決める。\(f'(x)=r(1-2x)\) なので、\(f'(x_*)=2-r\) である。よって、\(1\lt r<3\) では安定で、\(r=3\) を越えると不安定になる。</p>
+
+
+<h2 id="s3" data-s="3 二倍、四倍、そしてカオス"><span class="n">3</span>二倍、四倍、そしてカオス</h2>
+<p>\(r\) が3を越えると、\(f'(x_*)<-1\) になる。負なので、ずれは一歩ごとに反対側へ移り、しかも広がっていく。行き過ぎと揺り戻しが、止まらなくなるのである。やがて、二つの値を交互にとる動きに落ち着く。多い年と少ない年が、代わる代わる来る。</p>
+
+<p>二年ごとに見れば、写像 \(f(f(x))\) の固定点である。</p>
+
+<div class="deriv" data-title="周期2の二つの値">
+  <p>\(x=f(f(x))\) から、もとの固定点（\(x=0\) と \(x=x_*\)）の因子を取り除く。</p>
+  <ol>
+    <li>\[r^2x^2-r(r+1)x+(r+1)&=0\]</li>
+    <li>\[x_\pm&=\frac{(r+1)\pm\sqrt{(r+1)(r-3)}}{2r}\]<p>\(r>3\) で、初めて実数になる</p></li>
+  </ol>
+  <p>この周期が安定かどうかは、合成関数の微分 \(f'(x_+)f'(x_-)\) の大きさで決まる。</p>
+  <ol>
+    <li>\[f'(x_+)f'(x_-)&=4+2r-r^2\]<p>\(x_++x_-=\frac{r+1}r\)、\(x_+x_-=\frac{r+1}{r^2}\) を使う</p></li>
+  </ol>
+</div>
+
+<p>この値が \(-1\) になるのは、\(r=1+\sqrt6\simeq3.449\) のときである。そこで周期2も不安定になり、周期4が生まれる。続いて周期8、16と、倍々になっていく。これを<strong>周期倍化</strong>という。</p>
+
+<div class="scroll"><table style="min-width:480px">
+  <thead><tr><th>生まれる周期</th><th>2</th><th>4</th><th>8</th><th>16</th><th>カオスの始まり</th></tr></thead>
+  <tbody>
+    <tr><td>\(r\)</td><td>3</td><td>3.449</td><td>3.544</td><td>3.564</td><td>3.570</td></tr>
+  </tbody></table></div>
+
+<p>間隔は、一段ごとに約 \(\frac1{4.67}\) に縮むので、無限回の倍化が、\(r\simeq3.570\) までに終わってしまう。1970年代に、ファイゲンバウムは、この4.669…という数が、写像の式によらず、山が一つのなめらかな写像なら、どれでも同じになることを見つけた（山の頂上が、放物線の形をしている場合）。水の対流や電気回路の実験でも、同じ比が確かめられている。</p>
+
+<p>その先では、同じ値に二度と戻らない動きが現れる。ところどころに、\(r=3.83\) のあたりの周期3のように、規則的な動きが戻る窓もある。</p>
+
+<fieldset class="quiz"><legend>確認　\(r=3.2\) のとき、\(x_n\) は長い年月の後、どうなるか。</legend>
+  <div class="opts">
+    <button>\(x_*=1-\frac1{3.2}\simeq0.69\) に落ち着く<span class="fb">\(f'(x_*)=2-3.2=-1.2\) で、大きさが1を超えるので、この固定点は不安定である。</span></button>
+    <button data-ok>二つの値を、交互にとる<span class="fb">\(3<3.2<3.449\) なので、周期2が安定になる。値は約0.51と約0.80である。</span></button>
+    <button>0になる<span class="fb">\(f'(0)=r=3.2>1\) なので、0からは離れていく。</span></button>
+  </div>
+</fieldset>
+
+
+<h2 id="s4" data-s="4 先の読めなさを測る"><span class="n">4</span>先の読めなさを測る</h2>
+<p>\(r=4\) では、\(x_0=0.2\) と、\(x_0=0.2000001\) から始めた二つの列は、20回ほどで、まったく違うものになる。わずかな差が、どんな速さで広がるのかを測ろう。</p>
+
+<p>一歩ごとに、差は \(|f'(x_n)|\) 倍になる。\(n\) 歩では、それをすべてかけたものになる。かけ算の平均をとるには、対数をとって足せばよい。</p>
+
+<div class="key"><b>リアプノフ指数（写像の場合）</b>
+\[\lambda=\lim_{n\to\infty}\frac1n\sum_{k=0}^{n-1}\ln|f'(x_k)|,\qquad|\delta_n|\simeq|\delta_0|\,\ee^{\lambda n}\]
+<p>正なら、差は、平均として指数関数で広がる。負なら、縮む。</p></div>
+
+<p>\(r=4\) では、<a data-w="lyapunov">リアプノフ指数</a>を、手で求められる。\(x_n=\sin^2(\pi\theta_n)\) とおくと、</p>
+
+<div class="deriv" data-title="隠れていた、簡単な規則">
+  <ol>
+    <li>\[x_{n+1}&=4\sin^2(\pi\theta_n)\cos^2(\pi\theta_n)\]</li>
+    <li>\[&=\sin^2(2\pi\theta_n)\]<p>\(2\sin\alpha\cos\alpha=\sin2\alpha\) を使う</p></li>
+    <li>\[\theta_{n+1}&=2\theta_n\]<p>1を引いて、0と1の間に収める</p></li>
+  </ol>
+</div>
+
+<p>となる。見かけは複雑でも、中身は「角度を2倍にする」だけである。差は、毎回2倍になるので、\(\lambda=\ln2\simeq0.69\) とわかる。</p>
+
+<p>\(\theta\) を2進数で書けば、2倍は、桁を一つ左へずらすことになる。小数点を越えた桁は、捨てられる。一回ごとに、隠れていた次の桁が、表に出てくる。はじめの値を小数点以下30桁（2進数）まで知っていても、30回で使い果たし、その先は何も言えない。カオスの予測できなさとは、<strong>はじめの値の、知らなかった桁が、目に見える大きさまで拡大されること</strong>である。</p>
+
+<p>先を読める回数は、差が \(\delta_0\) から許せる大きさ \(\Delta\) になるまでの、\(n\simeq\frac1\lambda\ln\frac\Delta{\delta_0}\) である。測定を1,000倍正確にしても、\(\frac{\ln1000}{\ln2}\simeq10\) 回分しか延びない。</p>
+
+<div class="box warn"><span class="kind">よくある誤解</span>
+<h4>カオスは、でたらめではない</h4>
+<p>規則には、偶然がまったく入っていない。同じ値から始めれば、何度でも同じ列になる。差が広がるだけなら、\(x_{n+1}=2x_n\) でもそうなるが、こちらは限りなく大きくなるだけで、カオスとはよばない。限られた範囲の中で、引きのばされ、折りたたまれることが、くり返しに複雑さを生む。</p></div>
+
+
+<h2 id="s5" data-s="5 流れを、写像に直す"><span class="n">5</span>流れを、写像に直す</h2>
+<p>微分方程式の動きは、なめらかに続く。とびとびの写像とは、別のものに見える。両者をつなぐのが、<a data-w="poincaresection">ポアンカレ断面</a>である。</p>
+
+<p>状態の空間に、流れを横切る面を一枚置く。軌道が面を（決まった向きに）通るたびに、点を打つ。面の上の点を決めれば、そこから先の軌道は一つに決まるので、次に面を通る点も決まる。つまり、面の上の写像ができる。</p>
+
+<div class="scroll"><table style="min-width:480px">
+  <thead><tr><th>流れの中の軌道</th><th>断面の上の点</th></tr></thead>
+  <tbody>
+    <tr><td>閉じた軌道（1周で戻る）</td><td>固定点</td></tr>
+    <tr><td>2周して戻る軌道</td><td>周期2の、二つの点</td></tr>
+    <tr><td>トーラスに巻きつく軌道</td><td>一本の曲線の上に並ぶ点</td></tr>
+    <tr><td>カオス</td><td>面に散らばる点</td></tr>
+  </tbody></table></div>
+
+<p><a data-ch="de-04#s6">前の章</a>の極限周期軌道 \(\dot r=r(1-r^2)\)、\(\dot\theta=1\) で試そう。\(\theta=0\) の半直線を断面にとると、1周にかかる時間は \(2\pi\) である。\(r=1\) からのずれを \(\delta\) とすると、\(\dot\delta\simeq-2\delta\) なので、1周ごとに \(\ee^{-4\pi}\) 倍になる。</p>
+
+\[\delta_{n+1}\simeq\ee^{-4\pi}\,\delta_n\simeq3\times10^{-6}\,\delta_n\]
+
+<p>大きさが1より小さいので、定理1から、この閉じた軌道は安定である。軌道の安定性という難しい問題が、点の安定性に変わった。</p>
+
+<p>平面の流れでは、断面は線になり、軌道が交われないため、点は、線の上を一方向に進んで近づくことしかできない。だから、平面の流れにカオスはない。流れが3次元なら、断面は面になり、点は折りたたまれて混ざり合える。力で揺すられる振り子では、角度、角速度、揺する力の位相の三つが状態を決めるので、カオスが現れうる。</p>
+
+
+<h2 id="s6" data-s="6 拡大しても、同じ模様が現れる"><span class="n">6</span>拡大しても、同じ模様が現れる</h2>
+<p>引きのばしと折りたたみをくり返すと、点の集まりは、細かい層が重なった、不思議な形になる。その特徴を、いちばん簡単な例で見よう。</p>
+
+<p>長さ1の線分から、真ん中の3分の1を取り除く。残った二本から、また真ん中の3分の1を取り除く。これを限りなく続けて残ったものを、<strong>カントール集合</strong>という。残る長さは \(\left(\frac23\right)^n\to0\) なので、長さはない。それでも、点は無数に残っている。線でも、ばらばらの数個の点でもない。どれくらいの「濃さ」と言えばよいのだろうか。</p>
+
+<p>ものさしの長さを \(\varepsilon\) としたとき、全体を覆うのに要る本数を \(N(\varepsilon)\) とする。線分なら \(N\propto\varepsilon^{-1}\)、正方形なら \(\varepsilon^{-2}\) と、指数が次元になっている。同じ数え方で、次元を決めればよい。</p>
+
+<div class="key"><b>箱で数える次元</b>
+\[d=\lim_{\varepsilon\to0}\frac{\ln N(\varepsilon)}{\ln(1/\varepsilon)}\]</div>
+
+<p>カントール集合では、\(\varepsilon=3^{-n}\) のとき \(N=2^n\) なので、\(d=\frac{\ln2}{\ln3}\simeq0.63\) となる。点（0次元）と線（1次元）の間にある。このように、どこまで拡大しても細かい模様が現れ、次元が半端な数になりうる図形を、<strong>フラクタル</strong>という。摩擦のある系のカオスでは、軌道は、多くの場合、フラクタルの形をした集まりに引き寄せられていく。</p>
+
+<fieldset class="quiz"><legend>確認　ある図形を、ものさしを \(\frac13\) に縮めて覆い直すと、要る数が4倍になった。この図形の次元は、およそいくつか。</legend>
+  <div class="opts">
+    <button>\(1.33\)<span class="fb">\(\frac43\) と計算している。次元は、比の対数どうしの割り算で求める。</span></button>
+    <button data-ok>\(1.26\)<span class="fb">\(\frac{\ln4}{\ln3}\simeq1.26\)。雪の結晶に似た、コッホ曲線の次元である。</span></button>
+    <button>\(0.79\)<span class="fb">\(\frac{\ln3}{\ln4}\) となっていて、分母と分子が逆である。</span></button>
+  </div>
+</fieldset>
+
+<h2 id="s7" data-s="7 この数学が使われる場所"><span class="n">7</span>この数学が使われる場所</h2>
+
+<p>二重振り子も、たたかれる棒も、小惑星の軌道も、ポアンカレ断面で見れば、この章と同じ「写像のくり返し」になる。違いは、摩擦のない力学では面積が保たれ、一点に吸いこまれることがない点にある。</p>
+<p>この章を参照する物理編の章は、次のとおりである。</p>
+<ul class="uses" id="uses"></ul>
+
+<nav class="next" aria-label="次に進む">
+  <a href="../physics/am-11.html"><b>物理へ戻る</b>解析力学 第11章「カオス」</a>
+</nav>
+</main>
+</div>
+<script src="../assets/vendor/katex/katex.min.js"></script>
+<script src="../assets/js/tb.js"></script>
+<script src="../data/catalog.js"></script>
+<script src="../data/math-cards.js"></script>
+<script src="../data/terms.js"></script>
+<script src="../assets/js/sims.js"></script>
+<script>
+TB.page = () => {
+  const ul = document.getElementById('uses');
+  for (const p of TB.parts) for (const c of p.ch) if (c.m?.includes(document.body.dataset.ch)) {
+    const li = TB.el('<li><a></a><br><span></span></li>'); li.firstChild.dataset.ch = c.id;
+    li.lastChild.textContent = c.q; ul.append(li);
+  }
+};
+</script>
+</body>
+</html>

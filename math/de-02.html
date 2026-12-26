@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>1階の微分方程式（常微分方程式 第2章）</title>
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<style>
+.uses{columns:2 280px;column-gap:40px;list-style:none;padding:0!important}
+.uses li{break-inside:avoid;border-top:1px solid var(--rule);padding:9px 0;margin:0!important;font-size:14.5px;line-height:1.7}
+.uses a{color:var(--t-physics);font-weight:700}
+</style>
+</head>
+<body data-vol="math" data-ch="de-02">
+<div class="hero"><div class="in">
+  <div>
+    <p class="where"><a href="../outline.html#de">数学編 ・ 常微分方程式</a> ・ 第2章</p>
+    <h1>1階の微分方程式</h1>
+    <p class="ask">「残りの量に比例して減る」ものは、なぜどれも同じ曲線を描くのか</p>
+    <p class="lead">コーヒーが冷める。雨粒が一定の速さに落ち着く。放射線が弱まる。まるで違う現象が、1階の微分方程式という同じ形で書ける。変数を左右に分ける方法と、うまい関数をかける方法の二つで、ほとんどの場合に答えを出せる。</p>
+  </div>
+  <canvas data-sim="heroRain" role="img" aria-label="大きさの違う雨粒が、それぞれの速さで落ちていく図"></canvas>
+</div></div>
+
+<div class="page">
+<nav class="toc"></nav>
+<main class="text">
+
+<section class="goals">
+  <div><h2>この章でできるようになること</h2>
+    <ul>
+      <li>変数分離で解ける方程式を見分け、解を求められる</li>
+      <li>指数関数で減る量の、時定数と半減期を求められる</li>
+      <li>割合の変化どうしの関係から、べき乗の関係を導ける</li>
+      <li>線形1階の方程式を、積分因子で解ける</li>
+      <li>エネルギー保存から、振動の周期を積分で表せる</li>
+    </ul></div>
+  <div><h2>先に知っておくこと</h2>
+    <ul>
+      <li><a data-ch="ca-04"></a>（置換積分、部分分数）</li>
+      <li><a data-ch="de-01"></a></li>
+      <li>この章を使う物理：<a data-ch="cm-03"></a>、<a data-ch="am-09"></a></li>
+    </ul></div>
+</section>
+<p>「残りの量に比例して減る」ものは、なぜどれも同じ曲線を描くのか</p>
+<p>lead: コーヒーが冷める。雨粒が一定の速さに落ち着く。放射線が弱まる。まるで違う現象が、1階の微分方程式という同じ形で書ける。変数を左右に分ける方法と、うまい関数をかける方法の二つで、ほとんどの場合に答えを出せる。</p>
+<p>hero: heroRain</p>
+<p>alt: 大きさの違う雨粒が、それぞれの速さで落ちていく図</p>
+<p>goal: 変数分離で解ける方程式を見分け、解を求められる</p>
+<p>goal: 指数関数で減る量の、時定数と半減期を求められる</p>
+<p>goal: 割合の変化どうしの関係から、べき乗の関係を導ける</p>
+<p>goal: 線形1階の方程式を、積分因子で解ける</p>
+<p>goal: エネルギー保存から、振動の周期を積分で表せる</p>
+<p>pre: <a data-ch="ca-04"></a>（置換積分、部分分数）</p>
+<p>pre: <a data-ch="de-01"></a></p>
+<p>pre: この章を使う物理：<a data-ch="cm-03"></a>、<a data-ch="am-09"></a></p>
+<p>next: ../physics/cm-03.html | 物理へ戻る | 力学 第3章「いろいろな力と運動」</p>
+<p>use: 終端速度に落ち着く雨粒、コンデンサーの充電、放射性の原子の崩壊、断熱不変量の計算。1階の方程式には、「どこへ、どんな速さで落ち着くか」という問いが、いつもついてくる。揺れるものを扱うには、もう一階上の方程式がいる。それが次の章になる。</p>
+
+
+<h2 id="s1" data-s="1 コーヒーは、いつ飲みごろになるか"><span class="n">1</span>コーヒーは、いつ飲みごろになるか</h2>
+<p>90℃のコーヒーを、20℃の部屋に置く。5分後に測ると、70℃だった。50℃の飲みごろになるのは、いつだろうか。</p>
+
+<p>5分で20℃下がったのだから、あと5分で50℃になる、と考えたくなる。しかし、冷めるにつれて部屋との温度差は小さくなり、冷め方もゆっくりになる。下がる速さが、<strong>いまの値で決まる</strong>のである。</p>
+
+<p>温度差を \(u\) とすると、冷める速さは温度差にほぼ比例するので、\(\dv ut=-\frac u\tau\) と書ける。右辺に、まだ知らない \(u\) が入っているので、そのまま時間で積分することはできない。どうすればよいだろうか。</p>
+
+<ul class="asks">
+  <li><b>右辺に未知の量が入っていても、積分できるか</b><a href="#s2">第2節</a></li>
+  <li><b>コーヒーは、あと何分で飲みごろになるか</b><a href="#s3">第3節</a></li>
+  <li><b>雨粒は、どんな速さで落ち着くか</b><a href="#s4">第4節</a></li>
+  <li><b>外から熱が加わり続けるときは、どうなるか</b><a href="#s5">第5節</a></li>
+</ul>
+
+
+<h2 id="s2" data-s="2 左右に分ける"><span class="n">2</span>左右に分ける</h2>
+<p>\(\dv ut=-\frac u\tau\) の両辺を \(u\) で割ると、\(\frac1u\dv ut=-\frac1\tau\) になる。左辺を時間で積分すると、置換積分から、\(\int\frac1u\dv ut\,\dd t=\int\frac{\dd u}u\) となり、\(u(t)\) を知らなくても計算できる。</p>
+
+<div class="key"><b>変数分離</b>
+\[\dv ut=g(u)\,h(t)\quad\Rightarrow\quad\int\frac{\dd u}{g(u)}=\int h(t)\,\dd t\]
+<p>\(g(u)=0\) となる \(u\) では割れない。その \(u\) は、変わらずにとどまる解になる。</p></div>
+
+<p>\(\dv ut\) を分数のように扱い、\(\dd t\) を右辺へかけた形になっている。見た目は乱暴だが、中身は置換積分なので、正しい計算である。</p>
+
+<div class="deriv" data-title="一定の割合で減る量">
+  <p>両辺を \(0\) から \(t\) まで積分する。\(u>0\) とする。</p>
+  <ol>
+    <li>\[\int_{u(0)}^{u(t)}\frac{\dd u}u&=-\int_0^t\frac{\dd t'}\tau\]</li>
+    <li>\[\ln\frac{u(t)}{u(0)}&=-\frac t\tau\]<p>\(1/u\) の原始関数は \(\ln u\)</p></li>
+    <li data-eq="decay-solution">\[u(t)&=u(0)\,\ee^{-t/\tau}\]<p>両辺を指数に乗せる</p></li>
+  </ol>
+</div>
+
+<p>\(u<0\) のときも、\(-u\) について同じ計算をすれば、同じ式になる。\(u=0\) なら、ずっと0のままで、これも式に含まれている。</p>
+
+<p>残りの量に比例して減るものは、何であっても、この曲線を描く。物の種類は、\(\tau\) という一つの数に押しこめられている。</p>
+
+
+<h2 id="s3" data-s="3 時定数と、割合で見る変化"><span class="n">3</span>時定数と、割合で見る変化</h2>
+<p>\(\tau\) を<a data-w="relaxtime">時定数</a>という。\(t=\tau\) で、量は \(1/\ee\simeq37\%\) になる。半分になる時間（半減期）は、\(\ee^{-t/\tau}=\frac12\) から \(t=\tau\ln2\simeq0.69\tau\) である。どちらも、いつから測り始めても同じになる。</p>
+
+<p>コーヒーに戻ろう。温度差は、はじめ70℃、5分後に50℃である。</p>
+
+<div class="deriv" data-title="飲みごろの時刻">
+  <ol>
+    <li>\[\tau&=\frac{5}{\ln(70/50)}\simeq14.9\ \text{分}\]<p><a data-eq="decay-solution"></a>を \(\tau\) について解く</p></li>
+    <li>\[t&=\tau\ln\frac{70}{30}\simeq12.6\ \text{分}\]<p>50℃では、温度差は30℃</p></li>
+  </ol>
+</div>
+
+<p>「あと5分」ではなく、測ってから、あと7.6分かかる。</p>
+
+<h3>割合の変化が比例しているとき</h3>
+<p>振り子の糸をゆっくり縮めると、エネルギー \(E\) も、角振動数 \(\omega\) も変わる。このような問題では、それぞれが何割変わるかの間に、簡単な関係が見つかることが多い。</p>
+
+<div class="key"><b>割合の変化と、べき乗の関係</b>
+\[\frac{\dot E}E=\alpha\,\frac{\dot k}k\quad\Rightarrow\quad E\propto k^\alpha\]</div>
+
+<div class="deriv" data-title="なぜべき乗になるか">
+  <ol>
+    <li>\[\dv{}{t}\ln E&=\alpha\,\dv{}{t}\ln k\]<p>\(\dot E/E\) は、\(\ln E\) の微分</p></li>
+    <li>\[\ln E&=\alpha\ln k+\text{定数}\]<p>微分が等しいので、違いは定数だけ</p></li>
+    <li>\[E&=C\,k^\alpha\]<p>両辺を指数に乗せる</p></li>
+  </ol>
+</div>
+
+<p>時間がどんな調子で流れたかは、消えてしまう。ゆっくり変えても、途中で休んでも、最後の \(k\) が同じなら、\(E\) も同じになる。<a data-ch="am-09">断熱不変量</a>の計算の、最後の一歩がこれである。</p>
+
+<fieldset class="quiz"><legend>確認　放射性の物質が、半減期の3倍の時間、置かれていた。残りは、はじめの何倍か。</legend>
+  <div class="opts">
+    <button>\(0\)<span class="fb">半分ずつ減るので、0にはならない。</span></button>
+    <button>\(\frac16\)<span class="fb">\(3\times2=6\) としている。半分になることを3回くり返すので、かけ算になる。</span></button>
+    <button data-ok>\(\frac18\)<span class="fb">\(\left(\frac12\right)^3=\frac18\)。</span></button>
+  </div>
+</fieldset>
+
+
+<h2 id="s4" data-s="4 雨粒が、一定の速さに落ち着くまで"><span class="n">4</span>雨粒が、一定の速さに落ち着くまで</h2>
+<p>大きな雨粒には、速さの2乗に比例する空気の抵抗がはたらく。下向きを正とし、重力とつり合う速さ（<a data-w="terminal">終端速度</a>）を \(v_\infty\) とすると、運動方程式は次の形になる。</p>
+
+<div data-eq="rain-eq">\[\dv vt=g\left(1-\frac{v^2}{v_\infty^2}\right)\]</div>
+
+<p>右辺は \(v\) だけで決まるので、変数分離が使える。\(s=v/v_\infty\) とおくと、式は \(\dv st=\frac g{v_\infty}(1-s^2)\) となる。</p>
+
+<div class="deriv" data-title="静かに落ち始めた雨粒の速さ">
+  <ol>
+    <li>\[\int_0^{s}\frac{\dd s'}{1-s'^2}&=\frac{g}{v_\infty}\,t\]<p>変数を分けて、\(t=0\) から積分する</p></li>
+    <li>\[\frac12\ln\frac{1+s}{1-s}&=\frac{gt}{v_\infty}\]<p>部分分数に分ける</p></li>
+    <li>\[\frac{1+s}{1-s}&=\ee^{2gt/v_\infty}\]<p>2倍して、指数に乗せる</p></li>
+    <li>\[s&=\frac{\ee^{2gt/v_\infty}-1}{\ee^{2gt/v_\infty}+1}=\tanh\frac{gt}{v_\infty}\]<p>\(s\) について解き、分母と分子に \(\ee^{-gt/v_\infty}\) をかける</p></li>
+    <li>\[v&=v_\infty\tanh\frac{gt}{v_\infty}\]</li>
+  </ol>
+</div>
+
+<p>はじめは \(v\simeq gt\) と、抵抗のないときと同じように速くなり、\(v_\infty/g\) の数倍の時間がたつと、\(v_\infty\) に落ち着く。\(v_\infty=9\) m/sなら \(v_\infty/g\simeq0.9\) 秒なので、2秒もたてば、終端速度の約97%に達している。</p>
+
+<p>解かなくても、行き先はわかる。\(v\lt v_\infty\) なら右辺は正で速くなり、\(v>v_\infty\) なら負で遅くなる。<a data-eq="rain-eq"></a>の平衡点 \(v_\infty\) は、安定である。解くと、そこへ<strong>どれだけの時間で</strong>着くかがわかる。</p>
+
+
+<h2 id="s5" data-s="5 外から加わり続けるとき"><span class="n">5</span>外から加わり続けるとき</h2>
+<p>部屋の温度が、昼と夜で上下していたら、コーヒーの温度はどうなるだろうか。電池につないだコンデンサーの電圧は、どう変わるだろうか。右辺に、時間の関数が加わると、変数は左右に分けられない。</p>
+
+<div class="key"><b>線形1階の方程式</b>
+\[\dv ut+p(t)\,u=f(t)\]</div>
+
+<p>左辺は、積の微分 \((\mu u)'=\mu u'+\mu'u\) に似ている。もし両辺に、うまい関数 \(\mu(t)\) をかけて、\(\mu'=p\mu\) となるようにできれば、左辺は \((\mu u)'\) にまとまる。\(\mu'=p\mu\) は変数分離で解けて、\(\mu=\ee^{\int p\,\dd t}\) である。この \(\mu\) を<strong>積分因子</strong>という。</p>
+
+<div class="deriv" data-title="積分因子で解く">
+  <p>\(\mu(t)=\ee^{P(t)}\)、\(P(t)=\int_0^tp(t')\,\dd t'\) とする。</p>
+  <ol>
+    <li>\[\dv{}{t}(\mu u)&=\mu f\]<p>両辺に \(\mu\) をかけると、左辺がまとまる</p></li>
+    <li>\[\mu(t)u(t)-u(0)&=\int_0^t\mu(s)f(s)\,\dd s\]<p>0から \(t\) まで積分する。\(\mu(0)=1\)</p></li>
+    <li data-eq="linear-solution">\[u(t)&=\ee^{-P(t)}\left\{u(0)+\int_0^t\ee^{P(s)}f(s)\,\dd s\right\}\]</li>
+  </ol>
+</div>
+
+<p>\(p=\frac1\tau\) が一定なら、<a data-eq="linear-solution"></a>は次のように読める。</p>
+
+\[u(t)=u(0)\,\ee^{-t/\tau}+\int_0^t\ee^{-(t-s)/\tau}f(s)\,\dd s\]
+
+<p>時刻 \(s\) に加わった影響は、\(t-s\) だけ時間がたった分、\(\ee^{-(t-s)/\tau}\) 倍に薄れている。いまの値は、過去に受けた影響を、薄れ具合に応じて足し合わせたものである。\(\tau\) は、<strong>どれくらい昔まで覚えているか</strong>を表している。</p>
+
+<figure class="sim" data-sim="lagfollow">
+  <figcaption><b>遅れてついていく</b>破線が、上下する外の温度。実線が、それを追う温度である。</figcaption>
+  <ol class="try">
+    <li>時定数を大きくすると、揺れの大きさと、山の遅れは、どう変わるか。</li>
+    <li>はじめの温度を変えると、長い時間の後の動きは変わるか。</li>
+  </ol>
+</figure>
+
+<p>時定数を大きくするほど、揺れは小さくなり、山は遅れる。はじめの温度の影響は \(\ee^{-t/\tau}\) で消えるので、長い時間の後には残らない。</p>
+
+<div class="deriv" data-title="例：外が cos で上下するとき（τ=1）">
+  <p>\(\dot u+u=\cos t\) の、長い時間の後の解を求める。積分因子は \(\ee^t\) である。</p>
+  <ol>
+    <li>\[\int\ee^t\cos t\,\dd t&=\frac12\ee^t(\cos t+\sin t)\]<p>部分積分を2回行う。微分すれば確かめられる</p></li>
+    <li>\[u&=\frac12(\cos t+\sin t)+C\ee^{-t}\]<p>\(\ee^t\) で割る</p></li>
+    <li>\[&=\frac1{\sqrt2}\cos\left(t-\frac\pi4\right)+C\ee^{-t}\]<p>二つの揺れを合成する</p></li>
+  </ol>
+</div>
+
+<p>揺れの大きさは約0.7倍に、山は1周期の8分の1だけ遅れる。一日のうちで、いちばん暑いのが、太陽が最も高くなる正午ではなく、その後になるのも、同じしくみである。</p>
+
+<fieldset class="quiz"><legend>確認　線形1階の方程式で、\(f=0\) のときの解を \(u_1\)、もとの方程式の一つの解を \(u_p\) とする。すべての解はどう書けるか。</legend>
+  <div class="opts">
+    <button>\(C u_p+u_1\)<span class="fb">\(u_p\) を定数倍すると、右辺も定数倍になり、もとの方程式を満たさなくなる。</span></button>
+    <button data-ok>\(u_p+Cu_1\)<span class="fb">二つの解の差は、\(f=0\) の方程式を満たす。連立方程式や、2階の線形方程式と、同じ形をしている。</span></button>
+    <button>\(u_p\,u_1\)<span class="fb">線形の方程式では、解は足し合わせるものであり、かけるものではない。</span></button>
+  </div>
+</fieldset>
+
+
+<h2 id="s6" data-s="6 2階の方程式を、1階に下げる"><span class="n">6</span>2階の方程式を、1階に下げる</h2>
+<p>運動方程式は2階なので、この章の方法は、そのままでは使えない。しかし、力が位置だけで決まるときは、エネルギー保存 \(\frac12m\dot x^2+U(x)=E\) が、すでに1階の方程式になっている。</p>
+
+<div class="deriv" data-title="周期を積分で表す">
+  <ol>
+    <li>\[\dv xt&=\pm\sqrt{\frac2m\bigl(E-U(x)\bigr)}\]<p>速度について解く。右へ進むとき正</p></li>
+    <li>\[\int_{x_1}^{x_2}\frac{\dd x}{\sqrt{\frac2m(E-U(x))}}&=\frac T2\]<p>左の折り返し点から右の折り返し点まで、半周期かかる</p></li>
+    <li data-eq="period-integral">\[T&=\sqrt{2m}\int_{x_1}^{x_2}\frac{\dd x}{\sqrt{E-U(x)}}\]</li>
+  </ol>
+</div>
+
+<p>\(U=\frac12kx^2\) で確かめよう。折り返し点は \(\pm A\)（\(E=\frac12kA^2\)）なので、\(T=2\sqrt{\frac mk}\int_{-A}^A\frac{\dd x}{\sqrt{A^2-x^2}}=2\pi\sqrt{\frac mk}\) となる。\(A\) が消え、周期は振幅によらない。</p>
+
+<p><a data-eq="period-integral"></a>は、どんな谷でも使える。振り子の周期が、大きく揺れるほど延びることも、この積分を数値で計算すればわかる。方程式が解けなくても、一つの積分にまで持ちこめれば、物理としては「解けた」とみなしてよい。</p>
+
+<h2 id="s7" data-s="7 この数学が使われる場所"><span class="n">7</span>この数学が使われる場所</h2>
+
+<p>終端速度に落ち着く雨粒、コンデンサーの充電、放射性の原子の崩壊、断熱不変量の計算。1階の方程式には、「どこへ、どんな速さで落ち着くか」という問いが、いつもついてくる。揺れるものを扱うには、もう一階上の方程式がいる。それが次の章になる。</p>
+<p>この章を参照する物理編の章は、次のとおりである。</p>
+<ul class="uses" id="uses"></ul>
+
+<nav class="next" aria-label="次に進む">
+  <a href="../physics/cm-03.html"><b>物理へ戻る</b>力学 第3章「いろいろな力と運動」</a>
+  <a href="de-03.html"><b>次の章</b>定数係数の2階線形微分方程式</a>
+</nav>
+</main>
+</div>
+<script src="../assets/vendor/katex/katex.min.js"></script>
+<script src="../assets/js/tb.js"></script>
+<script src="../data/catalog.js"></script>
+<script src="../data/math-cards.js"></script>
+<script src="../data/terms.js"></script>
+<script src="../assets/js/sims.js"></script>
+<script>
+TB.page = () => {
+  const ul = document.getElementById('uses');
+  for (const p of TB.parts) for (const c of p.ch) if (c.m?.includes(document.body.dataset.ch)) {
+    const li = TB.el('<li><a></a><br><span></span></li>'); li.firstChild.dataset.ch = c.id;
+    li.lastChild.textContent = c.q; ul.append(li);
+  }
+};
+</script>
+</body>
+</html>
